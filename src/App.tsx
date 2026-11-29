@@ -20,6 +20,9 @@ const LookReaderPage = lazy(() =>
   import("./pages/LookReaderPage").then((module) => ({ default: module.LookReaderPage })),
 );
 
+// 演示模式只允许在本地开发时自动启用，生产环境始终进入真实登录流程。
+const DEMO_MODE = import.meta.env.DEV && import.meta.env.VITE_DEMO_MODE !== "false";
+
 function IdentityCallbackHandler() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -41,11 +44,10 @@ function IdentityCallbackHandler() {
 }
 
 function AdminGuard() {
-  const demoMode = import.meta.env.VITE_DEMO_MODE !== "false";
-  const [allowed, setAllowed] = useState(demoMode);
+  const [allowed, setAllowed] = useState(DEMO_MODE);
 
   useEffect(() => {
-    if (demoMode) return;
+    if (DEMO_MODE) return;
     let active = true;
     void import("@netlify/identity")
       .then(async ({ getUser }) => {
@@ -58,7 +60,7 @@ function AdminGuard() {
     return () => {
       active = false;
     };
-  }, [demoMode]);
+  }, []);
 
   return allowed ? <AdminPage /> : <Navigate to="/admin/login" replace />;
 }
@@ -68,7 +70,10 @@ export function App() {
     <BrowserRouter>
       <IdentityCallbackHandler />
       <Routes>
-        <Route path="/" element={<Navigate to="/s/i-nlife-autumn-2026" replace />} />
+        <Route
+          path="/"
+          element={<Navigate to={DEMO_MODE ? "/s/i-nlife-autumn-2026" : "/admin/login"} replace />}
+        />
         <Route path="/s/:slug" element={<PublicLayout />}>
           <Route index element={<LookbookPage />} />
           <Route

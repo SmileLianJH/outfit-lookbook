@@ -1,0 +1,3336 @@
+[
+  {
+    "id": "product-a66bm8005",
+    "code": "A66BM8005",
+    "name": "毛衫",
+    "priceCents": 59900,
+    "fabric": "绿：81.8% 再生纤维素纤维18.2% 聚酯纤维 藏青：83.2% 再生纤维素纤维 16.8% 聚酯纤维",
+    "description": "超细立体亚麻纱线打造轻薄提花针织衫，兼具麻材质的透气干爽，轻薄不闷汗，撞色提花花型，层次丰富，圆领撞色包边设计强化视觉焦点，落肩宽松版型身材包容",
+    "imageUrl": "/demo/A66BM8005.webp",
+    "colors": [
+      {
+        "id": "A66BM8005-color-1",
+        "name": "野酸橙",
+        "swatchUrl": "/demo/A66BM8005-swatch-1.webp"
+      },
+      {
+        "id": "A66BM8005-color-2",
+        "name": "航海深蓝",
+        "swatchUrl": "/demo/A66BM8005-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-a66bm8010",
+    "code": "A66BM8010",
+    "name": "毛衫",
+    "priceCents": 59900,
+    "fabric": "",
+    "description": "V 领 + 翻领的假两件结构，前片白色内搭既增加了层次感又省去了搭配烦恼，营造了穿搭层次感的同时不失精致感且不会透肉，更实穿，通透不粘身。",
+    "imageUrl": "/demo/A66BM8010.webp",
+    "colors": [
+      {
+        "id": "A66BM8010-color-1",
+        "name": "航海深蓝",
+        "swatchUrl": "/demo/A66BM8010-swatch-1.webp"
+      },
+      {
+        "id": "A66BM8010-color-2",
+        "name": "黑茶褐",
+        "swatchUrl": "/demo/A66BM8010-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-a66bm8013",
+    "code": "A66BM8013",
+    "name": "毛衫",
+    "priceCents": 59900,
+    "fabric": "深蓝 :48.9% 莱赛尔 24.2 棉4.3% 亚麻 12.6% 聚酯纤维 褐色：49.9% 莱赛尔 23.0% 棉 14.4% 亚麻12.7% 聚酯纤维",
+    "description": "亚麻棉的材质带来优异的透气性和稀释排汗性，兼顾舒适和清爽感，细支纱线智造出细腻通透的微透肌理，采用无袖直身版型，袖子内折显肩型，领边采用撞色设计，",
+    "imageUrl": "/demo/A66BM8013.webp",
+    "colors": [
+      {
+        "id": "A66BM8013-color-1",
+        "name": "航海深蓝",
+        "swatchUrl": "/demo/A66BM8013-swatch-1.webp"
+      },
+      {
+        "id": "A66BM8013-color-2",
+        "name": "黑茶褐",
+        "swatchUrl": "/demo/A66BM8013-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-a66bm8015",
+    "code": "A66BM8015",
+    "name": "毛衫",
+    "priceCents": 85900,
+    "fabric": "50.8% 腈纶 35.9% 莱赛尔13.3% 亚麻",
+    "description": "工手钩装饰毛衫，大身织纹采用细腻的挑孔绞花花型，轻盈舒适；罗纹采用撞色边的设计增加对比度和视觉效果，经典 V 领设计修饰脖颈线条感。大身前片上采用重工手钩图案的的装饰，白云彩虹小木屋和小奶牛组成童",
+    "imageUrl": "/demo/A66BM8015.webp",
+    "colors": [
+      {
+        "id": "A66BM8015-color-1",
+        "name": "玫瑰茶",
+        "swatchUrl": "/demo/A66BM8015-swatch-1.webp"
+      },
+      {
+        "id": "A66BM8015-color-2",
+        "name": "粉笔蓝",
+        "swatchUrl": "/demo/A66BM8015-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-a66bm8055",
+    "code": "A66BM8055",
+    "name": "毛衫",
+    "priceCents": 53900,
+    "fabric": "腈纶 49.2 莱赛尔 39.1 亚麻 11.7/ 腈纶 50.8 莱赛 35.9 亚麻 13.3",
+    "description": "不知道穿什么的时候你就可以拿这单品，莱赛尔纤维带来天然垂感和透气性，亚麻则增加了慵懒肌理感和呼吸感，整件背心的设计都藏在细节里，精心设计的挑孔几何花纹，恰到好处的慵懒，配上系带的设计，让脖颈线条更加修长，系带自由穿搭脖",
+    "imageUrl": "/demo/A66BM8055.webp",
+    "colors": [
+      {
+        "id": "A66BM8055-color-1",
+        "name": "燕麦米色",
+        "swatchUrl": "/demo/A66BM8055-swatch-1.webp"
+      },
+      {
+        "id": "A66BM8055-color-2",
+        "name": "野酸橙",
+        "swatchUrl": "/demo/A66BM8055-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-a67bm8012",
+    "code": "A67BM8012",
+    "name": "毛衫",
+    "priceCents": 63900,
+    "fabric": "45.6% 锦纶 29.2% 聚酯纤维17.2% 腈纶 8.0% 绵羊毛 灰：46.9%锦纶 30.1% 聚酯纤维 15.2% 腈纶7.8% 绵羊毛",
+    "description": "大 V 领的设计视觉上纵向延伸颈部线条，低调肌理，保持衣身挺括度同时增加精致感，让这款毛衣成为衣橱里的万能单品。",
+    "imageUrl": "/demo/A67BM8012.webp",
+    "colors": [
+      {
+        "id": "A67BM8012-color-1",
+        "name": "糖杏仁",
+        "swatchUrl": "/demo/A67BM8012-swatch-1.webp"
+      },
+      {
+        "id": "A67BM8012-color-2",
+        "name": "大气灰",
+        "swatchUrl": "/demo/A67BM8012-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-a67bm8050",
+    "code": "A67BM8050",
+    "name": "毛衫",
+    "priceCents": 79900,
+    "fabric": "50.2% 锦纶 49.8% 绵羊毛( 含微量其他纤维 )",
+    "description": "本款拉链开衫采用简约即高级的核心理念，采用羊毛纱线，插肩袖设计提升肩部的活动自由度穿着更舒适，口袋拉链兼顾美观的同时增加安全性，极简轻奢风，主要通过五金和皮拉头装饰提升单品的",
+    "imageUrl": "/demo/A67BM8050.webp",
+    "colors": [
+      {
+        "id": "A67BM8050-color-1",
+        "name": "黑茶褐",
+        "swatchUrl": "/demo/A67BM8050-swatch-1.webp"
+      },
+      {
+        "id": "A67BM8050-color-2",
+        "name": "耀眼蓝",
+        "swatchUrl": "/demo/A67BM8050-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-a67bm8063",
+    "code": "A67BM8063",
+    "name": "毛衫",
+    "priceCents": 83900,
+    "fabric": "45.2% 绵羊毛 39.3% 锦纶15.5% 马海毛灰：44.8% 绵羊毛 39.8%锦纶 15.4% 马海毛",
+    "description": "立体提花开衫款，采用超幼细支马海毛的纱线，温柔蓬松柔软不扎人，衣身上采用撞色花型的提花工艺，每朵提花上还装饰了手工花朵装饰，提升层次感，提花和手钩花错落装饰兼顾舒适和",
+    "imageUrl": "/demo/A67BM8063.webp",
+    "colors": [
+      {
+        "id": "A67BM8063-color-1",
+        "name": "糖杏仁",
+        "swatchUrl": "/demo/A67BM8063-swatch-1.webp"
+      },
+      {
+        "id": "A67BM8063-color-2",
+        "name": "大气灰",
+        "swatchUrl": "/demo/A67BM8063-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-a67bm8095",
+    "code": "A67BM8095",
+    "name": "毛衫",
+    "priceCents": 126900,
+    "fabric": "45.3% 绵羊毛 28.6% 锦纶26.1% 聚酯纤维",
+    "description": "混彩点子纱线自带颗粒感和复古做旧的质感，手绣的细节增加层次感，颜色和彩点纱线相呼应强化细节设计，宽松的版型优化身材比例，领子上采用和拆卸丝巾撞色，增添视觉焦点和精致复古感。",
+    "imageUrl": "/demo/A67BM8095.webp",
+    "colors": [
+      {
+        "id": "A67BM8095-color-1",
+        "name": "玫瑰茶",
+        "swatchUrl": "/demo/A67BM8095-swatch-1.webp"
+      },
+      {
+        "id": "A67BM8095-color-2",
+        "name": "黑茶褐",
+        "swatchUrl": "/demo/A67BM8095-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-a67bm8139",
+    "code": "A67BM8139",
+    "name": "毛衫",
+    "priceCents": 126900,
+    "fabric": "/",
+    "description": "复古童趣开衫，融合美式卡通图案和慵懒针织质感，毛衣表面采用拉毛工艺，蓬松柔软，大 V 领的设计强化轮廓感，适配多元场景和身材，兼具美观和日常实用性。",
+    "imageUrl": "/demo/A67BM8139.webp",
+    "colors": [
+      {
+        "id": "A67BM8139-color-1",
+        "name": "深红棕",
+        "swatchUrl": "/demo/A67BM8139-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-a67bm8150",
+    "code": "A67BM8150",
+    "name": "毛衫",
+    "priceCents": 69900,
+    "fabric": "绵羊毛 100%",
+    "description": "童趣撞色提花背心，全羊毛纱线圆领无袖马甲，软糯亲肤；采用撞色效果，兼具休闲和包容性，童趣彩色提花元素注入温暖活力，经典复古，适配内搭衬衫 T 恤打底衫，四季可穿。",
+    "imageUrl": "/demo/A67BM8150.webp",
+    "colors": [
+      {
+        "id": "A67BM8150-color-1",
+        "name": "大气灰",
+        "swatchUrl": "/demo/A67BM8150-swatch-1.webp"
+      },
+      {
+        "id": "A67BM8150-color-2",
+        "name": "航海深蓝",
+        "swatchUrl": "/demo/A67BM8150-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-a67bm8216",
+    "code": "A67BM8216",
+    "name": "毛衫",
+    "priceCents": 83900,
+    "fabric": "100% 绵羊毛",
+    "description": "100% 羊毛背心，叠穿单穿都合适，领口微微卷起的自然边自带慵懒感，胸前的毛毡刺毛绣图案，具有趣味性和立体感，自带招财寓意，穿的漂亮赚的盆满钵满，好运直接焊在身上。",
+    "imageUrl": "/demo/A67BM8216.webp",
+    "colors": [
+      {
+        "id": "A67BM8216-color-1",
+        "name": "熔岩红",
+        "swatchUrl": "/demo/A67BM8216-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-a68am8272",
+    "code": "A68AM8272",
+    "name": "本季单品",
+    "priceCents": 129900,
+    "fabric": "100% 绵羊毛",
+    "description": "重工手绣毛衣开衫，全羊毛纱线，以摇滚甜心为主题，将街头涂鸦和手工刺绣温暖结合，打造松弛慵懒个性单品，甜酷碰撞，保留少女感童趣，打破风格界限，温柔也可以有力量，让日常穿搭成为个性有故事感。",
+    "imageUrl": "/demo/A68AM8272.webp",
+    "colors": [
+      {
+        "id": "A68AM8272-color-1",
+        "name": "大气灰",
+        "swatchUrl": "/demo/A68AM8272-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-a68am8283",
+    "code": "A68AM8283",
+    "name": "毛衫",
+    "priceCents": 79900,
+    "fabric": "88.3% 绵羊毛 7.8% 聚酯纤维3.9% 腈纶",
+    "description": "融合 90 年代复古条纹元素和松弛针织质感，宽松落肩版型，兼具慵懒和精致感，细支全羊毛纱线，轻薄细腻保暖，蓝咖条纹撞色，条纹宽度错落，视觉上显瘦且富有层次感，三角巾的设计兼具保暖和",
+    "imageUrl": "/demo/A68AM8283.webp",
+    "colors": [
+      {
+        "id": "A68AM8283-color-1",
+        "name": "蓝咖条纹",
+        "swatchUrl": "/demo/A68AM8283-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q66bb8125",
+    "code": "Q66BB8125",
+    "name": "吊带",
+    "priceCents": 55900,
+    "fabric": "61% 天丝 39% 人丝",
+    "description": "天丝人丝材质，睫毛蕾丝拼接，触感顺滑亲肤，轻松提升整体造型的高级感，外搭西装或毛衫，能轻松提升穿搭层次，约会通勤都合适。",
+    "imageUrl": "/demo/Q66BB8125.webp",
+    "colors": [
+      {
+        "id": "Q66BB8125-color-1",
+        "name": "米白",
+        "swatchUrl": "/demo/Q66BB8125-swatch-1.webp"
+      },
+      {
+        "id": "Q66BB8125-color-2",
+        "name": "黑茶褐色",
+        "swatchUrl": "/demo/Q66BB8125-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q66bc8023",
+    "code": "Q66BC8023",
+    "name": "衬衣",
+    "priceCents": 49900,
+    "fabric": "100% 棉",
+    "description": "秀场定制款，今年顶流高街工装衬衫，肩章双口袋设计，版型超正，自带一份松弛与文雅，日常穿温柔又有格调，与大 V 领毛衫完美搭配。",
+    "imageUrl": "/demo/Q66BC8023.webp",
+    "colors": [
+      {
+        "id": "Q66BC8023-color-1",
+        "name": "粉笔蓝",
+        "swatchUrl": "/demo/Q66BC8023-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q66be8120",
+    "code": "Q66BE8120",
+    "name": "本季单品",
+    "priceCents": 109900,
+    "fabric": "100% 棉裤子里料： 64.2%粘纤 29.7% 锦纶 6.1% 氨纶（罗纹除外）（披肩除外）",
+    "description": "格纹套装复古减龄，视觉上干净利落，( 披肩配送 )，既能走学院风，搭配出轻熟感，适配约会、出游、通勤等多种场合。",
+    "imageUrl": "/demo/Q66BE8120.webp",
+    "colors": [
+      {
+        "id": "Q66BE8120-color-1",
+        "name": "咖蓝格",
+        "swatchUrl": "/demo/Q66BE8120-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q66bk8017",
+    "code": "Q66BK8017",
+    "name": "裤子",
+    "priceCents": 77900,
+    "fabric": "灰 :58.6% 棉 30.0% 聚酯纤维11.4% 再生纤维素纤维 褐 : 60.4% 棉29.3% 聚酯纤维 10.3% 再生纤维素纤维",
+    "description": "兼具设计感的工装牛仔裤，搭配小版上衣即可将时髦拉满，酷飒兼备，轻轻松松俘获高赞。",
+    "imageUrl": "/demo/Q66BK8017.webp",
+    "colors": [
+      {
+        "id": "Q66BK8017-color-1",
+        "name": "大气灰",
+        "swatchUrl": "/demo/Q66BK8017-swatch-1.webp"
+      },
+      {
+        "id": "Q66BK8017-color-2",
+        "name": "黑茶褐",
+        "swatchUrl": "/demo/Q66BK8017-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q66bk8057",
+    "code": "Q66BK8057",
+    "name": "裤子",
+    "priceCents": 69900,
+    "fabric": "灰 :68.7% 聚酯纤维 16.4% 粘纤 6.2% 氨纶 4.7% 莱赛尔 4.0% 绵羊毛 黑 :68.9% 聚酯纤维 16.6% 粘纤6.2% 氨纶 4.6% 莱赛尔 3.7% 绵羊毛",
+    "description": "爆款气球裤，修饰腿型，包容性强，简约大方又时髦吸睛，轻松营造出自然随性的休闲感，无缝应对各式场景。",
+    "imageUrl": "/demo/Q66BK8057.webp",
+    "colors": [
+      {
+        "id": "Q66BK8057-color-1",
+        "name": "大气灰",
+        "swatchUrl": "/demo/Q66BK8057-swatch-1.webp"
+      },
+      {
+        "id": "Q66BK8057-color-2",
+        "name": "黑色",
+        "swatchUrl": "/demo/Q66BK8057-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q66bk8122",
+    "code": "Q66BK8122",
+    "name": "牛仔裤",
+    "priceCents": 59900,
+    "fabric": "100% 棉",
+    "description": "牛仔中裤，小弯刀裤型，撞红色标，颜色、手感、版型都完美，裤型视觉巧妙拉长腿部， 臀腿部宽松有型， 藏肉显瘦包容性非常强，修饰腿型，个性时尚。",
+    "imageUrl": "/demo/Q66BK8122.webp",
+    "colors": [
+      {
+        "id": "Q66BK8122-color-1",
+        "name": "牛仔蓝",
+        "swatchUrl": "/demo/Q66BK8122-swatch-1.webp"
+      },
+      {
+        "id": "Q66BK8122-color-2",
+        "name": "牛仔黑",
+        "swatchUrl": "/demo/Q66BK8122-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q66bk8138",
+    "code": "Q66BK8138",
+    "name": "牛仔裤",
+    "priceCents": 77900,
+    "fabric": "料： 100% 棉（含微量其他纤维） ( 水洗产品）",
+    "description": "废土风弯刀牛仔裤，脏脏水洗设计，模拟衣物自然磨损和岁月沉淀的痕迹，充满复古的韵味，自带氛围感，和咖色系完美搭配。",
+    "imageUrl": "/demo/Q66BK8138.webp",
+    "colors": [
+      {
+        "id": "Q66BK8138-color-1",
+        "name": "牛仔蓝",
+        "swatchUrl": "/demo/Q66BK8138-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q66bk8261",
+    "code": "Q66BK8261",
+    "name": "牛仔裤",
+    "priceCents": 79900,
+    "fabric": "棉 100%（含微量其他纤维）",
+    "description": "满钻牛仔中裤，爆闪牛仔裤，裤子满钻，今年满赚。复古做旧肌理，手绘烫钻工艺，营造出尘土色调的灰蒙感，满足各种搭配需求 ，自带高级松弛感。",
+    "imageUrl": "/demo/Q66BK8261.webp",
+    "colors": [
+      {
+        "id": "Q66BK8261-color-1",
+        "name": "牛仔蓝",
+        "swatchUrl": "/demo/swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q66bm8020",
+    "code": "Q66BM8020",
+    "name": "毛衣",
+    "priceCents": 49900,
+    "fabric": "38.5% 聚酯纤维 34.1% 腈纶21.7% 锦纶 2.9% 桑蚕丝 2.8% 绵羊毛",
+    "description": "假两件设计，自带叠穿效果，更具时尚感。坑条 + 修身版型，视觉上拉长身型，超显瘦，领口内侧撞色边细节设计，轻松打造层次感穿搭。",
+    "imageUrl": "/demo/Q66BM8020.webp",
+    "colors": [
+      {
+        "id": "Q66BM8020-color-1",
+        "name": "大气灰",
+        "swatchUrl": "/demo/Q66BM8020-swatch-1.webp"
+      },
+      {
+        "id": "Q66BM8020-color-2",
+        "name": "航海深蓝",
+        "swatchUrl": "/demo/Q66BM8020-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q66bm8021",
+    "code": "Q66BM8021",
+    "name": "毛衣",
+    "priceCents": 68900,
+    "fabric": "47.1% 聚酯纤维 30.8% 绵羊毛 22.1% 腈纶",
+    "description": "大牌秀场款，演绎极简风范，全羊毛材质，大 V 领为叠穿造型必备，营造随性氛围美高级腔调。",
+    "imageUrl": "/demo/Q66BM8021.webp",
+    "colors": [
+      {
+        "id": "Q66BM8021-color-1",
+        "name": "糖杏仁",
+        "swatchUrl": "/demo/Q66BM8021-swatch-1.webp"
+      },
+      {
+        "id": "Q66BM8021-color-2",
+        "name": "大气灰",
+        "swatchUrl": "/demo/Q66BM8021-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q66bm8026",
+    "code": "Q66BM8026",
+    "name": "毛衣",
+    "priceCents": 49900,
+    "fabric": "39.3% 聚酯纤维 35.7% 腈纶20.6% 锦纶 4.4% 绵羊毛",
+    "description": "复古学院风，减龄感强，轻松营造 MIU 系千金感，中性色的碰撞是流行趋势，整个色调是低调柔和冷淡的高级风，短袖设计适配叠穿，可内搭 T 恤、衬衣。",
+    "imageUrl": "/demo/Q66BM8026.webp",
+    "colors": [
+      {
+        "id": "Q66BM8026-color-1",
+        "name": "大气灰",
+        "swatchUrl": "/demo/Q66BM8026-swatch-1.webp"
+      },
+      {
+        "id": "Q66BM8026-color-2",
+        "name": "玫瑰茶",
+        "swatchUrl": "/demo/Q66BM8026-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q66bm8220",
+    "code": "Q66BM8220",
+    "name": "毛衣",
+    "priceCents": 63900,
+    "fabric": "粉：82.1% 粘纤 17.9% 锦纶米：83.1% 粘纤 16.9% 锦纶",
+    "description": "精致菱格镂空钩花工艺，经典小香风轮廓，金属质感纽扣，通勤、约会、下午茶都能穿，温柔又干练，打造温柔优雅的富家千金感。",
+    "imageUrl": "/demo/Q66BM8220.webp",
+    "colors": [
+      {
+        "id": "Q66BM8220-color-1",
+        "name": "玫瑰茶",
+        "swatchUrl": "/demo/Q66BM8220-swatch-1.webp"
+      },
+      {
+        "id": "Q66BM8220-color-2",
+        "name": "米白",
+        "swatchUrl": "/demo/Q66BM8220-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q66bm8305",
+    "code": "Q66BM8305",
+    "name": "毛衣",
+    "priceCents": 67900,
+    "fabric": "",
+    "description": "有肌理感骨感、极简风、松弛慵懒范。( 飘带配送）",
+    "imageUrl": "/demo/Q66BM8305.webp",
+    "colors": [
+      {
+        "id": "Q66BM8305-color-1",
+        "name": "玫瑰茶",
+        "swatchUrl": "/demo/Q66BM8305-swatch-1.webp"
+      },
+      {
+        "id": "Q66BM8305-color-2",
+        "name": "粉笔蓝",
+        "swatchUrl": "/demo/Q66BM8305-swatch-2.webp"
+      },
+      {
+        "id": "Q66BM8305-color-3",
+        "name": "本白",
+        "swatchUrl": "/demo/Q66BM8305-swatch-3.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q66bq8121",
+    "code": "Q66BQ8121",
+    "name": "半裙",
+    "priceCents": 89900,
+    "fabric": "黑茶褐：100%P 面绿花 :100% 人丝里 :95% 聚酯纤维5% 氨纶",
+    "description": "轻盈通透雪纺，温柔自带仙气，层层木耳边拼接，成衣压皱，素色绣花和花色两个版本。",
+    "imageUrl": "/demo/Q66BQ8121.webp",
+    "colors": [
+      {
+        "id": "Q66BQ8121-color-1",
+        "name": "黑茶褐",
+        "swatchUrl": "/demo/Q66BQ8121-swatch-1.webp"
+      },
+      {
+        "id": "Q66BQ8121-color-2",
+        "name": "绿花",
+        "swatchUrl": "/demo/Q66BQ8121-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q66bq8171",
+    "code": "Q66BQ8171",
+    "name": "半裙",
+    "priceCents": 85900,
+    "fabric": "70% 羊毛 30% 聚酯纤维里 :95% 聚酯纤维 5% 氨纶",
+    "description": "进口高比例羊毛材质，巨巨巨百搭的一款 miu 系压褶短半裙，将当下流行的中性色撞色，百褶元素、与迷你裙的款式相结合，打造出既具潮流感又有甜酷魅力的单品。多样性搭配，里布做的是裙裤",
+    "imageUrl": "/demo/Q66BQ8171.webp",
+    "colors": [
+      {
+        "id": "Q66BQ8171-color-1",
+        "name": "灰咖格",
+        "swatchUrl": "/demo/Q66BQ8171-swatch-1.webp"
+      },
+      {
+        "id": "Q66BQ8171-color-2",
+        "name": "灰咖色",
+        "swatchUrl": "/demo/Q66BQ8171-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q66bq8271",
+    "code": "Q66BQ8271",
+    "name": "半裙",
+    "priceCents": 57900,
+    "fabric": "咖 :82.0% 聚酯纤维 12.9% 粘纤 5.1% 氨纶 黑 :82.9% 聚酯纤维12.8% 粘纤 4.3% 氨纶",
+    "description": "明星同款，潮流百搭款，下摆高低错落，不规则毛边剪裁打破单调，包容性强，能修饰胯部与腿部线条。（腰带配送）",
+    "imageUrl": "/demo/Q66BQ8271.webp",
+    "colors": [
+      {
+        "id": "Q66BQ8271-color-1",
+        "name": "咖蓝格",
+        "swatchUrl": "/demo/Q66BQ8271-swatch-1.webp"
+      },
+      {
+        "id": "Q66BQ8271-color-2",
+        "name": "黑灰色",
+        "swatchUrl": "/demo/Q66BQ8271-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q66bt8027",
+    "code": "Q66BT8027",
+    "name": "T 恤",
+    "priceCents": 49900,
+    "fabric": "100% 棉 配料 : 100% 聚酯纤维",
+    "description": "进口绣花线工艺，大胆撞色。防晒袖可脱卸，爆款延续款， 轻易营造出慵懒随意的氛围感，可男女同款。",
+    "imageUrl": "/demo/Q66BT8027.webp",
+    "colors": [
+      {
+        "id": "Q66BT8027-color-1",
+        "name": "粉笔蓝",
+        "swatchUrl": "/demo/Q66BT8027-swatch-1.webp"
+      },
+      {
+        "id": "Q66BT8027-color-2",
+        "name": "航海深蓝",
+        "swatchUrl": "/demo/Q66BT8027-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q66bt8031",
+    "code": "Q66BT8031",
+    "name": "T 恤",
+    "priceCents": 39900,
+    "fabric": "100% 棉",
+    "description": "秀场款，内置鱼骨，可自由塑型，极简百搭，可单穿可叠穿出高级感，低调有品位，百搭又显贵。",
+    "imageUrl": "/demo/Q66BT8031.webp",
+    "colors": [
+      {
+        "id": "Q66BT8031-color-1",
+        "name": "本白",
+        "swatchUrl": "/demo/Q66BT8031-swatch-1.webp"
+      },
+      {
+        "id": "Q66BT8031-color-2",
+        "name": "黑茶褐",
+        "swatchUrl": "/demo/Q66BT8031-swatch-2.webp"
+      },
+      {
+        "id": "Q66BT8031-color-3",
+        "name": "粉笔蓝",
+        "swatchUrl": "/demo/Q66BT8031-swatch-3.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q66bt8217",
+    "code": "Q66BT8217",
+    "name": "T 恤",
+    "priceCents": 53900,
+    "fabric": "糖杏仁：67.9% 棉 32.1% 聚酯纤维 白色：64.4% 棉 35.6% 聚酯纤维",
+    "description": "主推款！！！重工“天马行空”图案 T 恤，马年主题印花，寓意吉祥，一色一图案，白色是趣味企鹅，云朵棉材质，超薄防晒，松弛自带慵懒感。",
+    "imageUrl": "/demo/Q66BT8217.webp",
+    "colors": [
+      {
+        "id": "Q66BT8217-color-1",
+        "name": "糖杏仁",
+        "swatchUrl": "/demo/Q66BT8217-swatch-1.webp"
+      },
+      {
+        "id": "Q66BT8217-color-2",
+        "name": "本白",
+        "swatchUrl": "/demo/Q66BT8217-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q66bt8260",
+    "code": "Q66BT8260",
+    "name": "T 恤",
+    "priceCents": 48900,
+    "fabric": "90.3% 莱赛尔 9.7% 山羊绒",
+    "description": "基础款型的 T 恤，羊绒天丝面料，手感特别的柔软，深浅印花工艺，高级知性。",
+    "imageUrl": "/demo/Q66BT8260.webp",
+    "colors": [
+      {
+        "id": "Q66BT8260-color-1",
+        "name": "黑茶褐",
+        "swatchUrl": "/demo/Q66BT8260-swatch-1.webp"
+      },
+      {
+        "id": "Q66BT8260-color-2",
+        "name": "大气灰",
+        "swatchUrl": "/demo/Q66BT8260-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q66bt8375",
+    "code": "Q66BT8375",
+    "name": "T 恤",
+    "priceCents": 43900,
+    "fabric": "100% 棉",
+    "description": "趣味图案设计，打造层次造型感，整件衣服版型是宽松休闲的那种，触感柔软有型，超酷范，松弛自带慵懒感。",
+    "imageUrl": "/demo/Q66BT8375.webp",
+    "colors": [
+      {
+        "id": "Q66BT8375-color-1",
+        "name": "航海深蓝",
+        "swatchUrl": "/demo/Q66BT8375-swatch-1.webp"
+      },
+      {
+        "id": "Q66BT8375-color-2",
+        "name": "本白",
+        "swatchUrl": "/demo/Q66BT8375-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q67ab8088",
+    "code": "Q67AB8088",
+    "name": "马夹",
+    "priceCents": 76900,
+    "fabric": "棉 100%( 含微量其他纤维）",
+    "description": "宽松落肩无袖马甲，带有自然做旧纹理，清新百搭，自带复古休闲感，叠穿神器，一件马甲就能盘活衣柜，搭配不同内搭即可变换风格 。",
+    "imageUrl": "/demo/Q67AB8088.webp",
+    "colors": [
+      {
+        "id": "Q67AB8088-color-1",
+        "name": "牛仔蓝",
+        "swatchUrl": "/demo/Q67AB8088-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q67ab8351",
+    "code": "Q67AB8351",
+    "name": "马夹",
+    "priceCents": 79900,
+    "fabric": "100% 亚麻",
+    "description": "100% 亚麻材质，波嘻风，复古纽扣和绣花，收腰版型，非常能够凸显腰部曲线，与荷叶边上衣完美搭配。",
+    "imageUrl": "/demo/Q67AB8351.webp",
+    "colors": [
+      {
+        "id": "Q67AB8351-color-1",
+        "name": "极地浅金",
+        "swatchUrl": "/demo/Q67AB8351-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q67ac8218",
+    "code": "Q67AC8218",
+    "name": "衬衣",
+    "priceCents": 73900,
+    "fabric": "100% 苎麻",
+    "description": "大热的全苎麻衬衣，半门襟细节设计提亮，（皮带配送）打造利落干练的职场感或随性慵懒的休闲感，搭配各类半裙和下装都很随性简约。",
+    "imageUrl": "/demo/Q67AC8218.webp",
+    "colors": [
+      {
+        "id": "Q67AC8218-color-1",
+        "name": "本白",
+        "swatchUrl": "/demo/Q67AC8218-swatch-1.webp"
+      },
+      {
+        "id": "Q67AC8218-color-2",
+        "name": "糖杏仁",
+        "swatchUrl": "/demo/Q67AC8218-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q67ac8376",
+    "code": "Q67AC8376",
+    "name": "衬衣",
+    "priceCents": 55900,
+    "fabric": "86.5% 粘纤 13.5% 聚酯纤维",
+    "description": "这款衬衣既能走知性通风，也能走休闲慵懒风，一衣两穿侧边抽绳可以自由调节版型，通勤约会都能穿，温柔又干练。",
+    "imageUrl": "/demo/Q67AC8376.webp",
+    "colors": [
+      {
+        "id": "Q67AC8376-color-1",
+        "name": "本白",
+        "swatchUrl": "/demo/Q67AC8376-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q67ak8089",
+    "code": "Q67AK8089",
+    "name": "牛仔裤",
+    "priceCents": 66900,
+    "fabric": "棉 100%",
+    "description": "人手必备款，面料厚度适中，四季皆可惬意穿着，小直筒裤型，基础好搭的零失误单品，显瘦巨好穿，后工装大口袋，时尚摩登又耐穿。",
+    "imageUrl": "/demo/Q67AK8089.webp",
+    "colors": [
+      {
+        "id": "Q67AK8089-color-1",
+        "name": "米白",
+        "swatchUrl": "/demo/Q67AK8089-swatch-1.webp"
+      },
+      {
+        "id": "Q67AK8089-color-2",
+        "name": "牛仔蓝",
+        "swatchUrl": "/demo/Q67AK8089-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q67ak8107",
+    "code": "Q67AK8107",
+    "name": "牛仔裤",
+    "priceCents": 75900,
+    "fabric": "蓝 : 棉 88.4% 聚酯纤维 9.1%其他纤维 2.5 %黑 : 棉 77.4% 聚酯纤维 22.6%",
+    "description": "九分牛仔裤，基础好搭的零失误单品，经自然水洗工艺呈现出复古深碳灰，层次柔和高级，尽显低调的复古时髦感。",
+    "imageUrl": "/demo/Q67AK8107.webp",
+    "colors": [
+      {
+        "id": "Q67AK8107-color-1",
+        "name": "牛仔蓝",
+        "swatchUrl": "/demo/Q67AK8107-swatch-1.webp"
+      },
+      {
+        "id": "Q67AK8107-color-2",
+        "name": "牛仔黑",
+        "swatchUrl": "/demo/Q67AK8107-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q67al8016",
+    "code": "Q67AL8016",
+    "name": "连衣裙",
+    "priceCents": 89900,
+    "fabric": "82.7% 聚酯纤维 17.3% 棉",
+    "description": "抗皱面料，不对称斜襟明线设计，打破常规衬衫裙的单调感，明线工艺强化结构感。营造利落干练的职场感，出门不用费心搭配也能显得精致有层次。轻松穿出高级感。",
+    "imageUrl": "/demo/Q67AL8016.webp",
+    "colors": [
+      {
+        "id": "Q67AL8016-color-1",
+        "name": "大气灰",
+        "swatchUrl": "/demo/Q67AL8016-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q67am8103",
+    "code": "Q67AM8103",
+    "name": "毛衣",
+    "priceCents": 85900,
+    "fabric": "100% 绵羊毛",
+    "description": "全羊毛材质，宽松 H 型版型复古回潮“叠穿神器”开衫马夹，一件提升整套 LOOK 层次质感。兼顾质感 + 舒适 + 百搭的穿搭需求。",
+    "imageUrl": "/demo/Q67AM8103.webp",
+    "colors": [
+      {
+        "id": "Q67AM8103-color-1",
+        "name": "大气灰",
+        "swatchUrl": "/demo/Q67AM8103-swatch-1.webp"
+      },
+      {
+        "id": "Q67AM8103-color-2",
+        "name": "航海深蓝",
+        "swatchUrl": "/demo/Q67AM8103-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q67aq8270",
+    "code": "Q67AQ8270",
+    "name": "半裙",
+    "priceCents": 69900,
+    "fabric": "82.1% 聚酯纤维 17.9% 粘纤",
+    "description": "灯笼中长裙型，潮流百搭款，搭配性强，季节跨度大，通勤聚会皆可多种风格都可混搭，行走展现灵动美感蓬松裙摆垂坠且不易皱。",
+    "imageUrl": "/demo/Q67AQ8270.webp",
+    "colors": [
+      {
+        "id": "Q67AQ8270-color-1",
+        "name": "本白",
+        "swatchUrl": "/demo/Q67AQ8270-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q67aq8367",
+    "code": "Q67AQ8367",
+    "name": "半裙",
+    "priceCents": 59900,
+    "fabric": "100% 聚酯纤维",
+    "description": "极简又百搭的一款气球裙，蓬度自然立体不夸张，演绎多种风格时髦造型，裙身多处结构分割线元素，同时融入优雅气质！对梨型身材是绝佳显瘦神裙！",
+    "imageUrl": "/demo/Q67AQ8367.webp",
+    "colors": [
+      {
+        "id": "Q67AQ8367-color-1",
+        "name": "航海深蓝",
+        "swatchUrl": "/demo/Q67AQ8367-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q67as8327",
+    "code": "Q67AS8327",
+    "name": "上衣",
+    "priceCents": 59900,
+    "fabric": "100% 人丝",
+    "description": "100% 人丝材质，波嘻风气质花型，通透大气知性，外穿内搭都可以，随性大方，彰显优雅高贵气质。",
+    "imageUrl": "/demo/Q67AS8327.webp",
+    "colors": [
+      {
+        "id": "Q67AS8327-color-1",
+        "name": "绿花",
+        "swatchUrl": "/demo/Q67AS8327-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q67as8352",
+    "code": "Q67AS8352",
+    "name": "上衣",
+    "priceCents": 69900,
+    "fabric": "面 :85% 铜氨 15% 聚酯纤维",
+    "description": "宫廷风细节区别于基础款上衣，自带浪漫氛围感，辨识度高。流苏系带又甜又仙，喇叭袖口和领口重工荷叶边也很灵动，松弛有致，搭配马甲或无领外套都完美。",
+    "imageUrl": "/demo/Q67AS8352.webp",
+    "colors": [
+      {
+        "id": "Q67AS8352-color-1",
+        "name": "米白",
+        "swatchUrl": "/demo/Q67AS8352-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q67at8371",
+    "code": "Q67AT8371",
+    "name": "T 恤",
+    "priceCents": 39900,
+    "fabric": "47.5% 粘胶 47.5% 棉 5% 氨",
+    "description": "小荡领设计，凸显锁骨线条侧边褶皱收腰，修身显瘦，优化身材比例，可斜肩一字肩，优雅女人搭配中长半裙，轻松打造温柔又高级的氛围感。",
+    "imageUrl": "/demo/Q67AT8371.webp",
+    "colors": [
+      {
+        "id": "Q67AT8371-color-1",
+        "name": "黑茶褐",
+        "swatchUrl": "/demo/Q67AT8371-swatch-1.webp"
+      },
+      {
+        "id": "Q67AT8371-color-2",
+        "name": "大气灰",
+        "swatchUrl": "/demo/Q67AT8371-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q67aw8083",
+    "code": "Q67AW8083",
+    "name": "外套",
+    "priceCents": 79900,
+    "fabric": "100% 锦纶",
+    "description": "明星同款，有 40 度防晒指数的防晒外套，也可以当空调衫穿着，通透有质感，宽松版型谁穿都显瘦，法式慵懒腔调。",
+    "imageUrl": "/demo/Q67AW8083.webp",
+    "colors": [
+      {
+        "id": "Q67AW8083-color-1",
+        "name": "深苔",
+        "swatchUrl": "/demo/Q67AW8083-swatch-1.webp"
+      },
+      {
+        "id": "Q67AW8083-color-2",
+        "name": "本白",
+        "swatchUrl": "/demo/Q67AW8083-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q67bf8087",
+    "code": "Q67BF8087",
+    "name": "本季单品",
+    "priceCents": 116900,
+    "fabric": "100% 棉",
+    "description": "以经典风衣为灵感，立领领型打造别具一格的风衣单品，舒适自在与气场兼具。日常通勤多个场合游刃有余，升级日常造型，经典与优雅并存。",
+    "imageUrl": "/demo/Q67BF8087.webp",
+    "colors": [
+      {
+        "id": "Q67BF8087-color-1",
+        "name": "航海深蓝",
+        "swatchUrl": "/demo/Q67BF8087-swatch-1.webp"
+      },
+      {
+        "id": "Q67BF8087-color-2",
+        "name": "深红棕",
+        "swatchUrl": "/demo/Q67BF8087-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q67bm8170",
+    "code": "Q67BM8170",
+    "name": "本季单品",
+    "priceCents": 69900,
+    "fabric": "灰：54.6% 聚酯纤维 21.4%腈纶 19.2% 锦纶 2.45 绵羊毛 2.4%桑蚕丝藏青 :33.3% 锦纶 31.3% 莱赛尔 29.8%聚酯纤维 2.9% 绵羊毛 2.7% 桑蚕丝",
+    "description": "假两件坑条毛衣，拼接蕾丝，增加精致感和层次感，中和了针织的单调，温柔又带点小性感，轻松",
+    "imageUrl": "/demo/Q67BM8170.webp",
+    "colors": [
+      {
+        "id": "Q67BM8170-color-1",
+        "name": "大气灰",
+        "swatchUrl": "/demo/Q67BM8170-swatch-1.webp"
+      },
+      {
+        "id": "Q67BM8170-color-2",
+        "name": "航海深蓝",
+        "swatchUrl": "/demo/Q67BM8170-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q67bq8233",
+    "code": "Q67BQ8233",
+    "name": "半裙",
+    "priceCents": 59900,
+    "fabric": "100% 聚酯纤维",
+    "description": "极简又百搭的一款小 A 半裙，（丝巾配送）及踝裙长抹去腿型不足，知性有小细节设计，跨四季适合各种场合穿着，无忧贯穿休闲日常与时装风格之中。",
+    "imageUrl": "/demo/Q67BQ8233.webp",
+    "colors": [
+      {
+        "id": "Q67BQ8233-color-1",
+        "name": "黑色",
+        "swatchUrl": "/demo/Q67BQ8233-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q67bt8028",
+    "code": "Q67BT8028",
+    "name": "T 恤",
+    "priceCents": 49900,
+    "fabric": "面 :90.2% 棉 9.8% 聚酯纤维",
+    "description": "秀场款，（丝巾配送）老钱风短袖 POLO 衫，面料挺括有型。合体微宽松，单穿叠穿造型无限。慵懒文艺感，复古时髦，年龄跨度大，任何身材皆可驾驭。",
+    "imageUrl": "/demo/Q67BT8028.webp",
+    "colors": [
+      {
+        "id": "Q67BT8028-color-1",
+        "name": "糖杏仁",
+        "swatchUrl": "/demo/Q67BT8028-swatch-1.webp"
+      },
+      {
+        "id": "Q67BT8028-color-2",
+        "name": "航海深蓝",
+        "swatchUrl": "/demo/Q67BT8028-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q67bw8193",
+    "code": "Q67BW8193",
+    "name": "外套",
+    "priceCents": 89900,
+    "fabric": "88.2% 聚酯纤维 11.8% 氨纶",
+    "description": "复古老钱夹克，将新意复古现代摩登交融，各大牌都在主推的夹克款型，时髦老钱风，随性酷飒，满满的街头复古感。",
+    "imageUrl": "/demo/Q67BW8193.webp",
+    "colors": [
+      {
+        "id": "Q67BW8193-color-1",
+        "name": "黑茶褐",
+        "swatchUrl": "/demo/swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q67bw8219",
+    "code": "Q67BW8219",
+    "name": "西装",
+    "priceCents": 119900,
+    "fabric": "咖 :100% 棉面人字纹 :10% 羊毛 69% 聚酯纤维 18% 人棉 3% 氨纶里 :100% 聚酯纤维",
+    "description": "带珠片人字纹材质，门襟点针装饰，处处彰显质感，可自由切换聚会，通勤穿搭场合。",
+    "imageUrl": "/demo/Q67BW8219.webp",
+    "colors": [
+      {
+        "id": "Q67BW8219-color-1",
+        "name": "灰咖色",
+        "swatchUrl": "/demo/Q67BW8219-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-q68aw8086",
+    "code": "Q68AW8086",
+    "name": "西装",
+    "priceCents": 106900,
+    "fabric": "100% 粘胶（基布）面PU（聚酯纤维）涂层里 :100% 聚酯纤维格纹配 :100% 棉",
+    "description": "上身又 A 又飒，在基础款西装上加入了丝巾，（丝巾配送）处处彰显质感，可自由切换聚会，通勤穿搭场合，造型感满分 。",
+    "imageUrl": "/demo/Q68AW8086.webp",
+    "colors": [
+      {
+        "id": "Q68AW8086-color-1",
+        "name": "黑茶褐",
+        "swatchUrl": "/demo/Q68AW8086-swatch-1.webp"
+      },
+      {
+        "id": "Q68AW8086-color-2",
+        "name": "黑色",
+        "swatchUrl": "/demo/Q68AW8086-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-v66bb8358",
+    "code": "V66BB8358",
+    "name": "马甲",
+    "priceCents": 93900,
+    "fabric": "97.7% 亚麻 2.3% 聚酯纤维( 含聚酯薄膜纤维 )",
+    "description": "定织金丝麻料，阔版大气马甲，不规则扣子细节，可帅气可通勤，百搭不挑人。",
+    "imageUrl": "/demo/V66BB8358.webp",
+    "colors": [
+      {
+        "id": "V66BB8358-color-1",
+        "name": "极地浅金",
+        "swatchUrl": "/demo/V66BB8358-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-v66bk8006",
+    "code": "V66BK8006",
+    "name": "牛仔裤",
+    "priceCents": 69900,
+    "fabric": "棉 100%（含微量其他纤维）",
+    "description": "重工水洗无弹牛仔喇叭裤，独特猫须做旧水洗效果，穿厌了紧身喇叭裤，设计感修身无弹喇叭也是不错的选择。",
+    "imageUrl": "/demo/V66BK8006.webp",
+    "colors": [
+      {
+        "id": "V66BK8006-color-1",
+        "name": "牛仔蓝",
+        "swatchUrl": "/demo/swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-v66bk8100",
+    "code": "V66BK8100",
+    "name": "牛仔裤",
+    "priceCents": 73900,
+    "fabric": "100% 棉",
+    "description": "时髦复古百搭气球裤，松弛感拉满，搭配简约上半身就可轻松出街，气场满满，配送复古时髦麂皮腰带，质感 UP.。",
+    "imageUrl": "/demo/V66BK8100.webp",
+    "colors": [
+      {
+        "id": "V66BK8100-color-1",
+        "name": "牛仔蓝",
+        "swatchUrl": "/demo/V66BK8100-swatch-1.webp"
+      },
+      {
+        "id": "V66BK8100-color-2",
+        "name": "牛仔黑灰",
+        "swatchUrl": "/demo/V66BK8100-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-v66bk8360",
+    "code": "V66BK8360",
+    "name": "短裤",
+    "priceCents": 49900,
+    "fabric": "棕 :64.0% 棉 36.0% 再生纤维素纤维 ( 含微量其他纤维 )藏青：100% 棉",
+    "description": "简约帅气灯芯绒中裤，2 个色都极具搭配性，后口袋复古贴标细节，低调显质感。",
+    "imageUrl": "/demo/V66BK8360.webp",
+    "colors": [
+      {
+        "id": "V66BK8360-color-1",
+        "name": "冷杉棕",
+        "swatchUrl": "/demo/V66BK8360-swatch-1.webp"
+      },
+      {
+        "id": "V66BK8360-color-2",
+        "name": "航海深蓝",
+        "swatchUrl": "/demo/V66BK8360-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-v66bl8252",
+    "code": "V66BL8252",
+    "name": "连衣裙",
+    "priceCents": 69900,
+    "fabric": "100% 锦纶",
+    "description": "定制重工波点网纱，百搭叠穿背心裙，时髦单品，主理人必备。",
+    "imageUrl": "/demo/V66BL8252.webp",
+    "colors": [
+      {
+        "id": "V66BL8252-color-1",
+        "name": "野酸橙",
+        "swatchUrl": "/demo/V66BL8252-swatch-1.webp"
+      },
+      {
+        "id": "V66BL8252-color-2",
+        "name": "黑色",
+        "swatchUrl": "/demo/V66BL8252-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-v66bl8500",
+    "code": "V66BL8500",
+    "name": "本季单品",
+    "priceCents": 79900,
+    "fabric": "81.2% 棉 18.8% 粘纤",
+    "description": "简约衬衫领剪裁，结合无袖瘦腰版型，精选薄款原色牛仔，轻启秋日丹宁新姿，配有腰带丰富造型，均衡干练与优雅，裙摆缀以古典法式褶皱，抒写灵动掠影。",
+    "imageUrl": "/demo/V66BL8500.webp",
+    "colors": [
+      {
+        "id": "V66BL8500-color-1",
+        "name": "牛仔蓝",
+        "swatchUrl": "/demo/V66BL8500-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-v66bl8501",
+    "code": "V66BL8501",
+    "name": "连衣裙",
+    "priceCents": 79900,
+    "fabric": "69.3% 莱赛尔 16.0% 聚酯维14.7% 醋纤",
+    "description": "天丝醋酸肌理感面料，宽松A 型，前后两穿，身材包容性强，胸口小 V 褶皱设计让裙子更饱满，腰上褶皱分割设计强调腰线，上身不显臃肿，底摆不规则设计更显灵动质感，后背宽绑带更具造型设计",
+    "imageUrl": "/demo/V66BL8501.webp",
+    "colors": [
+      {
+        "id": "V66BL8501-color-1",
+        "name": "航海深蓝",
+        "swatchUrl": "/demo/V66BL8501-swatch-1.webp"
+      },
+      {
+        "id": "V66BL8501-color-2",
+        "name": "米白",
+        "swatchUrl": "/demo/V66BL8501-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-v66bm8053",
+    "code": "V66BM8053",
+    "name": "毛衫",
+    "priceCents": 66900,
+    "fabric": "白：89.4% 粘纤 10.6% 聚酯纤维红 棕：87.2% 粘纤 12.8% 聚酯纤维",
+    "description": "简约显瘦空调衫，精致镂空花纹，领口蕾丝肌理，下摆贝壳式设计，提高腰线，优雅灵动，松弛感流苏绑带，外披冰爽防晒。",
+    "imageUrl": "/demo/V66BM8053.webp",
+    "colors": [
+      {
+        "id": "V66BM8053-color-1",
+        "name": "白色",
+        "swatchUrl": "/demo/V66BM8053-swatch-1.webp"
+      },
+      {
+        "id": "V66BM8053-color-2",
+        "name": "深红棕",
+        "swatchUrl": "/demo/V66BM8053-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-v66bm8098",
+    "code": "V66BM8098",
+    "name": "毛衣吊带",
+    "priceCents": 43900,
+    "fabric": "绿 :73.8% 腈纶 26.2% 绵羊毛红棕 :75.7% 腈纶 24.3% 绵羊毛耀眼蓝 :76.4% 腈纶 23.6% 绵羊毛",
+    "description": "羊毛混纺豆豆纱，简约吊带，前后两穿，时髦叠穿神器，每个颜色都要自留的程度。",
+    "imageUrl": "/demo/V66BM8098.webp",
+    "colors": [
+      {
+        "id": "V66BM8098-color-1",
+        "name": "野酸橙",
+        "swatchUrl": "/demo/V66BM8098-swatch-1.webp"
+      },
+      {
+        "id": "V66BM8098-color-2",
+        "name": "深红棕",
+        "swatchUrl": "/demo/V66BM8098-swatch-2.webp"
+      },
+      {
+        "id": "V66BM8098-color-3",
+        "name": "耀眼蓝",
+        "swatchUrl": "/demo/V66BM8098-swatch-3.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-v66bm8250",
+    "code": "V66BM8250",
+    "name": "毛衫",
+    "priceCents": 59900,
+    "fabric": "主体：绵羊毛 100%罗纹：绵羊毛 89.6% 锦纶 10.4%",
+    "description": "全绵羊绒手感短袖毛衫，轻柔舒适，单穿超显质感，撞色细节打破基础色的沉闷感，叠穿打造miu 系穿搭。",
+    "imageUrl": "/demo/V66BM8250.webp",
+    "colors": [
+      {
+        "id": "V66BM8250-color-1",
+        "name": "大气灰",
+        "swatchUrl": "/demo/V66BM8250-swatch-1.webp"
+      },
+      {
+        "id": "V66BM8250-color-2",
+        "name": "航海深蓝",
+        "swatchUrl": "/demo/V66BM8250-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-v66bq8180",
+    "code": "V66BQ8180",
+    "name": "半裙",
+    "priceCents": 59900,
+    "fabric": "100% 聚酯纤维",
+    "description": "定制绒感蕾丝面料，拼接缎面里布，高腰显瘦洋气，下摆侧开叉设计，气质优雅。",
+    "imageUrl": "/demo/V66BQ8180.webp",
+    "colors": [
+      {
+        "id": "V66BQ8180-color-1",
+        "name": "浆果紫",
+        "swatchUrl": "/demo/V66BQ8180-swatch-1.webp"
+      },
+      {
+        "id": "V66BQ8180-color-2",
+        "name": "米白",
+        "swatchUrl": "/demo/V66BQ8180-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-v66bq8332",
+    "code": "V66BQ8332",
+    "name": "半裙",
+    "priceCents": 66900,
+    "fabric": "主 :10% 羊毛 70% 涤纶 20% 人棉；里 :100% 聚酯纤维",
+    "description": "高克重精仿 TR 羊毛面料，不规则设计感半裙，上身裤子既视感，帅气时髦，立体缝设计更显工匠精神，配送时髦腰带，百搭显品味。",
+    "imageUrl": "/demo/V66BQ8332.webp",
+    "colors": [
+      {
+        "id": "V66BQ8332-color-1",
+        "name": "航海深蓝",
+        "swatchUrl": "/demo/V66BQ8332-swatch-1.webp"
+      },
+      {
+        "id": "V66BQ8332-color-2",
+        "name": "大气灰",
+        "swatchUrl": "/demo/V66BQ8332-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-v66bq8361",
+    "code": "V66BQ8361",
+    "name": "本季单品",
+    "priceCents": 53900,
+    "fabric": "70.8% 棉 21.3% 聚酯纤维 7.9%再生纤维素纤维 ( 含微量其他纤维 )",
+    "description": "经典牛仔面料，轻松法式裙裤，侧开叉围裹式绑带设计，防走光又百搭松弛。",
+    "imageUrl": "/demo/V66BQ8361.webp",
+    "colors": [
+      {
+        "id": "V66BQ8361-color-1",
+        "name": "牛仔蓝",
+        "swatchUrl": "/demo/V66BQ8361-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-v66bq8372",
+    "code": "V66BQ8372",
+    "name": "半裙",
+    "priceCents": 56900,
+    "fabric": "70.8% 棉 29.2% 锦纶",
+    "description": "高支水洗棉锦面料，百搭 A字伞裙，独特分割骨位设计，立体显瘦，气质时髦。",
+    "imageUrl": "/demo/V66BQ8372.webp",
+    "colors": [
+      {
+        "id": "V66BQ8372-color-1",
+        "name": "本白",
+        "swatchUrl": "/demo/V66BQ8372-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-v66bt8093",
+    "code": "V66BT8093",
+    "name": "T 恤",
+    "priceCents": 46900,
+    "fabric": "100% 棉",
+    "description": "高级撞色条纹，重工水洗磨破工艺，营造自然舒适。",
+    "imageUrl": "/demo/V66BT8093.webp",
+    "colors": [
+      {
+        "id": "V66BT8093-color-1",
+        "name": "蓝条",
+        "swatchUrl": "/demo/V66BT8093-swatch-1.webp"
+      },
+      {
+        "id": "V66BT8093-color-2",
+        "name": "红条",
+        "swatchUrl": "/demo/V66BT8093-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-v67ac8065",
+    "code": "V67AC8065",
+    "name": "衬衫",
+    "priceCents": 63900,
+    "fabric": "82.5% 聚酯纤维 17.5% 棉",
+    "description": "抗皱棉锦面料，简约宽松衬衫版型，赠送时髦丝巾，营造不同穿搭体感，单穿内搭均夯爆全场。",
+    "imageUrl": "/demo/V67AC8065.webp",
+    "colors": [
+      {
+        "id": "V67AC8065-color-1",
+        "name": "宝石蓝",
+        "swatchUrl": "/demo/V67AC8065-swatch-1.webp"
+      },
+      {
+        "id": "V67AC8065-color-2",
+        "name": "深红棕",
+        "swatchUrl": "/demo/V67AC8065-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-v67al8215",
+    "code": "V67AL8215",
+    "name": "连衣裙",
+    "priceCents": 59900,
+    "fabric": "100% 聚酯纤维",
+    "description": "法式一字肩腰果花连衣裙，单穿时尚气质，搭配牛仔裤及骑士靴时尚度拉满。",
+    "imageUrl": "/demo/V67AL8215.webp",
+    "colors": [
+      {
+        "id": "V67AL8215-color-1",
+        "name": "酒红腰果花",
+        "swatchUrl": "/demo/V67AL8215-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-v67al8318",
+    "code": "V67AL8318",
+    "name": "连衣裙",
+    "priceCents": 79900,
+    "fabric": "主 :100% 人丝；里 :100% 聚酯纤维",
+    "description": "人丝印花连衣裙，秋日植物氛围感图案，单穿搭配外套都很出挑，植物系遇上波嬉风，上身别致慵懒感。",
+    "imageUrl": "/demo/V67AL8318.webp",
+    "colors": [
+      {
+        "id": "V67AL8318-color-1",
+        "name": "绿花",
+        "swatchUrl": "/demo/V67AL8318-swatch-1.webp"
+      },
+      {
+        "id": "V67AL8318-color-2",
+        "name": "酒红花",
+        "swatchUrl": "/demo/V67AL8318-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-v67aq8359",
+    "code": "V67AQ8359",
+    "name": "半裙",
+    "priceCents": 59900,
+    "fabric": "100% 聚酯纤维",
+    "description": "立体烧花底布，百搭腰果花图案，不规则量感荷叶边，优雅气质，腰部后牛津设计松弛舒适，腰部系带珠子细节，浪漫灵动。",
+    "imageUrl": "/demo/V67AQ8359.webp",
+    "colors": [
+      {
+        "id": "V67AQ8359-color-1",
+        "name": "酒红腰果花",
+        "swatchUrl": "/demo/V67AQ8359-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-v67aq8385",
+    "code": "V67AQ8385",
+    "name": "半裙",
+    "priceCents": 59900,
+    "fabric": "100% 粘纤 ( 涂层除外 )",
+    "description": "精选环保小羊皮，手感柔韧有肉感，质地平滑细腻，精裁中低腰设计通过特调的低腰耳仔与腰带搭配，视觉下移腰线，裙摆采用围裹式剪裁，打造不对称 A 字短裙轮廓，营造外松内敛的线条，轻酷显瘦。",
+    "imageUrl": "/demo/V67AQ8385.webp",
+    "colors": [
+      {
+        "id": "V67AQ8385-color-1",
+        "name": "深红棕",
+        "swatchUrl": "/demo/V67AQ8385-swatch-1.webp"
+      },
+      {
+        "id": "V67AQ8385-color-2",
+        "name": "黑色",
+        "swatchUrl": "/demo/V67AQ8385-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-v67at8379",
+    "code": "V67AT8379",
+    "name": "T 恤",
+    "priceCents": 35900,
+    "fabric": "100% 棉",
+    "description": "全棉强捻坑条面料，舒适百搭，干爽透气，后背精致绣花logo，低调显质感。",
+    "imageUrl": "/demo/V67AT8379.webp",
+    "colors": [
+      {
+        "id": "V67AT8379-color-1",
+        "name": "黑茶褐",
+        "swatchUrl": "/demo/V67AT8379-swatch-1.webp"
+      },
+      {
+        "id": "V67AT8379-color-2",
+        "name": "白色",
+        "swatchUrl": "/demo/V67AT8379-swatch-2.webp"
+      },
+      {
+        "id": "V67AT8379-color-3",
+        "name": "粉笔蓝",
+        "swatchUrl": "/demo/V67AT8379-swatch-3.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-v67bk8096",
+    "code": "V67BK8096",
+    "name": "七分裤",
+    "priceCents": 59900,
+    "fabric": "100% 棉",
+    "description": "复古七分灯芯绒裤子，时髦百搭，立体工装口袋，配送撞色小装饰挂件，深秋必备款。",
+    "imageUrl": "/demo/V67BK8096.webp",
+    "colors": [
+      {
+        "id": "V67BK8096-color-1",
+        "name": "深红棕",
+        "swatchUrl": "/demo/V67BK8096-swatch-1.webp"
+      },
+      {
+        "id": "V67BK8096-color-2",
+        "name": "浆果紫",
+        "swatchUrl": "/demo/V67BK8096-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-v67bl8127",
+    "code": "V67BL8127",
+    "name": "连衣裙",
+    "priceCents": 65900,
+    "fabric": "100% 聚酯纤维",
+    "description": "法式叠穿蕾丝背心裙，侧边开衩设计，百搭时髦，绒感蕾丝彰显质感。",
+    "imageUrl": "/demo/V67BL8127.webp",
+    "colors": [
+      {
+        "id": "V67BL8127-color-1",
+        "name": "米白",
+        "swatchUrl": "/demo/V67BL8127-swatch-1.webp"
+      },
+      {
+        "id": "V67BL8127-color-2",
+        "name": "浆果紫",
+        "swatchUrl": "/demo/V67BL8127-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-v67bq8092",
+    "code": "V67BQ8092",
+    "name": "半裙",
+    "priceCents": 59900,
+    "fabric": "92.1% 聚酯纤维 7.9% 氨纶",
+    "description": "复古麂皮定位镂空花半裙，显瘦大摆蛋糕裙，秋季搭配毛衫松弛显质感。",
+    "imageUrl": "/demo/V67BQ8092.webp",
+    "colors": [
+      {
+        "id": "V67BQ8092-color-1",
+        "name": "糖杏仁",
+        "swatchUrl": "/demo/V67BQ8092-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-v67bw8151",
+    "code": "V67BW8151",
+    "name": "外套",
+    "priceCents": 83900,
+    "fabric": "100% 棉",
+    "description": "H 型风衣式连衣裙，纸感涂层面料，立体有型，同时有光泽感，前中翻领 + 纽扣设计，采用双压线凸显工装感，裙摆采用衬衫式开衩设计，结合低饱和燕麦米和赤霞红，打造秋日知性风职场通勤穿搭。",
+    "imageUrl": "/demo/V67BW8151.webp",
+    "colors": [
+      {
+        "id": "V67BW8151-color-1",
+        "name": "赤霞红",
+        "swatchUrl": "/demo/V67BW8151-swatch-1.webp"
+      },
+      {
+        "id": "V67BW8151-color-2",
+        "name": "燕麦米色",
+        "swatchUrl": "/demo/V67BW8151-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-v67bw8163",
+    "code": "V67BW8163",
+    "name": "风衣",
+    "priceCents": 89900,
+    "fabric": "100% 聚酯纤维",
+    "description": "干爽轻柔中空纱面料，简约高级 lemaire 风衣，松弛感老钱风外套代表款式，立领小荡领设计，优雅极简风姐姐不二之选。",
+    "imageUrl": "/demo/V67BW8163.webp",
+    "colors": [
+      {
+        "id": "V67BW8163-color-1",
+        "name": "极地浅金",
+        "swatchUrl": "/demo/V67BW8163-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-v67bw8238",
+    "code": "V67BW8238",
+    "name": "外套",
+    "priceCents": 99900,
+    "fabric": "紫：70.7% 粘纤 16.2% 聚酯纤维 9.5% 棉 3.6% 金属纤维( 含胶，涂层除外 ) 棕：72.4% 粘纤14.1% 聚酯纤维 9.2% 棉 4.3% 金属纤维 ( 含胶，涂层除外 )",
+    "description": "复古阔感工装夹克，细腻柔软金属丝皮质，立体裁剪，塑造摩登风格，精选两色都高级百搭，适配",
+    "imageUrl": "/demo/V67BW8238.webp",
+    "colors": [
+      {
+        "id": "V67BW8238-color-1",
+        "name": "浆果紫",
+        "swatchUrl": "/demo/V67BW8238-swatch-1.webp"
+      },
+      {
+        "id": "V67BW8238-color-2",
+        "name": "冷杉棕",
+        "swatchUrl": "/demo/V67BW8238-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-v68ah8101",
+    "code": "V68AH8101",
+    "name": "卫衣",
+    "priceCents": 79900,
+    "fabric": "100% 棉",
+    "description": "全棉外套式卫衣，设计感弯刀袖，定制撞色打结皮穿绳，精致字母绣花 logo，双开拉链松弛穿搭。",
+    "imageUrl": "/demo/V68AH8101.webp",
+    "colors": [
+      {
+        "id": "V68AH8101-color-1",
+        "name": "大气灰",
+        "swatchUrl": "/demo/V68AH8101-swatch-1.webp"
+      },
+      {
+        "id": "V68AH8101-color-2",
+        "name": "浆果紫",
+        "swatchUrl": "/demo/V68AH8101-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-v68am8279",
+    "code": "V68AM8279",
+    "name": "毛衫",
+    "priceCents": 89900,
+    "fabric": "43.7% 锦纶 30.4% 绵羊 25.9%腈纶",
+    "description": "羊毛提花开衫外套，颜色高级显质感，可内搭各种色系，轻松趣味，打破秋日深沉闷感。",
+    "imageUrl": "/demo/V68AM8279.webp",
+    "colors": [
+      {
+        "id": "V68AM8279-color-1",
+        "name": "航海深蓝",
+        "swatchUrl": "/demo/V68AM8279-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-v68aw8158",
+    "code": "V68AW8158",
+    "name": "外套",
+    "priceCents": 79900,
+    "fabric": "主 :12% 氨纶 88% 涤纶；里 :100% 聚酯纤维",
+    "description": "时髦牛皮绒面料，时下最 in巴恩风外套，短款夹克式廓形，造型感极强，拉高比例不挑人。",
+    "imageUrl": "/demo/V68AW8158.webp",
+    "colors": [
+      {
+        "id": "V68AW8158-color-1",
+        "name": "浆果紫",
+        "swatchUrl": "/demo/V68AW8158-swatch-1.webp"
+      },
+      {
+        "id": "V68AW8158-color-2",
+        "name": "糖杏仁",
+        "swatchUrl": "/demo/V68AW8158-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-v68aw8386",
+    "code": "V68AW8386",
+    "name": "外套",
+    "priceCents": 87900,
+    "fabric": "100% 棉",
+    "description": "定制牛仔绣花巴恩风外套简约轻松 H 身形，遮肉有型，凸显甜酷随性，撞色灯芯绒翻领，袖口下摆口袋贝壳绣工艺丰富衣身细节时髦感。",
+    "imageUrl": "/demo/V68AW8386.webp",
+    "colors": [
+      {
+        "id": "V68AW8386-color-1",
+        "name": "牛仔蓝",
+        "swatchUrl": "/demo/V68AW8386-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-v68aw8399",
+    "code": "V68AW8399",
+    "name": "本季单品",
+    "priceCents": 99900,
+    "fabric": "主 :10% 羊毛 70% 涤纶 20%人棉；配 :100% 棉里 :100%聚酯纤维",
+    "description": "精仿 TR 羊毛混纺面料，设计感抽褶袖口，假两件衬衫翻折袖口，后背开口式设计，细节满满，一件呈现多样性。",
+    "imageUrl": "/demo/V68AW8399.webp",
+    "colors": [
+      {
+        "id": "V68AW8399-color-1",
+        "name": "大气灰",
+        "swatchUrl": "/demo/V68AW8399-swatch-1.webp"
+      },
+      {
+        "id": "V68AW8399-color-2",
+        "name": "燕麦米色",
+        "swatchUrl": "/demo/V68AW8399-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-w66bt8196",
+    "code": "W66BT8196",
+    "name": "T 恤",
+    "priceCents": 39900,
+    "fabric": "100% 聚酯纤维（花边除外）",
+    "description": "叠穿都很好用的一件神器，下摆不规则剪裁，层次感直接拉满。",
+    "imageUrl": "/demo/W66BT8196.webp",
+    "colors": [
+      {
+        "id": "W66BT8196-color-1",
+        "name": "本白",
+        "swatchUrl": "/demo/W66BT8196-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-w67ac8131",
+    "code": "W67AC8131",
+    "name": "衬衫",
+    "priceCents": 66900,
+    "fabric": "格 15% 锦纶，85% 天丝花 67% 天丝 17% 锦纶 16% 亚麻",
+    "description": "格子印花加精致绣花，不同元素碰撞，天丝混纺面料，聚焦舒适与质感，宽松 H 型，既保留职场所需的利落感，平衡休闲松弛与高级质感，适配叠穿或单穿。",
+    "imageUrl": "/demo/W67AC8131.webp",
+    "colors": [
+      {
+        "id": "W67AC8131-color-1",
+        "name": "咖格",
+        "swatchUrl": "/demo/W67AC8131-swatch-1.webp"
+      },
+      {
+        "id": "W67AC8131-color-2",
+        "name": "酒红花",
+        "swatchUrl": "/demo/W67AC8131-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-w67aj8389",
+    "code": "W67AJ8389",
+    "name": "饰品",
+    "priceCents": 29900,
+    "fabric": "网底 100% 聚酯纤维线棉100% 聚酯纤维",
+    "description": "精致蕾丝工艺，斜面裁剪，增加个性魅力，将法式的优雅与摩登率性相互融合。",
+    "imageUrl": "/demo/W67AJ8389.webp",
+    "colors": [
+      {
+        "id": "W67AJ8389-color-1",
+        "name": "米色",
+        "swatchUrl": "/demo/W67AJ8389-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-w67aj8502",
+    "code": "W67AJ8502",
+    "name": "吊带",
+    "priceCents": 23900,
+    "fabric": "",
+    "description": "百搭吊带单品，U 型领型，万能百搭叠穿，极简版型延展无限穿搭程式。",
+    "imageUrl": "/demo/W67AJ8502.webp",
+    "colors": [
+      {
+        "id": "W67AJ8502-color-1",
+        "name": "本白",
+        "swatchUrl": "/demo/W67AJ8502-swatch-1.webp"
+      },
+      {
+        "id": "W67AJ8502-color-2",
+        "name": "黑色",
+        "swatchUrl": "/demo/W67AJ8502-swatch-2.webp"
+      },
+      {
+        "id": "W67AJ8502-color-3",
+        "name": "大气灰",
+        "swatchUrl": "/demo/W67AJ8502-swatch-3.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-w67ak8061",
+    "code": "W67AK8061",
+    "name": "裤子",
+    "priceCents": 59900,
+    "fabric": "深蓝 :98.9% 棉 1.1% 其他纤维米：100% 棉",
+    "description": "土壤八分牛仔系列，贯彻环保理念，以经典靛蓝牛仔撞色辑线增添细节，整体风格复古率性，经典中满蕴新活力。",
+    "imageUrl": "/demo/W67AK8061.webp",
+    "colors": [
+      {
+        "id": "W67AK8061-color-1",
+        "name": "牛仔深蓝",
+        "swatchUrl": "/demo/W67AK8061-swatch-1.webp"
+      },
+      {
+        "id": "W67AK8061-color-2",
+        "name": "米杏色",
+        "swatchUrl": "/demo/W67AK8061-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-w67ak8208",
+    "code": "W67AK8208",
+    "name": "裤子",
+    "priceCents": 69900,
+    "fabric": "100% 棉",
+    "description": "高腰褶裥设计，棉质混纺显瘦显腿长，百搭又利落，日常通勤都能穿。",
+    "imageUrl": "/demo/W67AK8208.webp",
+    "colors": [
+      {
+        "id": "W67AK8208-color-1",
+        "name": "极地浅金",
+        "swatchUrl": "/demo/W67AK8208-swatch-1.webp"
+      },
+      {
+        "id": "W67AK8208-color-2",
+        "name": "航海深蓝",
+        "swatchUrl": "/demo/W67AK8208-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-w67ak8209",
+    "code": "W67AK8209",
+    "name": "裤子",
+    "priceCents": 59900,
+    "fabric": "面 100%PU, 底 100%聚酯纤维里 :100% 聚酯纤维",
+    "description": "咖色皮质阔腿中裤是酷飒与复古的时尚载体，皮质面料自带高级腔调，阔腿版型遮肉又显气场，腰带设计增添利落感。",
+    "imageUrl": "/demo/W67AK8209.webp",
+    "colors": [
+      {
+        "id": "W67AK8209-color-1",
+        "name": "黑茶褐",
+        "swatchUrl": "/demo/W67AK8209-swatch-1.webp"
+      },
+      {
+        "id": "W67AK8209-color-2",
+        "name": "黑色",
+        "swatchUrl": "/demo/W67AK8209-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-w67ak8286",
+    "code": "W67AK8286",
+    "name": "裤子",
+    "priceCents": 79900,
+    "fabric": "棉 67.4% 再生纤维素纤维15.8% 聚酯纤维 15.7%其他纤维 1.1%",
+    "description": "满绣小福马珍珠重工牛仔，松驰感拉满，时装弯刀裤剪裁，前面破缝设计，集中视觉修长身量，更佳显腿瘦长。",
+    "imageUrl": "/demo/W67AK8286.webp",
+    "colors": [
+      {
+        "id": "W67AK8286-color-1",
+        "name": "牛仔蓝",
+        "swatchUrl": "/demo/W67AK8286-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-w67ak8397",
+    "code": "W67AK8397",
+    "name": "裤子",
+    "priceCents": 69900,
+    "fabric": "82.8% 聚酯纤维 13.4% 粘纤3.8% 绵羊毛",
+    "description": "利落黑阔腿裤藏肉显瘦，腰头蕾丝压轴流苏打破沉闷，质感垂坠，轻松打造慵懒高级的日常穿搭。",
+    "imageUrl": "/demo/W67AK8397.webp",
+    "colors": [
+      {
+        "id": "W67AK8397-color-1",
+        "name": "黑色",
+        "swatchUrl": "/demo/W67AK8397-swatch-1.webp"
+      },
+      {
+        "id": "W67AK8397-color-2",
+        "name": "大气灰",
+        "swatchUrl": "/demo/W67AK8397-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-w67al8199",
+    "code": "W67AL8199",
+    "name": "本季单品",
+    "priceCents": 79900,
+    "fabric": "100% 聚酯纤维",
+    "description": "连衣裙主打轻优雅、易穿着，X 型很好修饰身材可搭配外套兼顾日常松弛与职场精致，轻松实现多场景无缝切换。",
+    "imageUrl": "/demo/W67AL8199.webp",
+    "colors": [
+      {
+        "id": "W67AL8199-color-1",
+        "name": "黑色",
+        "swatchUrl": "/demo/W67AL8199-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-w67am8058",
+    "code": "W67AM8058",
+    "name": "毛衣",
+    "priceCents": 79900,
+    "fabric": "100% 腈纶",
+    "description": "手工钩针编织诠释轻盈透视的精致度假感，打造出虚实相间的通透纹样，营造不经意的松弛美学。",
+    "imageUrl": "/demo/W67AM8058.webp",
+    "colors": [
+      {
+        "id": "W67AM8058-color-1",
+        "name": "赤霞红",
+        "swatchUrl": "/demo/W67AM8058-swatch-1.webp"
+      },
+      {
+        "id": "W67AM8058-color-2",
+        "name": "米杏色",
+        "swatchUrl": "/demo/W67AM8058-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-w67am8291",
+    "code": "W67AM8291",
+    "name": "毛衣",
+    "priceCents": 59900,
+    "fabric": "73.6% 再生纤维素纤维 13.8%聚酯纤维 12.6% 锦纶",
+    "description": "以天然亚麻纱线通透的肌理诠释松弛呼吸感，轻盈薄透的材质让感官无负担撞色包边细节强化单品的结构线条与设计感明快而富有建筑感的活力。",
+    "imageUrl": "/demo/W67AM8291.webp",
+    "colors": [
+      {
+        "id": "W67AM8291-color-1",
+        "name": "赤霞红",
+        "swatchUrl": "/demo/W67AM8291-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-w67am8292",
+    "code": "W67AM8292",
+    "name": "毛衣",
+    "priceCents": 85900,
+    "fabric": "锦纶 43.9% 聚酯纤维 29.2%腈纶 24.2% 绵羊毛 2.7%",
+    "description": "天然亚麻纱线诠释松弛呼吸感 可脱卸披肩，也可以做屁帘，造型非常有层次感，随性版型兼顾慵懒与轻盈 。",
+    "imageUrl": "/demo/W67AM8292.webp",
+    "colors": [
+      {
+        "id": "W67AM8292-color-1",
+        "name": "酒红条",
+        "swatchUrl": "/demo/W67AM8292-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-w67aq8060",
+    "code": "W67AQ8060",
+    "name": "半裙",
+    "priceCents": 57900,
+    "fabric": "100% 锦纶",
+    "description": "秋天是多层次穿搭的好季节而屁帘是在层次穿搭里的点睛一笔。",
+    "imageUrl": "/demo/W67AQ8060.webp",
+    "colors": [
+      {
+        "id": "W67AQ8060-color-1",
+        "name": "深苔",
+        "swatchUrl": "/demo/W67AQ8060-swatch-1.webp"
+      },
+      {
+        "id": "W67AQ8060-color-2",
+        "name": "米色",
+        "swatchUrl": "/demo/W67AQ8060-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-w67as8229",
+    "code": "W67AS8229",
+    "name": "上衣",
+    "priceCents": 63900,
+    "fabric": "83.3% 再生纤维素纤维 16.7%聚酯纤维",
+    "description": "自带法式氛围感的衬衫小立领花边设计温柔得恰到好处，铜氨混纺的材质，主打一个若隐若现的高级感。",
+    "imageUrl": "/demo/W67AS8229.webp",
+    "colors": [
+      {
+        "id": "W67AS8229-color-1",
+        "name": "本白",
+        "swatchUrl": "/demo/W67AS8229-swatch-1.webp"
+      },
+      {
+        "id": "W67AS8229-color-2",
+        "name": "黑茶褐",
+        "swatchUrl": "/demo/W67AS8229-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-w67as8307",
+    "code": "W67AS8307",
+    "name": "上衣",
+    "priceCents": 67900,
+    "fabric": "100% 聚酯纤维",
+    "description": "法式褶皱复古上衣，自带仙气，氧气清水感穿搭，可以当防晒罩衫穿，褶皱感设计慵懒松弛。",
+    "imageUrl": "/demo/W67AS8307.webp",
+    "colors": [
+      {
+        "id": "W67AS8307-color-1",
+        "name": "黑茶褐",
+        "swatchUrl": "/demo/W67AS8307-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-w67as8387",
+    "code": "W67AS8387",
+    "name": "上衣",
+    "priceCents": 59900,
+    "fabric": "100% 醋纤",
+    "description": "甜辣平衡术，醋酸缎面 + 蕾丝好绝用蕾丝的柔，解构醋酸的力量感，刚柔并济，才是当代穿衣哲学。",
+    "imageUrl": "/demo/W67AS8387.webp",
+    "colors": [
+      {
+        "id": "W67AS8387-color-1",
+        "name": "航海深蓝",
+        "swatchUrl": "/demo/W67AS8387-swatch-1.webp"
+      },
+      {
+        "id": "W67AS8387-color-2",
+        "name": "本白",
+        "swatchUrl": "/demo/W67AS8387-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-w67at8287",
+    "code": "W67AT8287",
+    "name": "T 恤",
+    "priceCents": 68900,
+    "fabric": "100% 棉",
+    "description": "“简约的玩趣艺术”融入抽象马戏团图案构建随性不羁的都市衣橱为极简单品注入一丝幽默与柔软的生命力，契合当代“情绪主义”消费美学。",
+    "imageUrl": "/demo/W67AT8287.webp",
+    "colors": [
+      {
+        "id": "W67AT8287-color-1",
+        "name": "深红棕",
+        "swatchUrl": "/demo/W67AT8287-swatch-1.webp"
+      },
+      {
+        "id": "W67AT8287-color-2",
+        "name": "白色",
+        "swatchUrl": "/demo/W67AT8287-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-w67at8288",
+    "code": "W67AT8288",
+    "name": "T 恤",
+    "priceCents": 49900,
+    "fabric": "76.0% 棉 24.0% 聚酯纤维",
+    "description": "宽松落肩 遮肉显瘦 柔软亲肤，透气不闷撞色拼接 + 艺术印花，简约又有设计感日常通勤、居家休闲、出门逛街都合适 。",
+    "imageUrl": "/demo/W67AT8288.webp",
+    "colors": [
+      {
+        "id": "W67AT8288-color-1",
+        "name": "白色",
+        "swatchUrl": "/demo/W67AT8288-swatch-1.webp"
+      },
+      {
+        "id": "W67AT8288-color-2",
+        "name": "粉笔蓝",
+        "swatchUrl": "/demo/W67AT8288-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-w67at8388",
+    "code": "W67AT8388",
+    "name": "T 恤",
+    "priceCents": 49900,
+    "fabric": "白 :76.0% 棉 24.0% 聚酯纤维黑：76.4% 棉 23.6% 聚酯纤维",
+    "description": "清透网纱拼接精致蕾丝披肩领，温柔减龄，自带法式氛围感，简约白 T 秒变精致少女感 。",
+    "imageUrl": "/demo/W67AT8388.webp",
+    "colors": [
+      {
+        "id": "W67AT8388-color-1",
+        "name": "本白",
+        "swatchUrl": "/demo/W67AT8388-swatch-1.webp"
+      },
+      {
+        "id": "W67AT8388-color-2",
+        "name": "黑色",
+        "swatchUrl": "/demo/W67AT8388-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-w67aw8059",
+    "code": "W67AW8059",
+    "name": "风衣",
+    "priceCents": 89900,
+    "fabric": "100% 棉",
+    "description": "将实用主义与女性气质完美融合，通过工装与户外单品诠释 \"柔韧机能”美学迎合“泡泡女孩”打造出兼具实用性与时髦度的户外单品。（丝巾配送 ）",
+    "imageUrl": "/demo/W67AW8059.webp",
+    "colors": [
+      {
+        "id": "W67AW8059-color-1",
+        "name": "玫瑰茶",
+        "swatchUrl": "/demo/W67AW8059-swatch-1.webp"
+      },
+      {
+        "id": "W67AW8059-color-2",
+        "name": "航海深蓝",
+        "swatchUrl": "/demo/W67AW8059-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-w67aw8081",
+    "code": "W67AW8081",
+    "name": "外套",
+    "priceCents": 79900,
+    "fabric": "100% 聚酯纤维",
+    "description": "轻旅风外套演绎柔韧通勤的都市节奏，将轻户外基因与意式优雅融合，为现代都市女性提供从差旅到日常的智性着装方案。",
+    "imageUrl": "/demo/W67AW8081.webp",
+    "colors": [
+      {
+        "id": "W67AW8081-color-1",
+        "name": "航海深蓝",
+        "swatchUrl": "/demo/W67AW8081-swatch-1.webp"
+      },
+      {
+        "id": "W67AW8081-color-2",
+        "name": "黑茶褐",
+        "swatchUrl": "/demo/W67AW8081-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-w67bf8198",
+    "code": "W67BF8198",
+    "name": "风衣",
+    "priceCents": 99900,
+    "fabric": "红：53.6% 锦纶 46.4% 棉米：72.4% 棉 27.6% 锦纶",
+    "description": "风衣主打利落廓形与轻量质感 以中长款为主，线条干净简约，撞色格子 轻松塑造优雅大气、松弛有度的秋日造型干爽轻柔中空纱面料，简约高级 lemaire 风衣，松弛感老钱风外套代表款式，立领小荡",
+    "imageUrl": "/demo/W67BF8198.webp",
+    "colors": [
+      {
+        "id": "W67BF8198-color-1",
+        "name": "赤霞红",
+        "swatchUrl": "/demo/W67BF8198-swatch-1.webp"
+      },
+      {
+        "id": "W67BF8198-color-2",
+        "name": "米白",
+        "swatchUrl": "/demo/W67BF8198-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-w67bm8290",
+    "code": "W67BM8290",
+    "name": "毛衣",
+    "priceCents": 69900,
+    "fabric": "聚酯纤维 48.5% 绵羊毛29.5% 腈纶：22.0%",
+    "description": "跳色条纹演绎玩趣而生动的视觉语言 , 完美呼应秋的欢愉氛围羊毛混纺穿着舒适。",
+    "imageUrl": "/demo/W67BM8290.webp",
+    "colors": [
+      {
+        "id": "W67BM8290-color-1",
+        "name": "酒红条",
+        "swatchUrl": "/demo/W67BM8290-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-y66bb8222",
+    "code": "Y66BB8222",
+    "name": "马甲",
+    "priceCents": 59900,
+    "fabric": "灰 68.7% 聚酯纤维 16.4% 粘纤 6.2% 氨纶 4.7% 莱赛尔 4.0% 绵羊毛 黑：68.9% 聚酯纤维 16.6% 粘纤6.2% 氨纶 4.6% 莱赛尔 3.7% 绵羊毛",
+    "description": "气质款无袖西装马甲，日常通勤正式场合都能打，收腰设计秒变纸片人，利落干练又不失精致，职场气场拉满，时髦精刚需。",
+    "imageUrl": "/demo/Y66BB8222.webp",
+    "colors": [
+      {
+        "id": "Y66BB8222-color-1",
+        "name": "大气灰",
+        "swatchUrl": "/demo/Y66BB8222-swatch-1.webp"
+      },
+      {
+        "id": "Y66BB8222-color-2",
+        "name": "黑色",
+        "swatchUrl": "/demo/Y66BB8222-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-y66bb8339",
+    "code": "Y66BB8339",
+    "name": "马甲",
+    "priceCents": 89900,
+    "fabric": "50 人丝 30 黏胶 20 麻，绣花 :100 涤里 :100 涤",
+    "description": "新中式，重工刺绣图案，肌理细腻且富有暗光泽，经典无袖立领版型，兼顾东方韵味与现代利落感，手工缝制盘扣，细节精致考究，是中式穿搭的核心单品，适用于多种场景 。",
+    "imageUrl": "/demo/Y66BB8339.webp",
+    "colors": [
+      {
+        "id": "Y66BB8339-color-1",
+        "name": "玫瑰茶",
+        "swatchUrl": "/demo/Y66BB8339-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-y66bc8221",
+    "code": "Y66BC8221",
+    "name": "衬衫",
+    "priceCents": 58900,
+    "fabric": "100% 棉",
+    "description": "可抽绳花苞荷叶领宽松版衬衫，营造柔美氛围感，宽松版型又兼顾休闲随性，刚柔并济，单穿展现温柔气质，内搭提升通勤层次感。",
+    "imageUrl": "/demo/Y66BC8221.webp",
+    "colors": [
+      {
+        "id": "Y66BC8221-color-1",
+        "name": "粉笔蓝",
+        "swatchUrl": "/demo/Y66BC8221-swatch-1.webp"
+      },
+      {
+        "id": "Y66BC8221-color-2",
+        "name": "白色",
+        "swatchUrl": "/demo/Y66BC8221-swatch-2.webp"
+      },
+      {
+        "id": "Y66BC8221-color-3",
+        "name": "玫瑰茶",
+        "swatchUrl": "/demo/Y66BC8221-swatch-3.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-y66bc8306",
+    "code": "Y66BC8306",
+    "name": "衬衫",
+    "priceCents": 58900,
+    "fabric": "65.6% 莱赛尔 20.5% 聚酯纤维 13.9% 纤维素醋酯纤维",
+    "description": "天丝醋酸成份，复古抽绳款衬衫，把微风与复古穿在身上，行走的氛围感美学，时髦精闭眼冲！触感丝滑凉润，贴肤如云朵般舒适自在，自带飘逸感，门襟抽绳是点睛之笔，自由调节造型，增添灵动",
+    "imageUrl": "/demo/Y66BC8306.webp",
+    "colors": [
+      {
+        "id": "Y66BC8306-color-1",
+        "name": "玫瑰茶",
+        "swatchUrl": "/demo/Y66BC8306-swatch-1.webp"
+      },
+      {
+        "id": "Y66BC8306-color-2",
+        "name": "白色",
+        "swatchUrl": "/demo/Y66BC8306-swatch-2.webp"
+      },
+      {
+        "id": "Y66BC8306-color-3",
+        "name": "航海深蓝",
+        "swatchUrl": "/demo/Y66BC8306-swatch-3.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-y66be8186",
+    "code": "Y66BE8186",
+    "name": "套装",
+    "priceCents": 119900,
+    "fabric": "上衣面料： 67.8% 聚酯 /聚酰胺复合纤维 32.2% 棉里料：65% 锦纶 35% 棉半裙面料：67.8% 聚酯 / 聚酰胺复合纤维32.2% 棉里料： 100% 聚酯纤维",
+    "description": "工装风立领马甲半身裙套装，将蕾丝融入衣间，解锁藏在工装风里的浪漫，营造知识分子",
+    "imageUrl": "/demo/Y66BE8186.webp",
+    "colors": [
+      {
+        "id": "Y66BE8186-color-1",
+        "name": "航海深蓝",
+        "swatchUrl": "/demo/Y66BE8186-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-y66bk8390",
+    "code": "Y66BK8390",
+    "name": "牛仔裤",
+    "priceCents": 69900,
+    "fabric": "浅牛仔：棉 94.4 聚酯纤维4.5 氨纶 1.1 黑灰：棉 66.3 聚酯纤维 27.9 莱赛尔 4.8 氨纶 1.0",
+    "description": "采用复古做旧水洗工艺，搭配不规则泼墨与手工烫钻点缀，微弹面料材质，优化腰臀比例，修饰腿型，满钻就是满赚，小阔腿直筒版型上身秒变纸片人。",
+    "imageUrl": "/demo/Y66BK8390.webp",
+    "colors": [
+      {
+        "id": "Y66BK8390-color-1",
+        "name": "浅牛仔蓝",
+        "swatchUrl": "/demo/Y66BK8390-swatch-1.webp"
+      },
+      {
+        "id": "Y66BK8390-color-2",
+        "name": "黑灰色",
+        "swatchUrl": "/demo/Y66BK8390-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-y66bk8392",
+    "code": "Y66BK8392",
+    "name": "牛仔短裤",
+    "priceCents": 57900,
+    "fabric": "100% 棉",
+    "description": "工装风多口袋牛仔短裤，简直是复古控的福音，做旧质感，搭配毛边设计，休闲随性，轻松实现休闲，街头，通勤等风格切换。",
+    "imageUrl": "/demo/Y66BK8392.webp",
+    "colors": [
+      {
+        "id": "Y66BK8392-color-1",
+        "name": "浅牛仔蓝",
+        "swatchUrl": "/demo/Y66BK8392-swatch-1.webp"
+      },
+      {
+        "id": "Y66BK8392-color-2",
+        "name": "黑色",
+        "swatchUrl": "/demo/Y66BK8392-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-y66bm8393",
+    "code": "Y66BM8393",
+    "name": "毛衣",
+    "priceCents": 69900,
+    "fabric": "灰 :46.6% 腈纶 37.2% 再生纤维素纤维 11.8% 锦纶 4.4% 亚麻蓝 :89.3% 粘纤 10.7% 聚酯纤维",
+    "description": "超高捻亚麻天丝材质，花纱外观，垂坠又不至松垮，无袖套头毛衫，优化肩部线条，穿出直角肩，轻巧透气，配送同材质腰封屁帘，也可以当做抹胸，演绎多种穿搭造",
+    "imageUrl": "/demo/Y66BM8393.webp",
+    "colors": [
+      {
+        "id": "Y66BM8393-color-1",
+        "name": "大气灰",
+        "swatchUrl": "/demo/Y66BM8393-swatch-1.webp"
+      },
+      {
+        "id": "Y66BM8393-color-2",
+        "name": "粉笔蓝",
+        "swatchUrl": "/demo/Y66BM8393-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-y66bm8395",
+    "code": "Y66BM8395",
+    "name": "毛衣",
+    "priceCents": 45900,
+    "fabric": "46.4% 聚酯纤维 30.6% 绵羊毛 23.%腈纶（含微量其他纤维）",
+    "description": "简约时尚百搭毛衫背心，性感 U领造型，采用高弹坑条针织纹理，触感软糯亲肤，领口袖口镂空钩花细节弱化基础款的单调感，增添精致度。",
+    "imageUrl": "/demo/Y66BM8395.webp",
+    "colors": [
+      {
+        "id": "Y66BM8395-color-1",
+        "name": "白色",
+        "swatchUrl": "/demo/Y66BM8395-swatch-1.webp"
+      },
+      {
+        "id": "Y66BM8395-color-2",
+        "name": "黑茶褐",
+        "swatchUrl": "/demo/Y66BM8395-swatch-2.webp"
+      },
+      {
+        "id": "Y66BM8395-color-3",
+        "name": "粉笔蓝",
+        "swatchUrl": "/demo/Y66BM8395-swatch-3.webp"
+      },
+      {
+        "id": "Y66BM8395-color-4",
+        "name": "熔岩",
+        "swatchUrl": "/demo/Y66BM8395-swatch-4.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-y66bs8067",
+    "code": "Y66BS8067",
+    "name": "上衣",
+    "priceCents": 49900,
+    "fabric": "100% 再生纤维素纤维",
+    "description": "采用从纯天然植物纤维中提炼的一种可自然降解的全新绿色环保再生纤维素纤维的铜氨面料，柔软亲肤，经典宽松直筒剪裁上衣，呈现做旧印花效果，90 年代街头复古风。",
+    "imageUrl": "/demo/Y66BS8067.webp",
+    "colors": [
+      {
+        "id": "Y66BS8067-color-1",
+        "name": "大气灰",
+        "swatchUrl": "/demo/Y66BS8067-swatch-1.webp"
+      },
+      {
+        "id": "Y66BS8067-color-2",
+        "name": "本白",
+        "swatchUrl": "/demo/Y66BS8067-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-y66bs8072",
+    "code": "Y66BS8072",
+    "name": "上衣",
+    "priceCents": 29900,
+    "fabric": "100 涤",
+    "description": "超赞的打底神器，百搭的特质提升穿搭精致度，让整体 look 更时髦。",
+    "imageUrl": "/demo/Y66BS8072.webp",
+    "colors": [
+      {
+        "id": "Y66BS8072-color-1",
+        "name": "黑茶褐",
+        "swatchUrl": "/demo/Y66BS8072-swatch-1.webp"
+      },
+      {
+        "id": "Y66BS8072-color-2",
+        "name": "白色",
+        "swatchUrl": "/demo/Y66BS8072-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-y66bt8038",
+    "code": "Y66BT8038",
+    "name": "T 恤",
+    "priceCents": 39900,
+    "fabric": "100% 棉（配料除外）",
+    "description": "领巾设计打破基础 T 恤的单调感，一秒提升精致度，修身短版作为外穿内搭都很出彩，兼具休闲与精致感，轻松营造复古氛围。",
+    "imageUrl": "/demo/Y66BT8038.webp",
+    "colors": [
+      {
+        "id": "Y66BT8038-color-1",
+        "name": "黑茶褐",
+        "swatchUrl": "/demo/Y66BT8038-swatch-1.webp"
+      },
+      {
+        "id": "Y66BT8038-color-2",
+        "name": "航海深蓝",
+        "swatchUrl": "/demo/Y66BT8038-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-y67aj8319",
+    "code": "Y67AJ8319",
+    "name": "饰品",
+    "priceCents": 29900,
+    "fabric": "98% 棉 2% 氨纶",
+    "description": "既可以是复古腰封，也可以是简约束胸，气质多变，实用又贴心。",
+    "imageUrl": "/demo/Y67AJ8319.webp",
+    "colors": [
+      {
+        "id": "Y67AJ8319-color-1",
+        "name": "黑茶褐",
+        "swatchUrl": "/demo/Y67AJ8319-swatch-1.webp"
+      },
+      {
+        "id": "Y67AJ8319-color-2",
+        "name": "黑色",
+        "swatchUrl": "/demo/Y67AJ8319-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-y67ak8391",
+    "code": "Y67AK8391",
+    "name": "裤子",
+    "priceCents": 76900,
+    "fabric": "棉 94.4 聚酯纤维 4.5氨纶 1.1",
+    "description": "做旧水洗蓝调自带复古滤镜，假破洞设计暗藏小心机，阔腿版型藏肉显瘦，是街头潮人必备单品。",
+    "imageUrl": "/demo/Y67AK8391.webp",
+    "colors": [
+      {
+        "id": "Y67AK8391-color-1",
+        "name": "浅牛仔蓝",
+        "swatchUrl": "/demo/Y67AK8391-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-y67am8035",
+    "code": "Y67AM8035",
+    "name": "毛衣",
+    "priceCents": 63900,
+    "fabric": "绵羊毛：100%",
+    "description": "百分百羊毛，这件 POLO 领套头毛衫真的太会拿捏极致时髦少女感了，简约不失精致感，材质软糯亲肤，减龄感直接拉满，可单穿可叠穿，一衣多穿真的香，不管日常通勤还是聚会，都能轻松 hold 住。",
+    "imageUrl": "/demo/Y67AM8035.webp",
+    "colors": [
+      {
+        "id": "Y67AM8035-color-1",
+        "name": "玫瑰茶",
+        "swatchUrl": "/demo/Y67AM8035-swatch-1.webp"
+      },
+      {
+        "id": "Y67AM8035-color-2",
+        "name": "大气灰",
+        "swatchUrl": "/demo/Y67AM8035-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-y67am8172",
+    "code": "Y67AM8172",
+    "name": "毛衣",
+    "priceCents": 69900,
+    "fabric": "黑：49.0% 聚酯纤维 30.6%绵羊毛 20.4% 腈纶 灰：47.1% 聚酯纤维 30.8% 绵羊毛 22.1% 腈纶",
+    "description": "精致减龄斜肩设计套头毛衫，领口手工钩编的浪漫荷叶边装饰，通勤约会，自带高级感穿搭。",
+    "imageUrl": "/demo/Y67AM8172.webp",
+    "colors": [
+      {
+        "id": "Y67AM8172-color-1",
+        "name": "黑色",
+        "swatchUrl": "/demo/Y67AM8172-swatch-1.webp"
+      },
+      {
+        "id": "Y67AM8172-color-2",
+        "name": "大气灰",
+        "swatchUrl": "/demo/Y67AM8172-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-y67as8226",
+    "code": "Y67AS8226",
+    "name": "上衣",
+    "priceCents": 69900,
+    "fabric": "100% 再生纤维素纤维",
+    "description": "智性风宽松上衣，以轻肤软糯铜氨材质演绎多元造型，围巾领设计，外穿内搭皆可，诠释高级通勤的摩登松弛美学。",
+    "imageUrl": "/demo/Y67AS8226.webp",
+    "colors": [
+      {
+        "id": "Y67AS8226-color-1",
+        "name": "白色",
+        "swatchUrl": "/demo/Y67AS8226-swatch-1.webp"
+      },
+      {
+        "id": "Y67AS8226-color-2",
+        "name": "黑色",
+        "swatchUrl": "/demo/Y67AS8226-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-y67as8325",
+    "code": "Y67AS8325",
+    "name": "上衣",
+    "priceCents": 83900,
+    "fabric": "100% 涤",
+    "description": "中式长袖蕾丝上衣，精美亮片刺绣定位蕾丝，精致剪裁重构中式廓形，系带为引，于方寸间勾勒出东方美学的秋季诗意，新中式不是纯复古，是让东方美学在现代生活里，重新生长。",
+    "imageUrl": "/demo/Y67AS8325.webp",
+    "colors": [
+      {
+        "id": "Y67AS8325-color-1",
+        "name": "本白",
+        "swatchUrl": "/demo/Y67AS8325-swatch-1.webp"
+      },
+      {
+        "id": "Y67AS8325-color-2",
+        "name": "玫瑰茶",
+        "swatchUrl": "/demo/Y67AS8325-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-y67bc8071",
+    "code": "Y67BC8071",
+    "name": "衬衫",
+    "priceCents": 69900,
+    "fabric": "90% 涤 10% 氨纶",
+    "description": "旷野复古工装风牛皮绒衬衫，质感牛皮绒自带温暖毛绒肌理与复古滤镜，穿着显高显瘦，腰带可收紧腰身，视觉优化比例。",
+    "imageUrl": "/demo/Y67BC8071.webp",
+    "colors": [
+      {
+        "id": "Y67BC8071-color-1",
+        "name": "黑茶褐",
+        "swatchUrl": "/demo/Y67BC8071-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-y67bc8132",
+    "code": "Y67BC8132",
+    "name": "衬衫",
+    "priceCents": 59900,
+    "fabric": "100% 棉",
+    "description": "万能基础版衬衫，金属质感纽扣装饰，整体线条干净利落，是职场，约会，正式场合的刚需款，叠搭神器。",
+    "imageUrl": "/demo/Y67BC8132.webp",
+    "colors": [
+      {
+        "id": "Y67BC8132-color-1",
+        "name": "蓝格",
+        "swatchUrl": "/demo/Y67BC8132-swatch-1.webp"
+      },
+      {
+        "id": "Y67BC8132-color-2",
+        "name": "白色",
+        "swatchUrl": "/demo/Y67BC8132-swatch-2.webp"
+      },
+      {
+        "id": "Y67BC8132-color-3",
+        "name": "宝石蓝",
+        "swatchUrl": "/demo/Y67BC8132-swatch-3.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-y67bc8321",
+    "code": "Y67BC8321",
+    "name": "衬衫",
+    "priceCents": 65900,
+    "fabric": "100% 棉",
+    "description": "非常大气的大植物花卉，简约通勤，经典廓形衬衫百搭实穿，新型花苞袖，强调造型上的设计感。",
+    "imageUrl": "/demo/Y67BC8321.webp",
+    "colors": [
+      {
+        "id": "Y67BC8321-color-1",
+        "name": "玫瑰茶",
+        "swatchUrl": "/demo/Y67BC8321-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-y67bm8396",
+    "code": "Y67BM8396",
+    "name": "本季单品",
+    "priceCents": 66900,
+    "fabric": "100% 聚酯纤维",
+    "description": "复古风撞色条纹雪尼尔套头毛衫，穿到身上就会被这种丝绒材质惊艳到，手感软软糯糯，贴身超级舒适，自带高级柔光滤镜，轻盈不厚重，仿佛被云朵拥抱，美式复古与少女感完美融合。",
+    "imageUrl": "/demo/Y67BM8396.webp",
+    "colors": [
+      {
+        "id": "Y67BM8396-color-1",
+        "name": "黑茶褐",
+        "swatchUrl": "/demo/Y67BM8396-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-y67bs8320",
+    "code": "Y67BS8320",
+    "name": "上衣",
+    "priceCents": 69900,
+    "fabric": "60% 铜氨 40% 人丝",
+    "description": "以色织铜氨条纹为原材料，具有结构感设计的上衣，融合了时尚与个性，门襟立体荷叶边，增添线条层次感，演绎大女主气场，打造四季可穿得时髦 BASIC，单穿内搭皆可。",
+    "imageUrl": "/demo/Y67BS8320.webp",
+    "colors": [
+      {
+        "id": "Y67BS8320-color-1",
+        "name": "黑白条",
+        "swatchUrl": "/demo/Y67BS8320-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-y67bw8159",
+    "code": "Y67BW8159",
+    "name": "外套",
+    "priceCents": 99900,
+    "fabric": "100% 棉",
+    "description": "面料采用后工艺质感棉布，挺括抗风，宽松落肩廓形，适合各种身形，一件搞定多重风格，单穿可休闲随性，也可以秒变英伦风，时髦尖子生已就位。",
+    "imageUrl": "/demo/Y67BW8159.webp",
+    "colors": [
+      {
+        "id": "Y67BW8159-color-1",
+        "name": "糖杏仁",
+        "swatchUrl": "/demo/Y67BW8159-swatch-1.webp"
+      },
+      {
+        "id": "Y67BW8159-color-2",
+        "name": "航海深蓝",
+        "swatchUrl": "/demo/Y67BW8159-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-y67bw8353",
+    "code": "Y67BW8353",
+    "name": "外套",
+    "priceCents": 85900,
+    "fabric": "72.3% 粘纤 15.8% 聚酯纤维8.0% 棉 3.9% 金属纤维 ( 含胶，涂层除外 )",
+    "description": "轻油蜡工艺植鞣小短款皮外套，释放率性腔调，于纹理质感间，探索自我内核时刻，诠释都市游牧者的静奢率性，自带气场包容性强。",
+    "imageUrl": "/demo/Y67BW8353.webp",
+    "colors": [
+      {
+        "id": "Y67BW8353-color-1",
+        "name": "黑茶褐",
+        "swatchUrl": "/demo/Y67BW8353-swatch-1.webp"
+      },
+      {
+        "id": "Y67BW8353-color-2",
+        "name": "黑色",
+        "swatchUrl": "/demo/Y67BW8353-swatch-2.webp"
+      },
+      {
+        "id": "Y67BW8353-color-3",
+        "name": "玫瑰茶",
+        "swatchUrl": "/demo/Y67BW8353-swatch-3.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-y68ak8295",
+    "code": "Y68AK8295",
+    "name": "裤子",
+    "priceCents": 73900,
+    "fabric": "面 :98% 棉 2% 氨纶里 :100% 精梳棉",
+    "description": "这条带点立体造型感的九分牛仔裤，运用经过密集植绒处理的丹宁牛仔，是一种新型高端的材质，呈现复古立体的穿着效果。另有皮革版本，非常时尚休闲。",
+    "imageUrl": "/demo/Y68AK8295.webp",
+    "colors": [
+      {
+        "id": "Y68AK8295-color-1",
+        "name": "咖皮",
+        "swatchUrl": "/demo/Y68AK8295-swatch-1.webp"
+      },
+      {
+        "id": "Y68AK8295-color-2",
+        "name": "黑色",
+        "swatchUrl": "/demo/Y68AK8295-swatch-2.webp"
+      },
+      {
+        "id": "Y68AK8295-color-3",
+        "name": "深蓝",
+        "swatchUrl": "/demo/Y68AK8295-swatch-3.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-y68am8036",
+    "code": "Y68AM8036",
+    "name": "毛衣",
+    "priceCents": 159900,
+    "fabric": "45.1% 腈纶 32.1% 锦纶 13.3%绵羊毛 7.0% 羊驼毛 2.5% 氨纶",
+    "description": "色纺羊驼毛材质，表面做手工拉毛处理，形成蓬松毛圈外观，视觉上呈现慵懒的“野生感”，手工复古仿手绣花卉图案，微阔版型兼顾松弛感的穿着效果，穿上它既能表达对自然美学的致敬，同时也拥",
+    "imageUrl": "/demo/Y68AM8036.webp",
+    "colors": [
+      {
+        "id": "Y68AM8036-color-1",
+        "name": "赤霞红",
+        "swatchUrl": "/demo/Y68AM8036-swatch-1.webp"
+      },
+      {
+        "id": "Y68AM8036-color-2",
+        "name": "大气灰",
+        "swatchUrl": "/demo/Y68AM8036-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-z66bk8383",
+    "code": "Z66BK8383",
+    "name": "本季单品",
+    "priceCents": 69900,
+    "fabric": "100% 棉",
+    "description": "两件套屁帘裤，外层荷叶边短裙，内层直筒阔腿裤，既拥有阔腿裤的舒适自在，又具备半身裙的优雅，兼具美观和实用性。",
+    "imageUrl": "/demo/Z66BK8383.webp",
+    "colors": [
+      {
+        "id": "Z66BK8383-color-1",
+        "name": "本白",
+        "swatchUrl": "/demo/Z66BK8383-swatch-1.webp"
+      },
+      {
+        "id": "Z66BK8383-color-2",
+        "name": "航海深蓝",
+        "swatchUrl": "/demo/Z66BK8383-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-z66bq8090",
+    "code": "Z66BQ8090",
+    "name": "半裙",
+    "priceCents": 79900,
+    "fabric": "白 :50.1% 亚麻 49.9% 棉 67.4%聚酯纤维 30.3% 粘纤 2.3% 氨纶",
+    "description": "中长款半裙，米色亚麻棉材质，自带柔和感，灰色不同材质，高级质感，多层荷叶边设计，增加裙摆蓬松度，蕾丝花边拼接，更有层次感，细节拉满。",
+    "imageUrl": "/demo/Z66BQ8090.webp",
+    "colors": [
+      {
+        "id": "Z66BQ8090-color-1",
+        "name": "本白",
+        "swatchUrl": "/demo/Z66BQ8090-swatch-1.webp"
+      },
+      {
+        "id": "Z66BQ8090-color-2",
+        "name": "大气灰",
+        "swatchUrl": "/demo/Z66BQ8090-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-z66bq8181",
+    "code": "Z66BQ8181",
+    "name": "半裙",
+    "priceCents": 58900,
+    "fabric": "100% 聚酯纤维",
+    "description": "miu 系小短裙，弹力松紧腰抽绳设计。",
+    "imageUrl": "/demo/Z66BQ8181.webp",
+    "colors": [
+      {
+        "id": "Z66BQ8181-color-1",
+        "name": "航海深蓝",
+        "swatchUrl": "/demo/Z66BQ8181-swatch-1.webp"
+      },
+      {
+        "id": "Z66BQ8181-color-2",
+        "name": "黑茶褐",
+        "swatchUrl": "/demo/Z66BQ8181-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-z66bt8381",
+    "code": "Z66BT8381",
+    "name": "T 恤",
+    "priceCents": 48900,
+    "fabric": "100% 棉",
+    "description": "经典 T 恤，玩的就是色彩，草莓印花及做旧喷色工艺给这件衣服注入灵魂，每件都是独一无二的晕染，低调不扎眼 。",
+    "imageUrl": "/demo/Z66BT8381.webp",
+    "colors": [
+      {
+        "id": "Z66BT8381-color-1",
+        "name": "玫瑰茶",
+        "swatchUrl": "/demo/Z66BT8381-swatch-1.webp"
+      },
+      {
+        "id": "Z66BT8381-color-2",
+        "name": "本白",
+        "swatchUrl": "/demo/Z66BT8381-swatch-2.webp"
+      },
+      {
+        "id": "Z66BT8381-color-3",
+        "name": "耀眼蓝",
+        "swatchUrl": "/demo/Z66BT8381-swatch-3.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-z66bw8357",
+    "code": "Z66BW8357",
+    "name": "衬衫",
+    "priceCents": 66900,
+    "fabric": "83.3% 再生纤维素纤维 16.7%聚酯纤维",
+    "description": "连帽防晒外套，面料轻盈通透，自带光泽感，连帽细节，休闲俏皮，通勤出游都非常合适。",
+    "imageUrl": "/demo/Z66BW8357.webp",
+    "colors": [
+      {
+        "id": "Z66BW8357-color-1",
+        "name": "本白",
+        "swatchUrl": "/demo/Z66BW8357-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-z67ab8117",
+    "code": "Z67AB8117",
+    "name": "马甲",
+    "priceCents": 69900,
+    "fabric": "90.2% 聚酯纤维 9.8% 氨纶",
+    "description": "非常复古的一款老钱风麂皮马甲，搭配同色系花色丝巾及内里，门襟金属扣点缀提亮，精致不沉闷，版型干净利落，显瘦有型。",
+    "imageUrl": "/demo/Z67AB8117.webp",
+    "colors": [
+      {
+        "id": "Z67AB8117-color-1",
+        "name": "深红棕",
+        "swatchUrl": "/demo/Z67AB8117-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-z67ab8183",
+    "code": "Z67AB8183",
+    "name": "马甲",
+    "priceCents": 83900,
+    "fabric": "70.4% 粘纤 15.8% 聚酯纤维9.8% 棉 4.0% 金属纤维 ( 含胶，涂层除外）",
+    "description": "时尚单品皮衣，V 领拉链设计，利落大气，下摆脱卸蕾丝拼接，打破沉闷，甜酷风混搭设计，完美平衡皮革的硬朗与蕾丝的柔美，风格不被定义。",
+    "imageUrl": "/demo/Z67AB8183.webp",
+    "colors": [
+      {
+        "id": "Z67AB8183-color-1",
+        "name": "深红棕",
+        "swatchUrl": "/demo/Z67AB8183-swatch-1.webp"
+      },
+      {
+        "id": "Z67AB8183-color-2",
+        "name": "黑色",
+        "swatchUrl": "/demo/Z67AB8183-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-z67af8277",
+    "code": "Z67AF8277",
+    "name": "风衣",
+    "priceCents": 109900,
+    "fabric": "67.5% 粘纤 32.5% 锦纶",
+    "description": "明星同款风衣，面料轻薄柔滑，上身如云朵般轻盈零压力，两穿飘带，荡领门襟，随性松弛，走路带风。",
+    "imageUrl": "/demo/Z67AF8277.webp",
+    "colors": [
+      {
+        "id": "Z67AF8277-color-1",
+        "name": "燕麦米色",
+        "swatchUrl": "/demo/Z67AF8277-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-z67ak8033",
+    "code": "Z67AK8033",
+    "name": "牛仔裤",
+    "priceCents": 77900,
+    "fabric": "浅色：100% 棉 深色 : 棉80.1% 莱赛尔 19.9%",
+    "description": "一裤两穿，可拆卸腰片轻松切换不同风格，叠穿更有层次感，单穿利落简约，性价比拉满，弯刀裤型，适配度极高。",
+    "imageUrl": "/demo/Z67AK8033.webp",
+    "colors": [
+      {
+        "id": "Z67AK8033-color-1",
+        "name": "浅牛仔蓝",
+        "swatchUrl": "/demo/Z67AK8033-swatch-1.webp"
+      },
+      {
+        "id": "Z67AK8033-color-2",
+        "name": "深牛仔蓝",
+        "swatchUrl": "/demo/Z67AK8033-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-z67aq8002",
+    "code": "Z67AQ8002",
+    "name": "半裙",
+    "priceCents": 87900,
+    "fabric": "/",
+    "description": "低调又有存在感的一款裙，面料采用羽毛感蕾丝加亮片混纺面料，细密闪片，自带朦胧光泽，高腰 A 摆设计优化比例，适配多场景穿搭。",
+    "imageUrl": "/demo/Z67AQ8002.webp",
+    "colors": [
+      {
+        "id": "Z67AQ8002-color-1",
+        "name": "米色",
+        "swatchUrl": "/demo/Z67AQ8002-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-z67aq8236",
+    "code": "Z67AQ8236",
+    "name": "半裙",
+    "priceCents": 79900,
+    "fabric": "米：93.8% 莱赛尔 6.2% 亚麻( 含微量其他纤维 ) 黑 :100% 粘纤( 涂层除外 )",
+    "description": "民族风印花半裙，天丝麻面料，清爽舒适，高腰设计拉高腰线，大摆版型遮跨显瘦，复古印花提升质感，经典耐看，皮裙高知优雅，大女主必入。",
+    "imageUrl": "/demo/Z67AQ8236.webp",
+    "colors": [
+      {
+        "id": "Z67AQ8236-color-1",
+        "name": "米底红花",
+        "swatchUrl": "/demo/Z67AQ8236-swatch-1.webp"
+      },
+      {
+        "id": "Z67AQ8236-color-2",
+        "name": "黑色",
+        "swatchUrl": "/demo/Z67AQ8236-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-z67as8177",
+    "code": "Z67AS8177",
+    "name": "上衣",
+    "priceCents": 49900,
+    "fabric": "91.8% 锦纶 8.2% 氨纶",
+    "description": "蕾丝套头上衣，经典与时尚的碰撞，宽松版型，上身大气简约，秋天必然少不了一件轻盈精致的单品，叠穿丰富造型，单穿亦时髦，氛围感不可或缺。",
+    "imageUrl": "/demo/Z67AS8177.webp",
+    "colors": [
+      {
+        "id": "Z67AS8177-color-1",
+        "name": "米色",
+        "swatchUrl": "/demo/Z67AS8177-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-z67as8266",
+    "code": "Z67AS8266",
+    "name": "上衣",
+    "priceCents": 53900,
+    "fabric": "米：91.8% 锦纶 8.2% 氨纶黑：100% 聚酯纤维",
+    "description": "蕾丝小上衣，精巧别致，把浪漫穿在身上，若隐若现的肌理感，自带朦胧美，略收腰小版型，提升整体精致气质，温柔感拉满。",
+    "imageUrl": "/demo/Z67AS8266.webp",
+    "colors": [
+      {
+        "id": "Z67AS8266-color-1",
+        "name": "米色",
+        "swatchUrl": "/demo/Z67AS8266-swatch-1.webp"
+      },
+      {
+        "id": "Z67AS8266-color-2",
+        "name": "黑色",
+        "swatchUrl": "/demo/Z67AS8266-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-z67at8007",
+    "code": "Z67AT8007",
+    "name": "本季单品",
+    "priceCents": 39900,
+    "fabric": "/",
+    "description": "miu 系条纹 T，复古显白的咖橘撞色，质感非凡，polo 领型，自带少女感，叠搭更显青春活力。",
+    "imageUrl": "/demo/Z67AT8007.webp",
+    "colors": [
+      {
+        "id": "Z67AT8007-color-1",
+        "name": "南瓜橘条",
+        "swatchUrl": "/demo/Z67AT8007-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-z67at8119",
+    "code": "Z67AT8119",
+    "name": "本季单品",
+    "priceCents": 45900,
+    "fabric": "76.4% 棉 23.6% 聚酯纤维",
+    "description": "复古印花长袖 T，经典小圆领，胸前复古邮票式印花，自带怀旧氛围，低饱和色系耐看高级。",
+    "imageUrl": "/demo/Z67AT8119.webp",
+    "colors": [
+      {
+        "id": "Z67AT8119-color-1",
+        "name": "粉笔蓝",
+        "swatchUrl": "/demo/Z67AT8119-swatch-1.webp"
+      },
+      {
+        "id": "Z67AT8119-color-2",
+        "name": "燕麦米色",
+        "swatchUrl": "/demo/Z67AT8119-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-z67at8182",
+    "code": "Z67AT8182",
+    "name": "T 恤",
+    "priceCents": 63900,
+    "fabric": "100% 棉",
+    "description": "趣味 T 恤，采用毛绒刺绣招财猫咪图案，色彩层次丰富，提亮眼球，同色系披肩呼应，为这件 T恤注入灵魂，自带秋日氛围。",
+    "imageUrl": "/demo/Z67AT8182.webp",
+    "colors": [
+      {
+        "id": "Z67AT8182-color-1",
+        "name": "深红棕",
+        "swatchUrl": "/demo/Z67AT8182-swatch-1.webp"
+      },
+      {
+        "id": "Z67AT8182-color-2",
+        "name": "本白",
+        "swatchUrl": "/demo/Z67AT8182-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-z67bb8080",
+    "code": "Z67BB8080",
+    "name": "马甲",
+    "priceCents": 89900,
+    "fabric": "71.1% 粘纤 16.3% 聚酯纤维9.1% 棉 3.5% 金属纤维 ( 含胶，涂层除外 )",
+    "description": "非常个性酷飒的一款皮马甲，翻领设计，格子内里，形成视觉反差，增加了穿搭的细节层次，大口袋立体感强，时髦洋气。",
+    "imageUrl": "/demo/Z67BB8080.webp",
+    "colors": [
+      {
+        "id": "Z67BB8080-color-1",
+        "name": "赤霞红",
+        "swatchUrl": "/demo/Z67BB8080-swatch-1.webp"
+      },
+      {
+        "id": "Z67BB8080-color-2",
+        "name": "黑色",
+        "swatchUrl": "/demo/Z67BB8080-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-z67bc8136",
+    "code": "Z67BC8136",
+    "name": "牛仔衬衫",
+    "priceCents": 68900,
+    "fabric": "86.1% 棉 13.9% 聚酯纤维",
+    "description": "一眼就心动的一款牛仔衬衫，复古原色，胸前搭配彩色系绣花图案，灵动有趣，看见它心情都会跟着开心起来，各种色系都适配，穿搭无烦恼。",
+    "imageUrl": "/demo/Z67BC8136.webp",
+    "colors": [
+      {
+        "id": "Z67BC8136-color-1",
+        "name": "牛仔深蓝",
+        "swatchUrl": "/demo/Z67BC8136-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-z67bc8203",
+    "code": "Z67BC8203",
+    "name": "牛仔衬衫",
+    "priceCents": 79900,
+    "fabric": "100% 棉",
+    "description": "极致简单的一款牛仔衬衫，款式简单却大有用处，单穿低调高级，可做外套穿着，叠穿层次凹造型，它都无可挑剔，主打一个爱咋穿咋穿。",
+    "imageUrl": "/demo/Z67BC8203.webp",
+    "colors": [
+      {
+        "id": "Z67BC8203-color-1",
+        "name": "牛仔蓝",
+        "swatchUrl": "/demo/Z67BC8203-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-z67bc8368",
+    "code": "Z67BC8368",
+    "name": "本季单品",
+    "priceCents": 62900,
+    "fabric": "100% 棉",
+    "description": "主推爆款衬衫，下摆不规则蕾丝拼接分分钟打破刻板印象，让简约的白衬衫更添浪漫和随性，精致又不浮夸，搭配无压力。",
+    "imageUrl": "/demo/Z67BC8368.webp",
+    "colors": [
+      {
+        "id": "Z67BC8368-color-1",
+        "name": "本白",
+        "swatchUrl": "/demo/Z67BC8368-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-z67bf8380",
+    "code": "Z67BF8380",
+    "name": "风衣",
+    "priceCents": 139900,
+    "fabric": "60.7% 棉 39.3% 锦纶",
+    "description": "没有一个秋天逃得过一件风衣，风衣的氛围感无可代替，低饱和颜色，低调高级，松弛感廓形，以风入型，自由随心。",
+    "imageUrl": "/demo/Z67BF8380.webp",
+    "colors": [
+      {
+        "id": "Z67BF8380-color-1",
+        "name": "燕麦米色",
+        "swatchUrl": "/demo/Z67BF8380-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-z67bk8077",
+    "code": "Z67BK8077",
+    "name": "长裤",
+    "priceCents": 66900,
+    "fabric": "85.2% 棉 14.8% 聚酯纤维",
+    "description": "爆款卫裤，微弯刀裤型超藏肉，可甜可盐，也能穿出复古街头感，塑性强，正红色在秋冬沉闷穿搭中脱颖而出，不用刻意搭配就能成为造型亮点。",
+    "imageUrl": "/demo/Z67BK8077.webp",
+    "colors": [
+      {
+        "id": "Z67BK8077-color-1",
+        "name": "大气灰",
+        "swatchUrl": "/demo/Z67BK8077-swatch-1.webp"
+      },
+      {
+        "id": "Z67BK8077-color-2",
+        "name": "熔岩红",
+        "swatchUrl": "/demo/Z67BK8077-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-z67bk8078",
+    "code": "Z67BK8078",
+    "name": "牛仔裤",
+    "priceCents": 77900,
+    "fabric": "50.0 % 聚酯纤维 29.6% 棉20.4% 再生纤维素纤维 ( 含微量其他纤维 )",
+    "description": "植物花卉牛仔裤，采用植绒提花工艺，在牛仔上加入复古花卉，自然与柔美的邂逅，独特的视觉标识流露出与众不同的个性魅力，随意搭配就能营造出慵懒随性的穿搭氛围。",
+    "imageUrl": "/demo/Z67BK8078.webp",
+    "colors": [
+      {
+        "id": "Z67BK8078-color-1",
+        "name": "牛仔蓝",
+        "swatchUrl": "/demo/Z67BK8078-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-z67bt8201",
+    "code": "Z67BT8201",
+    "name": "T 恤",
+    "priceCents": 39900,
+    "fabric": "74.5% 莱赛尔 21.4% 绵羊毛4.1% 氨纶",
+    "description": "特色小版 T 恤，领口与下摆蕾丝花边拼接，打破基础款单调，增添优雅女人味，撞色提升层次感，即使单穿也能出彩。",
+    "imageUrl": "/demo/Z67BT8201.webp",
+    "colors": [
+      {
+        "id": "Z67BT8201-color-1",
+        "name": "粉笔蓝",
+        "swatchUrl": "/demo/Z67BT8201-swatch-1.webp"
+      },
+      {
+        "id": "Z67BT8201-color-2",
+        "name": "白色",
+        "swatchUrl": "/demo/Z67BT8201-swatch-2.webp"
+      },
+      {
+        "id": "Z67BT8201-color-3",
+        "name": "大气灰",
+        "swatchUrl": "/demo/Z67BT8201-swatch-3.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-z67bt8335",
+    "code": "Z67BT8335",
+    "name": "T 恤",
+    "priceCents": 57900,
+    "fabric": "100% 棉",
+    "description": "开运战袍，马年氛围感 T 恤，大红色自带喜庆氛围，胸前“马驮花杯”立体毛绒刺绣，穿上身自带“马上有钱花”的好运 Buff，看见它怎能错过。",
+    "imageUrl": "/demo/Z67BT8335.webp",
+    "colors": [
+      {
+        "id": "Z67BT8335-color-1",
+        "name": "熔岩红",
+        "swatchUrl": "/demo/Z67BT8335-swatch-1.webp"
+      },
+      {
+        "id": "Z67BT8335-color-2",
+        "name": "航海深蓝",
+        "swatchUrl": "/demo/Z67BT8335-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-z67bw8076",
+    "code": "Z67BW8076",
+    "name": "外套",
+    "priceCents": 87900,
+    "fabric": "皮面 100%PU 皮底 3.5% 粘纤14% 涤 8.1% 棉 4.4% 金属丝",
+    "description": "工装风夹克，撞色格子内里，立领修饰脸型，领子及门襟扭扭乐设计，区别于千篇一律的工装外套，随性的乱中有序，让你在人群里一眼就被记住。",
+    "imageUrl": "/demo/Z67BW8076.webp",
+    "colors": [
+      {
+        "id": "Z67BW8076-color-1",
+        "name": "燕麦米色",
+        "swatchUrl": "/demo/Z67BW8076-swatch-1.webp"
+      },
+      {
+        "id": "Z67BW8076-color-2",
+        "name": "赤霞红",
+        "swatchUrl": "/demo/Z67BW8076-swatch-2.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-z67bw8137",
+    "code": "Z67BW8137",
+    "name": "西装",
+    "priceCents": 109900,
+    "fabric": "66.5% 聚酯纤维 26.6% 粘纤6.9% 绵羊毛",
+    "description": "黑色西装自带气场，可脱卸飘带注入温柔感，戴上它，就是温柔精致的高品质女王，拆掉它，就是一件简约高级，松弛有度的廓形西装，无缝衔接职场与生活，白天上班，晚上约会，高效又时髦，让",
+    "imageUrl": "/demo/Z67BW8137.webp",
+    "colors": [
+      {
+        "id": "Z67BW8137-color-1",
+        "name": "黑色",
+        "swatchUrl": "/demo/Z67BW8137-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-z68ae8382",
+    "code": "Z68AE8382",
+    "name": "本季单品",
+    "priceCents": 126900,
+    "fabric": "100% 棉",
+    "description": "懒人天菜卫衣套装，假两件格子撞色拼接，胸前小福马挂饰配送，外加毛线屁帘配送，一整套性价比超高，穿搭不费力的时髦感。",
+    "imageUrl": "/demo/Z68AE8382.webp",
+    "colors": [
+      {
+        "id": "Z68AE8382-color-1",
+        "name": "航海深蓝",
+        "swatchUrl": "/demo/Z68AE8382-swatch-1.webp"
+      },
+      {
+        "id": "Z68AE8382-color-2",
+        "name": "大气灰",
+        "swatchUrl": "/demo/Z68AE8382-swatch-1.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-z68am8133",
+    "code": "Z68AM8133",
+    "name": "毛衫",
+    "priceCents": 73900,
+    "fabric": "绵羊毛 100%",
+    "description": "全羊毛毛衫，手感软糯轻盈，大 V 领完美修饰脸型肩颈，作为“衣橱万能款”，它可单穿，叠穿，也可做披肩搭配，每一个颜色都不容错过。",
+    "imageUrl": "/demo/Z68AM8133.webp",
+    "colors": [
+      {
+        "id": "Z68AM8133-color-1",
+        "name": "玫瑰茶",
+        "swatchUrl": "/demo/Z68AM8133-swatch-1.webp"
+      },
+      {
+        "id": "Z68AM8133-color-2",
+        "name": "熔岩红",
+        "swatchUrl": "/demo/Z68AM8133-swatch-2.webp"
+      },
+      {
+        "id": "Z68AM8133-color-3",
+        "name": "大气灰",
+        "swatchUrl": "/demo/Z68AM8133-swatch-3.webp"
+      }
+    ]
+  },
+  {
+    "id": "product-z68aw8008",
+    "code": "Z68AW8008",
+    "name": "牛仔外套",
+    "priceCents": 116900,
+    "fabric": "",
+    "description": "男友风费尔岛牛仔外套，在常规牛仔基础上加入撞色提花毛织拼接，自带亮点，无需过多配饰辅助，通过内搭转换不同风格，单穿也能穿出独特品味，告别路人感。",
+    "imageUrl": "/demo/Z68AW8008.webp",
+    "colors": [
+      {
+        "id": "Z68AW8008-color-1",
+        "name": "牛仔蓝",
+        "swatchUrl": "/demo/Z68AW8008-swatch-1.webp"
+      }
+    ]
+  }
+]

@@ -1,0 +1,1871 @@
+[
+  {
+    "id": "look-001",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-001-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-001-1.webp",
+        "pageNumber": 5
+      }
+    ],
+    "pageNumber": 5,
+    "productCodes": [
+      "A66BM8010",
+      "V66BK8100"
+    ]
+  },
+  {
+    "id": "look-002",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-002-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-002-1.webp",
+        "pageNumber": 6
+      },
+      {
+        "url": "/demo/generated/looks/look-002-2.webp",
+        "pageNumber": 6
+      }
+    ],
+    "pageNumber": 6,
+    "productCodes": [
+      "Q66BT8031",
+      "V66BM8098",
+      "Q66BK8261"
+    ]
+  },
+  {
+    "id": "look-003",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-003-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-003-1.webp",
+        "pageNumber": 8
+      }
+    ],
+    "pageNumber": 8,
+    "productCodes": [
+      "V66BL8500"
+    ]
+  },
+  {
+    "id": "look-004",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-004-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-004-1.webp",
+        "pageNumber": 9
+      }
+    ],
+    "pageNumber": 9,
+    "productCodes": [
+      "V66BQ8332",
+      "Q67BT8028"
+    ]
+  },
+  {
+    "id": "look-005",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-005-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-005-1.webp",
+        "pageNumber": 11
+      },
+      {
+        "url": "/demo/generated/looks/look-005-2.webp",
+        "pageNumber": 11
+      }
+    ],
+    "pageNumber": 11,
+    "productCodes": [
+      "A66BM8005",
+      "V66BK8360"
+    ]
+  },
+  {
+    "id": "look-006",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-006-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-006-1.webp",
+        "pageNumber": 12
+      }
+    ],
+    "pageNumber": 12,
+    "productCodes": [
+      "Y66BC8306",
+      "W66BT8196",
+      "Y66BK8392"
+    ]
+  },
+  {
+    "id": "look-007",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-007-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-007-1.webp",
+        "pageNumber": 13
+      }
+    ],
+    "pageNumber": 13,
+    "productCodes": [
+      "V66BM8053",
+      "V66BL8501"
+    ]
+  },
+  {
+    "id": "look-008",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-008-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-008-1.webp",
+        "pageNumber": 14
+      }
+    ],
+    "pageNumber": 14,
+    "productCodes": [
+      "Y66BT8038",
+      "Q67AK8089"
+    ]
+  },
+  {
+    "id": "look-009",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-009-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-009-1.webp",
+        "pageNumber": 15
+      }
+    ],
+    "pageNumber": 15,
+    "productCodes": [
+      "Q66BT8217",
+      "Z66BQ8090"
+    ]
+  },
+  {
+    "id": "look-010",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-010-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-010-1.webp",
+        "pageNumber": 18
+      },
+      {
+        "url": "/demo/generated/looks/look-010-2.webp",
+        "pageNumber": 18
+      }
+    ],
+    "pageNumber": 18,
+    "productCodes": [
+      "V66BB8358",
+      "Y66BM8395",
+      "V66BL8252",
+      "Q66BK8138"
+    ]
+  },
+  {
+    "id": "look-011",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-011-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-011-1.webp",
+        "pageNumber": 21
+      }
+    ],
+    "pageNumber": 21,
+    "productCodes": [
+      "A66BM8055",
+      "Y66BK8390"
+    ]
+  },
+  {
+    "id": "look-012",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-012-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-012-1.webp",
+        "pageNumber": 23
+      }
+    ],
+    "pageNumber": 23,
+    "productCodes": [
+      "Q66BQ8271",
+      "Q67AT8371"
+    ]
+  },
+  {
+    "id": "look-013",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-013-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-013-1.webp",
+        "pageNumber": 24
+      }
+    ],
+    "pageNumber": 24,
+    "productCodes": [
+      "Q66BE8120"
+    ]
+  },
+  {
+    "id": "look-014",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-014-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-014-1.webp",
+        "pageNumber": 25
+      }
+    ],
+    "pageNumber": 25,
+    "productCodes": [
+      "Q66BM8020",
+      "Q66BK8017"
+    ]
+  },
+  {
+    "id": "look-015",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-015-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-015-1.webp",
+        "pageNumber": 26
+      }
+    ],
+    "pageNumber": 26,
+    "productCodes": [
+      "Q66BT8031",
+      "Q67AM8103",
+      "Q66BK8122"
+    ]
+  },
+  {
+    "id": "look-016",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-016-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-016-1.webp",
+        "pageNumber": 26
+      }
+    ],
+    "pageNumber": 26,
+    "productCodes": [
+      "Q66BT8027",
+      "Q66BQ8171"
+    ]
+  },
+  {
+    "id": "look-017",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-017-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-017-1.webp",
+        "pageNumber": 27
+      }
+    ],
+    "pageNumber": 27,
+    "productCodes": [
+      "Q66BM8026",
+      "V66BQ8332"
+    ]
+  },
+  {
+    "id": "look-018",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-018-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-018-1.webp",
+        "pageNumber": 28
+      },
+      {
+        "url": "/demo/generated/looks/look-018-2.webp",
+        "pageNumber": 28
+      }
+    ],
+    "pageNumber": 28,
+    "productCodes": [
+      "Q66BM8021",
+      "Q66BC8023",
+      "V66BQ8332"
+    ]
+  },
+  {
+    "id": "look-019",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-019-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-019-1.webp",
+        "pageNumber": 30
+      }
+    ],
+    "pageNumber": 30,
+    "productCodes": [
+      "Q66BT8260",
+      "Q66BK8138",
+      "W67AJ8389"
+    ]
+  },
+  {
+    "id": "look-020",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-020-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-020-1.webp",
+        "pageNumber": 31
+      }
+    ],
+    "pageNumber": 31,
+    "productCodes": [
+      "Z66BW8357",
+      "Y66BK8392"
+    ]
+  },
+  {
+    "id": "look-021",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-021-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-021-1.webp",
+        "pageNumber": 33
+      }
+    ],
+    "pageNumber": 33,
+    "productCodes": [
+      "W67AS8229",
+      "Y66BB8339",
+      "V66BK8100"
+    ]
+  },
+  {
+    "id": "look-022",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-022-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-022-1.webp",
+        "pageNumber": 34
+      }
+    ],
+    "pageNumber": 34,
+    "productCodes": [
+      "A66BM8015",
+      "W67AK8208"
+    ]
+  },
+  {
+    "id": "look-023",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-023-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-023-1.webp",
+        "pageNumber": 35
+      }
+    ],
+    "pageNumber": 35,
+    "productCodes": [
+      "V66BQ8372",
+      "Y66BS8067"
+    ]
+  },
+  {
+    "id": "look-024",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-024-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-024-1.webp",
+        "pageNumber": 36
+      }
+    ],
+    "pageNumber": 36,
+    "productCodes": [
+      "Q67AB8088",
+      "Z66BT8381"
+    ]
+  },
+  {
+    "id": "look-025",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-025-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-025-1.webp",
+        "pageNumber": 37
+      }
+    ],
+    "pageNumber": 37,
+    "productCodes": [
+      "Y66BM8395",
+      "Z66BQ8181",
+      "Y66BC8306"
+    ]
+  },
+  {
+    "id": "look-026",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-026-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-026-1.webp",
+        "pageNumber": 38
+      }
+    ],
+    "pageNumber": 38,
+    "productCodes": [
+      "Q66BT8031",
+      "Y66BE8186"
+    ]
+  },
+  {
+    "id": "look-027",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-027-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-027-1.webp",
+        "pageNumber": 39
+      }
+    ],
+    "pageNumber": 39,
+    "productCodes": [
+      "Q67AQ8367",
+      "Y67AS8226"
+    ]
+  },
+  {
+    "id": "look-028",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-028-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-028-1.webp",
+        "pageNumber": 40
+      }
+    ],
+    "pageNumber": 40,
+    "productCodes": [
+      "Y66BM8393",
+      "Y66BK8390"
+    ]
+  },
+  {
+    "id": "look-029",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-029-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-029-1.webp",
+        "pageNumber": 41
+      }
+    ],
+    "pageNumber": 41,
+    "productCodes": [
+      "Q66BK8057",
+      "Y66BB8222"
+    ]
+  },
+  {
+    "id": "look-030",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-030-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-030-1.webp",
+        "pageNumber": 55
+      }
+    ],
+    "pageNumber": 55,
+    "productCodes": [
+      "W67AW8081",
+      "Y66BM8395",
+      "Z66BQ8181"
+    ]
+  },
+  {
+    "id": "look-031",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-031-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-031-1.webp",
+        "pageNumber": 56
+      }
+    ],
+    "pageNumber": 56,
+    "productCodes": [
+      "W67AT8288",
+      "V67AQ8359"
+    ]
+  },
+  {
+    "id": "look-032",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-032-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-032-1.webp",
+        "pageNumber": 57
+      }
+    ],
+    "pageNumber": 57,
+    "productCodes": [
+      "V67AL8215",
+      "Q67AK8089"
+    ]
+  },
+  {
+    "id": "look-033",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-033-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-033-1.webp",
+        "pageNumber": 58
+      }
+    ],
+    "pageNumber": 58,
+    "productCodes": [
+      "W67BM8290",
+      "W67AK8208"
+    ]
+  },
+  {
+    "id": "look-034",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-034-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-034-1.webp",
+        "pageNumber": 59
+      }
+    ],
+    "pageNumber": 59,
+    "productCodes": [
+      "Q67AQ8367",
+      "Q67AC8376"
+    ]
+  },
+  {
+    "id": "look-035",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-035-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-035-1.webp",
+        "pageNumber": 60
+      }
+    ],
+    "pageNumber": 60,
+    "productCodes": [
+      "Y66BC8221",
+      "V66BQ8180"
+    ]
+  },
+  {
+    "id": "look-036",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-036-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-036-1.webp",
+        "pageNumber": 61
+      }
+    ],
+    "pageNumber": 61,
+    "productCodes": [
+      "W67AK8061",
+      "W67AT8388"
+    ]
+  },
+  {
+    "id": "look-037",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-037-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-037-1.webp",
+        "pageNumber": 62
+      }
+    ],
+    "pageNumber": 62,
+    "productCodes": [
+      "W67AM8291",
+      "V66BK8100"
+    ]
+  },
+  {
+    "id": "look-038",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-038-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-038-1.webp",
+        "pageNumber": 63
+      }
+    ],
+    "pageNumber": 63,
+    "productCodes": [
+      "W67AM8292",
+      "Z66BQ8181"
+    ]
+  },
+  {
+    "id": "look-039",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-039-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-039-1.webp",
+        "pageNumber": 64
+      }
+    ],
+    "pageNumber": 64,
+    "productCodes": [
+      "V67BW8151"
+    ]
+  },
+  {
+    "id": "look-040",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-040-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-040-1.webp",
+        "pageNumber": 65
+      }
+    ],
+    "pageNumber": 65,
+    "productCodes": [
+      "W67AM8058",
+      "W67AK8208"
+    ]
+  },
+  {
+    "id": "look-041",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-041-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-041-1.webp",
+        "pageNumber": 66
+      }
+    ],
+    "pageNumber": 66,
+    "productCodes": [
+      "W67AS8387",
+      "Z66BQ8090"
+    ]
+  },
+  {
+    "id": "look-042",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-042-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-042-1.webp",
+        "pageNumber": 68
+      }
+    ],
+    "pageNumber": 68,
+    "productCodes": [
+      "W67AS8307",
+      "Q66BQ8121"
+    ]
+  },
+  {
+    "id": "look-043",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-043-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-043-1.webp",
+        "pageNumber": 68
+      }
+    ],
+    "pageNumber": 68,
+    "productCodes": [
+      "Q66BT8375",
+      "Q66BB8125",
+      "W67AK8286"
+    ]
+  },
+  {
+    "id": "look-044",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-044-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-044-1.webp",
+        "pageNumber": 69
+      }
+    ],
+    "pageNumber": 69,
+    "productCodes": [
+      "W67AC8131",
+      "Y66BM8395",
+      "Q66BK8122"
+    ]
+  },
+  {
+    "id": "look-045",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-045-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-045-1.webp",
+        "pageNumber": 69
+      }
+    ],
+    "pageNumber": 69,
+    "productCodes": [
+      "A66BM8013",
+      "Y67AK8391"
+    ]
+  },
+  {
+    "id": "look-046",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-046-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-046-1.webp",
+        "pageNumber": 71
+      }
+    ],
+    "pageNumber": 71,
+    "productCodes": [
+      "W67AW8059",
+      "W67AQ8060",
+      "W67AJ8502"
+    ]
+  },
+  {
+    "id": "look-047",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-047-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-047-1.webp",
+        "pageNumber": 73
+      },
+      {
+        "url": "/demo/generated/looks/look-047-2.webp",
+        "pageNumber": 73
+      }
+    ],
+    "pageNumber": 73,
+    "productCodes": [
+      "Q67AS8327",
+      "V66BK8006"
+    ]
+  },
+  {
+    "id": "look-048",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-048-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-048-1.webp",
+        "pageNumber": 74
+      },
+      {
+        "url": "/demo/generated/looks/look-048-2.webp",
+        "pageNumber": 74
+      }
+    ],
+    "pageNumber": 74,
+    "productCodes": [
+      "V67AL8318"
+    ]
+  },
+  {
+    "id": "look-049",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-049-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-049-1.webp",
+        "pageNumber": 76
+      }
+    ],
+    "pageNumber": 76,
+    "productCodes": [
+      "Y67AS8325",
+      "Q67AK8107"
+    ]
+  },
+  {
+    "id": "look-050",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-050-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-050-1.webp",
+        "pageNumber": 77
+      }
+    ],
+    "pageNumber": 77,
+    "productCodes": [
+      "Q66BQ8171",
+      "Y67AM8035",
+      "Q66BT8031"
+    ]
+  },
+  {
+    "id": "look-051",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-051-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-051-1.webp",
+        "pageNumber": 78
+      }
+    ],
+    "pageNumber": 78,
+    "productCodes": [
+      "Q67AB8351",
+      "Q67AS8352",
+      "Q66BK8122"
+    ]
+  },
+  {
+    "id": "look-052",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-052-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-052-1.webp",
+        "pageNumber": 79
+      }
+    ],
+    "pageNumber": 79,
+    "productCodes": [
+      "Q67AW8083",
+      "W67AJ8502"
+    ]
+  },
+  {
+    "id": "look-053",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-053-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-053-1.webp",
+        "pageNumber": 80
+      }
+    ],
+    "pageNumber": 80,
+    "productCodes": [
+      "Q66BM8220",
+      "V66BK8100"
+    ]
+  },
+  {
+    "id": "look-054",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-054-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-054-1.webp",
+        "pageNumber": 81
+      }
+    ],
+    "pageNumber": 81,
+    "productCodes": [
+      "W67AQ8060",
+      "Q66BM8305",
+      "W67AJ8502"
+    ]
+  },
+  {
+    "id": "look-055",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-055-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-055-1.webp",
+        "pageNumber": 83
+      }
+    ],
+    "pageNumber": 83,
+    "productCodes": [
+      "Z67BW8076",
+      "Q66BK8138",
+      "V67BL8127"
+    ]
+  },
+  {
+    "id": "look-056",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-056-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-056-1.webp",
+        "pageNumber": 84
+      }
+    ],
+    "pageNumber": 84,
+    "productCodes": [
+      "Y66BS8072",
+      "Z67AT8182",
+      "Z67AQ8002"
+    ]
+  },
+  {
+    "id": "look-057",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-057-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-057-1.webp",
+        "pageNumber": 85
+      }
+    ],
+    "pageNumber": 85,
+    "productCodes": [
+      "A67BM8012",
+      "Q66BC8023",
+      "V66BQ8332"
+    ]
+  },
+  {
+    "id": "look-058",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-058-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-058-1.webp",
+        "pageNumber": 86
+      },
+      {
+        "url": "/demo/generated/looks/look-058-2.webp",
+        "pageNumber": 86
+      }
+    ],
+    "pageNumber": 86,
+    "productCodes": [
+      "Z67AB8117",
+      "W67AJ8502",
+      "Z67AQ8236"
+    ]
+  },
+  {
+    "id": "look-059",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-059-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-059-1.webp",
+        "pageNumber": 88
+      }
+    ],
+    "pageNumber": 88,
+    "productCodes": [
+      "Z67AF8277",
+      "Y66BM8395",
+      "Q67AK8089"
+    ]
+  },
+  {
+    "id": "look-060",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-060-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-060-1.webp",
+        "pageNumber": 89
+      }
+    ],
+    "pageNumber": 89,
+    "productCodes": [
+      "Z67AS8177",
+      "V66BK8100"
+    ]
+  },
+  {
+    "id": "look-061",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-061-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-061-1.webp",
+        "pageNumber": 89
+      }
+    ],
+    "pageNumber": 89,
+    "productCodes": [
+      "Z67AB8183",
+      "Q66BT8027",
+      "Q66BK8138"
+    ]
+  },
+  {
+    "id": "look-062",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-062-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-062-1.webp",
+        "pageNumber": 91
+      }
+    ],
+    "pageNumber": 91,
+    "productCodes": [
+      "Y67BW8159",
+      "Q67AK8107",
+      "Y67BC8132"
+    ]
+  },
+  {
+    "id": "look-063",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-063-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-063-1.webp",
+        "pageNumber": 92
+      }
+    ],
+    "pageNumber": 92,
+    "productCodes": [
+      "W67AL8199"
+    ]
+  },
+  {
+    "id": "look-064",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-064-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-064-1.webp",
+        "pageNumber": 93
+      }
+    ],
+    "pageNumber": 93,
+    "productCodes": [
+      "Z67BW8137",
+      "Y66BM8395",
+      "Q67AQ8270"
+    ]
+  },
+  {
+    "id": "look-065",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-065-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-065-1.webp",
+        "pageNumber": 94
+      }
+    ],
+    "pageNumber": 94,
+    "productCodes": [
+      "Q67AL8016",
+      "Y66BK8392"
+    ]
+  },
+  {
+    "id": "look-066",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-066-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-066-1.webp",
+        "pageNumber": 94
+      }
+    ],
+    "pageNumber": 94,
+    "productCodes": [
+      "Y67BS8320",
+      "V67AQ8385"
+    ]
+  },
+  {
+    "id": "look-067",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-067-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-067-1.webp",
+        "pageNumber": 95
+      }
+    ],
+    "pageNumber": 95,
+    "productCodes": [
+      "W67AK8209",
+      "Y67BC8132",
+      "Y67AJ8319"
+    ]
+  },
+  {
+    "id": "look-068",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-068-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-068-1.webp",
+        "pageNumber": 96
+      }
+    ],
+    "pageNumber": 96,
+    "productCodes": [
+      "Y67AM8172",
+      "Z67AQ8236"
+    ]
+  },
+  {
+    "id": "look-069",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-069-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-069-1.webp",
+        "pageNumber": 97
+      }
+    ],
+    "pageNumber": 97,
+    "productCodes": [
+      "Q67BQ8233",
+      "Q67AC8218"
+    ]
+  },
+  {
+    "id": "look-070",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-070-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-070-1.webp",
+        "pageNumber": 98
+      }
+    ],
+    "pageNumber": 98,
+    "productCodes": [
+      "Q67AT8371",
+      "W67AK8397"
+    ]
+  },
+  {
+    "id": "look-071",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-071-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-071-1.webp",
+        "pageNumber": 113
+      }
+    ],
+    "pageNumber": 113,
+    "productCodes": [
+      "W66BT8196",
+      "Y66BK8390",
+      "Z67BT8335"
+    ]
+  },
+  {
+    "id": "look-072",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-072-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-072-1.webp",
+        "pageNumber": 115
+      },
+      {
+        "url": "/demo/generated/looks/look-072-2.webp",
+        "pageNumber": 115
+      }
+    ],
+    "pageNumber": 115,
+    "productCodes": [
+      "W67AK8209",
+      "A67BM8216",
+      "Y66BC8221"
+    ]
+  },
+  {
+    "id": "look-073",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-073-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-073-1.webp",
+        "pageNumber": 116
+      }
+    ],
+    "pageNumber": 116,
+    "productCodes": [
+      "Y67BW8353",
+      "W66BT8196",
+      "Y66BK8390"
+    ]
+  },
+  {
+    "id": "look-074",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-074-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-074-1.webp",
+        "pageNumber": 117
+      }
+    ],
+    "pageNumber": 117,
+    "productCodes": [
+      "Y66BM8395",
+      "Z68AW8008",
+      "Q67AQ8270"
+    ]
+  },
+  {
+    "id": "look-075",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-075-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-075-1.webp",
+        "pageNumber": 118
+      }
+    ],
+    "pageNumber": 118,
+    "productCodes": [
+      "Z67BB8080",
+      "V66BT8093",
+      "Q66BK8261"
+    ]
+  },
+  {
+    "id": "look-076",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-076-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-076-1.webp",
+        "pageNumber": 118
+      }
+    ],
+    "pageNumber": 118,
+    "productCodes": [
+      "W67AT8288",
+      "Y67BC8132",
+      "Z67BK8077"
+    ]
+  },
+  {
+    "id": "look-077",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-077-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-077-1.webp",
+        "pageNumber": 119
+      }
+    ],
+    "pageNumber": 119,
+    "productCodes": [
+      "W67AT8287",
+      "Z68AM8133",
+      "Q66BK8261"
+    ]
+  },
+  {
+    "id": "look-078",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-078-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-078-1.webp",
+        "pageNumber": 120
+      }
+    ],
+    "pageNumber": 120,
+    "productCodes": [
+      "A67BM8139",
+      "Z67BC8203",
+      "W67AK8209"
+    ]
+  },
+  {
+    "id": "look-079",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-079-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-079-1.webp",
+        "pageNumber": 121
+      }
+    ],
+    "pageNumber": 121,
+    "productCodes": [
+      "V66BK8100",
+      "V66BL8252"
+    ]
+  },
+  {
+    "id": "look-080",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-080-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-080-1.webp",
+        "pageNumber": 122
+      }
+    ],
+    "pageNumber": 122,
+    "productCodes": [
+      "A67BM8150",
+      "Q66BT8031",
+      "Q67AK8107"
+    ]
+  },
+  {
+    "id": "look-081",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-081-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-081-1.webp",
+        "pageNumber": 124
+      }
+    ],
+    "pageNumber": 124,
+    "productCodes": [
+      "V67AL8318",
+      "V67BW8238"
+    ]
+  },
+  {
+    "id": "look-082",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-082-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-082-1.webp",
+        "pageNumber": 125
+      }
+    ],
+    "pageNumber": 125,
+    "productCodes": [
+      "Q68AW8086",
+      "Q66BK8138",
+      "V67AT8379"
+    ]
+  },
+  {
+    "id": "look-083",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-083-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-083-1.webp",
+        "pageNumber": 126
+      }
+    ],
+    "pageNumber": 126,
+    "productCodes": [
+      "Z67AS8266",
+      "Y68AK8295"
+    ]
+  },
+  {
+    "id": "look-084",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-084-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-084-1.webp",
+        "pageNumber": 127
+      }
+    ],
+    "pageNumber": 127,
+    "productCodes": [
+      "V67BW8163",
+      "V66BM8098",
+      "V66BK8360",
+      "V67AT8379"
+    ]
+  },
+  {
+    "id": "look-085",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-085-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-085-1.webp",
+        "pageNumber": 128
+      }
+    ],
+    "pageNumber": 128,
+    "productCodes": [
+      "Q67AT8371",
+      "Z67BK8078"
+    ]
+  },
+  {
+    "id": "look-086",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-086-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-086-1.webp",
+        "pageNumber": 129
+      }
+    ],
+    "pageNumber": 129,
+    "productCodes": [
+      "A67BM8063",
+      "Z67AK8033"
+    ]
+  },
+  {
+    "id": "look-087",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-087-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-087-1.webp",
+        "pageNumber": 129
+      }
+    ],
+    "pageNumber": 129,
+    "productCodes": [
+      "Q67BW8219",
+      "Q66BT8031",
+      "W67AJ8389"
+    ]
+  },
+  {
+    "id": "look-088",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-088-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-088-1.webp",
+        "pageNumber": 132
+      }
+    ],
+    "pageNumber": 132,
+    "productCodes": [
+      "Z67BC8203",
+      "Z67BF8380",
+      "Z67AK8033"
+    ]
+  },
+  {
+    "id": "look-089",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-089-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-089-1.webp",
+        "pageNumber": 133
+      }
+    ],
+    "pageNumber": 133,
+    "productCodes": [
+      "Q67BW8193",
+      "Q66BB8125",
+      "Q66BK8138",
+      "V67AT8379"
+    ]
+  },
+  {
+    "id": "look-090",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-090-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-090-1.webp",
+        "pageNumber": 135
+      }
+    ],
+    "pageNumber": 135,
+    "productCodes": [
+      "W67BF8198",
+      "Q67AK8089",
+      "Q66BT8031"
+    ]
+  },
+  {
+    "id": "look-091",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-091-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-091-1.webp",
+        "pageNumber": 136
+      }
+    ],
+    "pageNumber": 136,
+    "productCodes": [
+      "Y67BC8071",
+      "Z67AQ8236"
+    ]
+  },
+  {
+    "id": "look-092",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-092-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-092-1.webp",
+        "pageNumber": 137
+      }
+    ],
+    "pageNumber": 137,
+    "productCodes": [
+      "A67BM8095",
+      "Y67BC8132",
+      "Y68AK8295"
+    ]
+  },
+  {
+    "id": "look-093",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-093-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-093-1.webp",
+        "pageNumber": 138
+      }
+    ],
+    "pageNumber": 138,
+    "productCodes": [
+      "A67BM8050",
+      "V67AC8065",
+      "W67AK8061"
+    ]
+  },
+  {
+    "id": "look-094",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-094-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-094-1.webp",
+        "pageNumber": 139
+      }
+    ],
+    "pageNumber": 139,
+    "productCodes": [
+      "Y67BC8132",
+      "Q66BQ8171"
+    ]
+  },
+  {
+    "id": "look-095",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-095-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-095-1.webp",
+        "pageNumber": 140
+      }
+    ],
+    "pageNumber": 140,
+    "productCodes": [
+      "Y67BC8132",
+      "Y67AJ8319",
+      "Q66BQ8171"
+    ]
+  },
+  {
+    "id": "look-096",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-096-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-096-1.webp",
+        "pageNumber": 141
+      }
+    ],
+    "pageNumber": 141,
+    "productCodes": [
+      "Q66BK8122",
+      "Y67BC8321",
+      "Z67BB8080"
+    ]
+  },
+  {
+    "id": "look-097",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-097-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-097-1.webp",
+        "pageNumber": 151
+      }
+    ],
+    "pageNumber": 151,
+    "productCodes": [
+      "V68AW8386",
+      "V67BK8096",
+      "V67AT8379"
+    ]
+  },
+  {
+    "id": "look-098",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-098-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-098-1.webp",
+        "pageNumber": 152
+      }
+    ],
+    "pageNumber": 152,
+    "productCodes": [
+      "Z67BC8136",
+      "V67BQ8092",
+      "Z68AM8133"
+    ]
+  },
+  {
+    "id": "look-099",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-099-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-099-1.webp",
+        "pageNumber": 153
+      }
+    ],
+    "pageNumber": 153,
+    "productCodes": [
+      "V66BM8250",
+      "Q66BK8122",
+      "Q66BT8031"
+    ]
+  },
+  {
+    "id": "look-100",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-100-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-100-1.webp",
+        "pageNumber": 154
+      }
+    ],
+    "pageNumber": 154,
+    "productCodes": [
+      "V68AH8101",
+      "V67AC8065",
+      "Q66BK8122"
+    ]
+  },
+  {
+    "id": "look-101",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-101-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-101-1.webp",
+        "pageNumber": 154
+      }
+    ],
+    "pageNumber": 154,
+    "productCodes": [
+      "A68AM8283",
+      "V67AQ8385"
+    ]
+  },
+  {
+    "id": "look-102",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-102-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-102-1.webp",
+        "pageNumber": 156
+      }
+    ],
+    "pageNumber": 156,
+    "productCodes": [
+      "V67BW8238",
+      "V67AT8379",
+      "V67BL8127",
+      "V66BK8006"
+    ]
+  },
+  {
+    "id": "look-103",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-103-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-103-1.webp",
+        "pageNumber": 157
+      }
+    ],
+    "pageNumber": 157,
+    "productCodes": [
+      "W67AQ8060",
+      "Y68AM8036",
+      "Q66BK8138",
+      "V67AT8379"
+    ]
+  },
+  {
+    "id": "look-104",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-104-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-104-1.webp",
+        "pageNumber": 158
+      }
+    ],
+    "pageNumber": 158,
+    "productCodes": [
+      "V68AW8158",
+      "Z67BT8201",
+      "W67AJ8389",
+      "Q66BK8138"
+    ]
+  },
+  {
+    "id": "look-105",
+    "sourceDocumentId": "document-autumn",
+    "collectionName": "新装系列",
+    "imageUrl": "/demo/generated/looks/look-105-1.webp",
+    "images": [
+      {
+        "url": "/demo/generated/looks/look-105-1.webp",
+        "pageNumber": 159
+      }
+    ],
+    "pageNumber": 159,
+    "productCodes": [
+      "V68AM8279",
+      "Q66BK8122",
+      "V67AC8065"
+    ]
+  }
+]

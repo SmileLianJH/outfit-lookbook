@@ -1,0 +1,2 @@
+ALTER TABLE looks
+  ADD COLUMN IF NOT EXISTS product_codes JSONB NOT NULL DEFAULT '[]'::jsonb;

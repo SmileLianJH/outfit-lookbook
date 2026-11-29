@@ -1,0 +1,1635 @@
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  CircleAlert,
+  CloudUpload,
+  Database,
+  FileText,
+  KeyRound,
+  LayoutDashboard,
+  LoaderCircle,
+  PencilLine,
+  Plus,
+  RefreshCw,
+  Search,
+  Settings2,
+  Sparkles,
+  X,
+} from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { demoSnapshot, demoStats } from "../data/demo";
+import { formatCurrency } from "../domain/cart";
+import type { Product } from "../domain/types";
+import {
+  saveAiProvider,
+  testAiProvider,
+  uploadPdfInChunks,
+  createDirectory,
+  listDirectories,
+  listAiProviders,
+  updateDirectory,
+  getDirectoryReview,
+  updateProduct,
+  publishDirectory,
+  resolveReviewIssue,
+  type AiProviderInput,
+  type DirectorySummary,
+  type ReviewIssue,
+} from "../lib/api";
+import { LogoMark } from "../components/LogoMark";
+
+type Tab = "overview" | "import" | "review" | "models";
+type ReviewSection = "looks" | "products" | "documents" | "issues";
+const DEMO_MODE = import.meta.env.VITE_DEMO_MODE !== "false";
+const DEMO_REVIEW_PUBLISHED_KEY = "lookbook-admin:demo-review-published:v1";
+const DEMO_AI_PROVIDER_KEY = "lookbook-admin:demo-ai-provider:v1";
+
+const demoReviewIssues: ReviewIssue[] = [
+  {
+    id: "demo-1",
+    pageNumber: 18,
+    productCode: "Q66BK8138",
+    field: "price",
+    severity: "warning",
+    message: "价格字段来自低置信度 OCR，请确认。",
+    resolved: false,
+  },
+  {
+    id: "demo-2",
+    pageNumber: 18,
+    productCode: "Y66BM8395",
+    field: "image",
+    severity: "warning",
+    message: "本套第 2 个货号缺少独立商品图。",
+    resolved: false,
+  },
+  {
+    id: "demo-3",
+    pageNumber: 18,
+    productCode: "V66BL8252",
+    field: "fabric",
+    severity: "warning",
+    message: "面料成分较短，请核对是否识别完整。",
+    resolved: false,
+  },
+];
+
+function hasPublishedDemoReview() {
+  try {
+    return window.localStorage.getItem(DEMO_REVIEW_PUBLISHED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function rememberPublishedDemoReview() {
+  try {
+    window.localStorage.setItem(DEMO_REVIEW_PUBLISHED_KEY, "1");
+  } catch {
+    // 浏览器禁用本地存储时仍保持当前页面内的清除状态。
+  }
+}
+
+function readDemoAiProvider(): AiProviderInput | null {
+  try {
+    const raw = window.sessionStorage.getItem(DEMO_AI_PROVIDER_KEY);
+    return raw ? (JSON.parse(raw) as AiProviderInput) : null;
+  } catch {
+    return null;
+  }
+}
+
+function rememberDemoAiProvider(provider: AiProviderInput) {
+  try {
+    window.sessionStorage.setItem(DEMO_AI_PROVIDER_KEY, JSON.stringify(provider));
+  } catch {
+    // 浏览器禁用会话存储时仍保留当前页面中的开发配置。
+  }
+}
+
+const tabs: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
+  { id: "overview", label: "概览", icon: LayoutDashboard },
+  { id: "import", label: "导入 PDF", icon: CloudUpload },
+  { id: "review", label: "校对内容", icon: PencilLine },
+  { id: "models", label: "模型设置", icon: Settings2 },
+];
+
+export function AdminPage() {
+  const [tab, setTab] = useState<Tab>("overview");
+  const [reviewSection, setReviewSection] = useState<ReviewSection>("looks");
+  const [reviewIssueCount, setReviewIssueCount] = useState(() =>
+    DEMO_MODE && !hasPublishedDemoReview() ? demoStats.reviewIssues : 0,
+  );
+  const [directories, setDirectories] = useState<DirectorySummary[]>(
+    DEMO_MODE
+      ? [
+          {
+            id: "demo-directory",
+            name: demoSnapshot.title,
+            brand: demoSnapshot.brand,
+            logoUrl: demoSnapshot.logoUrl,
+            season: demoSnapshot.season,
+            lookCount: 105,
+            productCount: 169,
+            status: "published",
+            shareSlug: demoSnapshot.slug,
+            documentCount: 1,
+            updatedAt: new Date().toISOString(),
+          },
+        ]
+      : [],
+  );
+
+  useEffect(() => {
+    void listDirectories()
+      .then((items) => {
+        if (items.length) setDirectories(items);
+      })
+      .catch(() => {
+        if (!DEMO_MODE) setDirectories([]);
+      });
+  }, []);
+
+  async function handleCreateDirectory(input: {
+    name: string;
+    brand: string;
+    season: string;
+    description: string;
+  }) {
+    try {
+      const created = await createDirectory(input);
+      setDirectories((current) => [created, ...current]);
+      return created;
+    } catch {
+      const created: DirectorySummary = {
+        id: `local-${Date.now()}`,
+        ...input,
+        status: "draft",
+        shareSlug: `draft-${Date.now().toString(36)}`,
+        documentCount: 0,
+        lookCount: 0,
+        productCount: 0,
+        updatedAt: new Date().toISOString(),
+      };
+      setDirectories((current) => [created, ...current]);
+      return created;
+    }
+  }
+
+  async function handleUpdateDirectory(
+    id: string,
+    input: { name: string; brand: string; season: string; description: string },
+  ) {
+    try {
+      const updated = await updateDirectory(id, input);
+      setDirectories((current) => current.map((item) => (item.id === id ? updated : item)));
+      return updated;
+    } catch {
+      const updated = {
+        ...directories.find((item) => item.id === id)!,
+        ...input,
+        updatedAt: new Date().toISOString(),
+      };
+      setDirectories((current) => current.map((item) => (item.id === id ? updated : item)));
+      return updated;
+    }
+  }
+
+  function tabLabel(item: (typeof tabs)[number]) {
+    return item.id === "review" && reviewIssueCount === 0 ? "内容查看" : item.label;
+  }
+
+  return (
+    <div className="admin-shell">
+      <aside className="admin-sidebar">
+        <Link className="admin-brand" to="/">
+          <LogoMark />
+          <span>STUDIO</span>
+        </Link>
+        <nav>
+          {tabs.map((item) => {
+            const Icon = item.icon;
+            const label = tabLabel(item);
+            return (
+              <button
+                key={item.id}
+                className={tab === item.id ? "admin-nav-item is-active" : "admin-nav-item"}
+                onClick={() => setTab(item.id)}
+              >
+                <Icon size={18} />
+                <span>{label}</span>
+              </button>
+            );
+          })}
+        </nav>
+        <div className="admin-sidebar__foot">
+          <span className="status-dot" />
+          Netlify 免费版
+          <small>用量 18 / 300 credits</small>
+        </div>
+      </aside>
+
+      <main className="admin-main">
+        <header className="admin-topbar">
+          <div>
+            <p className="eyebrow">内容工作台</p>
+            <h1>
+              {tab === "review" && reviewIssueCount === 0
+                ? "内容查看"
+                : tabs.find((item) => item.id === tab)?.label}
+            </h1>
+          </div>
+          <div className="admin-topbar__actions">
+            <button className="icon-button" aria-label="刷新">
+              <RefreshCw size={18} />
+            </button>
+            <span className="admin-avatar">L</span>
+          </div>
+        </header>
+
+        {tab === "overview" && (
+          <AdminOverview
+            directories={directories}
+            onNewImport={() => setTab("import")}
+            onCreateDirectory={handleCreateDirectory}
+            onUpdateDirectory={handleUpdateDirectory}
+            reviewIssueCount={reviewIssueCount}
+            onOpenReview={(section) => {
+              setReviewSection(section);
+              setTab("review");
+            }}
+          />
+        )}
+        {tab === "import" && <AdminImport directories={directories} />}
+        {tab === "review" && (
+          <AdminReview
+            directoryId={directories[0]?.id ?? "demo-directory"}
+            documentCount={directories[0]?.documentCount ?? 0}
+            section={reviewSection}
+            onSectionChange={setReviewSection}
+            onIssueCountChange={setReviewIssueCount}
+          />
+        )}
+        {tab === "models" && <AdminModels />}
+      </main>
+
+      <nav className="admin-mobile-nav">
+        {tabs.map((item) => {
+          const Icon = item.icon;
+          const label = tabLabel(item);
+          return (
+            <button
+              key={item.id}
+              className={tab === item.id ? "is-active" : ""}
+              onClick={() => setTab(item.id)}
+            >
+              <Icon size={19} />
+              <span>{label}</span>
+            </button>
+          );
+        })}
+      </nav>
+    </div>
+  );
+}
+
+function AdminOverview({
+  directories,
+  onNewImport,
+  onCreateDirectory,
+  onUpdateDirectory,
+  reviewIssueCount,
+  onOpenReview,
+}: {
+  directories: DirectorySummary[];
+  onNewImport: () => void;
+  onCreateDirectory: (input: {
+    name: string;
+    brand: string;
+    season: string;
+    description: string;
+  }) => Promise<DirectorySummary>;
+  onUpdateDirectory: (
+    id: string,
+    input: { name: string; brand: string; season: string; description: string },
+  ) => Promise<DirectorySummary>;
+  reviewIssueCount: number;
+  onOpenReview: (section: ReviewSection) => void;
+}) {
+  const [creating, setCreating] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [timelineOpen, setTimelineOpen] = useState(false);
+  const [newDirectory, setNewDirectory] = useState({
+    name: "",
+    brand: "",
+    season: "",
+    description: "",
+  });
+  const primary = directories[0];
+  const showDemoStats = DEMO_MODE && primary?.id === "demo-directory";
+
+  async function submitDirectory(event: React.FormEvent) {
+    event.preventDefault();
+    if (!newDirectory.name.trim()) return;
+    await onCreateDirectory(newDirectory);
+    setNewDirectory({ name: "", brand: "", season: "", description: "" });
+    setCreating(false);
+  }
+
+  async function submitEdit(event: React.FormEvent) {
+    event.preventDefault();
+    if (!editingId || !newDirectory.name.trim()) return;
+    await onUpdateDirectory(editingId, newDirectory);
+    setNewDirectory({ name: "", brand: "", season: "", description: "" });
+    setEditingId(null);
+  }
+
+  return (
+    <div className="admin-content">
+      <section className="admin-hero">
+        <div>
+          <p className="eyebrow">当前目录</p>
+          <h2 className="admin-hero__title">
+            {primary ? (
+              <>
+                {primary.logoUrl && (
+                  <img
+                    className="admin-hero__brand-logo"
+                    src={primary.logoUrl}
+                    alt={`${primary.brand} 品牌 Logo`}
+                  />
+                )}
+                <span>{primary.name}</span>
+              </>
+            ) : (
+              "还没有内容目录"
+            )}
+          </h2>
+          <p>
+            {primary
+              ? "上传 PDF 后会自动拆分穿搭、商品与色卡，并合并到当前目录。"
+              : "先创建一个品牌季节目录，再上传第一份 PDF。"}
+          </p>
+        </div>
+        <div className="admin-hero__actions">
+          {primary && (
+            <Link
+              className="secondary-button"
+              to={`/s/${primary.shareSlug}`}
+              target="_blank"
+            >
+              <BookOpen size={16} />
+              查看分享站
+            </Link>
+          )}
+          <button className="primary-button" onClick={onNewImport}>
+            <Plus size={16} />
+            补充 PDF
+          </button>
+        </div>
+      </section>
+
+      <section className="admin-stats">
+        <Stat
+          label="穿搭"
+          value={
+            primary?.lookCount != null
+              ? String(primary.lookCount)
+              : showDemoStats
+                ? String(demoStats.looks)
+                : "—"
+          }
+          note={showDemoStats ? "已关联" : "等待导入"}
+          icon={BookOpen}
+          onClick={() => onOpenReview("looks")}
+          actionLabel="查看穿搭"
+        />
+        <Stat
+          label="商品"
+          value={
+            primary?.productCount != null
+              ? String(primary.productCount)
+              : showDemoStats
+                ? String(demoStats.products)
+                : "—"
+          }
+          note={showDemoStats ? "唯一货号" : "等待导入"}
+          icon={Database}
+          onClick={() => onOpenReview("products")}
+          actionLabel="查看商品"
+        />
+        <Stat
+          label="PDF"
+          value={showDemoStats ? String(demoStats.documents) : String(primary?.documentCount ?? 0)}
+          note="本季资料"
+          icon={FileText}
+          onClick={() => onOpenReview("documents")}
+          actionLabel="查看 PDF"
+        />
+        <Stat
+          label="待校对"
+          value={String(reviewIssueCount)}
+          note={showDemoStats ? "均可处理" : "导入后生成"}
+          icon={CircleAlert}
+          onClick={() => onOpenReview("issues")}
+          actionLabel="查看待校对"
+        />
+      </section>
+
+      <section className="admin-panel">
+        <div className="panel-heading">
+          <div>
+            <p className="eyebrow">目录管理</p>
+            <h3>品牌与季节</h3>
+          </div>
+          <button className="text-button" onClick={() => setCreating((value) => !value)}>
+            <Plus size={15} /> 新建目录
+          </button>
+        </div>
+        {(creating || editingId) && (
+          <form
+            className="directory-create-form"
+            onSubmit={editingId ? submitEdit : submitDirectory}
+          >
+            <label>
+              目录名称
+              <input
+                autoFocus
+                value={newDirectory.name}
+                placeholder="例如：2027 春季穿搭手册"
+                onChange={(event) =>
+                  setNewDirectory({ ...newDirectory, name: event.target.value })
+                }
+              />
+            </label>
+            <label>
+              品牌
+              <input
+                value={newDirectory.brand}
+                onChange={(event) =>
+                  setNewDirectory({ ...newDirectory, brand: event.target.value })
+                }
+              />
+            </label>
+            <label>
+              季节
+              <input
+                value={newDirectory.season}
+                placeholder="SPRING 2027"
+                onChange={(event) =>
+                  setNewDirectory({ ...newDirectory, season: event.target.value })
+                }
+              />
+            </label>
+            <button className="primary-button" type="submit">
+              {editingId ? "保存" : "创建"}
+            </button>
+          </form>
+        )}
+        <div className="directory-list">
+          {directories.length === 0 && (
+            <div className="admin-empty-row">
+              <p>还没有目录。点击“新建目录”开始。</p>
+            </div>
+          )}
+          {directories.map((directory, index) => (
+            <div className="directory-row" key={directory.id}>
+              <div className="directory-cover">
+                <img src={`/demo/look-${11 + (index % 2)}.webp`} alt="" />
+              </div>
+              <div className="directory-copy">
+                <div className="directory-copy__title">
+                  {directory.logoUrl && (
+                    <img
+                      className="directory-brand-logo"
+                      src={directory.logoUrl}
+                      alt=""
+                    />
+                  )}
+                  <h4>{directory.name}</h4>
+                  <span
+                    className={
+                      directory.status === "published"
+                        ? "status-pill status-pill--published"
+                        : "status-pill status-pill--review"
+                    }
+                  >
+                    {directory.status === "published" ? "已发布" : "草稿"}
+                  </span>
+                </div>
+                {directory.description?.trim() && <p>{directory.description}</p>}
+                <div className="directory-meta">
+                  <span>{directory.documentCount} 份 PDF</span>
+                  {!directory.logoUrl && <span>{directory.brand || "未设置品牌"}</span>}
+                  <span>{directory.season || "未设置季节"}</span>
+                </div>
+              </div>
+              <button
+                className="round-control"
+                aria-label="编辑目录"
+                onClick={() => {
+                  setEditingId(directory.id);
+                  setCreating(false);
+                  setNewDirectory({
+                    name: directory.name,
+                    brand: directory.brand,
+                    season: directory.season,
+                    description: directory.description ?? "",
+                  });
+                }}
+              >
+                <PencilLine size={16} />
+              </button>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="admin-panel">
+        <div className="panel-heading">
+          <div>
+            <p className="eyebrow">最近任务</p>
+            <h3>自动裂变记录</h3>
+          </div>
+          <button
+            className="text-button panel-toggle"
+            aria-expanded={timelineOpen}
+            onClick={() => setTimelineOpen((current) => !current)}
+          >
+            {timelineOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+            {timelineOpen ? "收起记录" : "展开记录"}
+          </button>
+        </div>
+        {timelineOpen && (
+          <div className="timeline">
+            <TimelineItem title="26 秋冬补充手册.pdf" meta="169 个货号 · 3 个提示" done />
+            <TimelineItem title="26 秋季穿搭手册.pdf" meta="84 页 · 105 套穿搭" done />
+            <TimelineItem title="陈列说明页已自动排除" meta="第 75、82、83 页" done />
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function Stat({
+  label,
+  value,
+  note,
+  icon: Icon,
+  onClick,
+  actionLabel,
+}: {
+  label: string;
+  value: string;
+  note: string;
+  icon: typeof BookOpen;
+  onClick?: () => void;
+  actionLabel?: string;
+}) {
+  const content = (
+    <>
+      <Icon size={18} />
+      <span>{label}</span>
+      <strong>{value}</strong>
+      <small>{note}</small>
+      {onClick && <em className="admin-stat__action">查看</em>}
+    </>
+  );
+
+  return onClick ? (
+    <button
+      type="button"
+      className="admin-stat admin-stat--action"
+      onClick={onClick}
+      aria-label={actionLabel}
+    >
+      {content}
+    </button>
+  ) : (
+    <article className="admin-stat">{content}</article>
+  );
+}
+
+function TimelineItem({ title, meta, done }: { title: string; meta: string; done: boolean }) {
+  return (
+    <div className="timeline-item">
+      <span className={done ? "timeline-item__mark is-done" : "timeline-item__mark"}>
+        {done ? <Check size={14} /> : <LoaderCircle size={14} />}
+      </span>
+      <div>
+        <strong>{title}</strong>
+        <p>{meta}</p>
+      </div>
+      <time>今天</time>
+    </div>
+  );
+}
+
+function AdminImport({ directories }: { directories: DirectorySummary[] }) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [directoryId, setDirectoryId] = useState(directories[0]?.id ?? "");
+  const [progress, setProgress] = useState(0);
+  const [status, setStatus] = useState<"idle" | "uploading" | "processing" | "error">("idle");
+  const [message, setMessage] = useState("");
+
+  async function startUpload() {
+    if (!file) return;
+    setStatus("uploading");
+    setProgress(1);
+    setMessage("");
+    try {
+      const result = await uploadPdfInChunks(file, directoryId, setProgress);
+      setProgress(92);
+      setStatus("processing");
+      setMessage(`导入任务 ${result.jobId} 已启动，可关闭页面，处理会在后台继续。`);
+    } catch (error) {
+      setStatus("error");
+      setMessage(
+        error instanceof Error
+          ? `${error.message}。本地演示模式不会上传文件。`
+          : "上传失败",
+      );
+    }
+  }
+
+  return (
+    <div className="admin-content admin-content--narrow">
+      <section className="upload-intro">
+        <p className="eyebrow">自动裂变</p>
+        <h2>上传品牌季刊</h2>
+        <p>
+          穿搭页、商品页、货号和色卡会自动拆分。中文资料先走低成本 OCR，异常页才会调用视觉模型。
+        </p>
+      </section>
+
+      <div
+        className={file ? "upload-zone has-file" : "upload-zone"}
+        onDragOver={(event) => event.preventDefault()}
+        onDrop={(event) => {
+          event.preventDefault();
+          const nextFile = event.dataTransfer.files[0];
+          if (nextFile?.type === "application/pdf") setFile(nextFile);
+        }}
+      >
+        <input
+          ref={inputRef}
+          type="file"
+          accept="application/pdf"
+          hidden
+          onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+        />
+        {file ? (
+          <>
+            <FileText size={32} />
+            <h3>{file.name}</h3>
+            <p>{(file.size / 1024 / 1024).toFixed(1)} MB · 最多 100MB</p>
+            <button className="text-button" onClick={() => inputRef.current?.click()}>
+              更换文件
+            </button>
+          </>
+        ) : (
+          <>
+            <CloudUpload size={34} />
+            <h3>将 PDF 拖到这里</h3>
+            <p>或从手机相册、文件中选择。单个 PDF 最大约 100MB。</p>
+            <button className="secondary-button" onClick={() => inputRef.current?.click()}>
+              选择 PDF
+            </button>
+          </>
+        )}
+      </div>
+
+      {file && (
+        <section className="import-settings">
+          <div>
+            <span>目标目录</span>
+            <select
+              value={directoryId}
+              onChange={(event) => setDirectoryId(event.target.value)}
+              aria-label="目标目录"
+            >
+              {directories.map((directory) => (
+                <option value={directory.id} key={directory.id}>
+                  {directory.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <span>识别策略</span>
+            <strong>DeepSeek OCR 优先 · 视觉模型兜底</strong>
+          </div>
+          <div>
+            <span>当前模型配置</span>
+            <strong>DeepSeek / deepseek-flash</strong>
+          </div>
+        </section>
+      )}
+
+      {(status === "uploading" || status === "processing") && (
+        <section className="processing-card">
+          <div className="processing-card__heading">
+            <LoaderCircle size={18} className="spin" />
+            <strong>{status === "uploading" ? "正在分片上传" : "后台自动识别中"}</strong>
+            <span>{progress}%</span>
+          </div>
+          <div className="progress-track">
+            <i style={{ width: `${progress}%` }} />
+          </div>
+          <p>
+            {status === "processing"
+              ? "正在拆分穿搭与商品，完成后会出现在校对页。"
+              : "每片约 4MB，可安全处理大文件。"}
+          </p>
+        </section>
+      )}
+
+      {message && (
+        <p className={status === "error" ? "inline-message is-error" : "inline-message"}>
+          {message}
+        </p>
+      )}
+
+      <button
+        className="primary-button primary-button--wide"
+        disabled={!file || !directoryId || status === "uploading" || status === "processing"}
+        onClick={startUpload}
+      >
+        {!directoryId
+          ? "请先创建目录"
+          : status === "processing"
+            ? "正在识别"
+            : "上传并开始自动裂变"}
+      </button>
+    </div>
+  );
+}
+
+function AdminReview({
+  directoryId,
+  documentCount,
+  section,
+  onSectionChange,
+  onIssueCountChange,
+}: {
+  directoryId: string;
+  documentCount: number;
+  section: ReviewSection;
+  onSectionChange: (section: ReviewSection) => void;
+  onIssueCountChange: (count: number) => void;
+}) {
+  const [selectedId, setSelectedId] = useState(DEMO_MODE ? demoSnapshot.looks[6].id : "");
+  const [looks, setLooks] = useState(DEMO_MODE ? demoSnapshot.looks : []);
+  const [products, setProducts] = useState<Product[]>(DEMO_MODE ? demoSnapshot.products : []);
+  const [issues, setIssues] = useState<ReviewIssue[]>(() =>
+    DEMO_MODE && !hasPublishedDemoReview() ? demoReviewIssues : [],
+  );
+  const [message, setMessage] = useState("");
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [productQuery, setProductQuery] = useState("");
+  const reduceMotion = useReducedMotion();
+  const selectedLook = looks.find((look) => look.id === selectedId) ?? looks[0];
+  const selectedLookIndex = Math.max(
+    0,
+    looks.findIndex((look) => look.id === selectedLook?.id),
+  );
+  const linked = selectedLook
+    ? products.filter((product) => selectedLook.productCodes.includes(product.code))
+    : [];
+  const selected = linked[0] ?? products[0];
+  const [draft, setDraft] = useState<Product | null>(
+    DEMO_MODE ? demoSnapshot.products[0] : null,
+  );
+  const unresolvedIssues = issues.filter((issue) => !issue.resolved);
+  const currentLookIssues = unresolvedIssues.filter(
+    (issue) => issue.pageNumber === selectedLook?.pageNumber,
+  );
+  const normalizedProductQuery = productQuery.trim().toLowerCase();
+  const filteredProducts = normalizedProductQuery
+    ? products.filter((product) =>
+        product.code.toLowerCase().includes(normalizedProductQuery),
+      )
+    : products;
+
+  useEffect(() => {
+    onIssueCountChange(unresolvedIssues.length);
+  }, [onIssueCountChange, unresolvedIssues.length]);
+
+  useEffect(() => {
+    if (!directoryId || directoryId === "demo-directory") return;
+    void getDirectoryReview(directoryId)
+      .then((data) => {
+        if (data.looks.length) {
+          setLooks(data.looks);
+          setSelectedId(data.looks[0].id);
+        }
+        setProducts(data.products);
+        setDraft(data.products[0] ?? null);
+        setIssues(data.issues);
+      })
+      .catch(() => undefined);
+  }, [directoryId]);
+
+  useEffect(() => {
+    if (!DEMO_MODE) return;
+    const controller = new AbortController();
+    void fetch("/demo/generated/catalog.json", { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("完整示例目录读取失败");
+        return (await response.json()) as {
+          looks: typeof looks;
+          products: typeof products;
+        };
+      })
+      .then((snapshot) => {
+        if (snapshot.looks.length) {
+          setLooks(snapshot.looks);
+          setSelectedId(snapshot.looks[0].id);
+        }
+        if (snapshot.products.length) {
+          setProducts(snapshot.products);
+          const firstLook = snapshot.looks[0];
+          setDraft(
+            snapshot.products.find((product) =>
+              firstLook?.productCodes.includes(product.code),
+            ) ?? snapshot.products[0],
+          );
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) return;
+      });
+    return () => controller.abort();
+  }, []);
+
+  function chooseLook(id: string, productCode?: string | null) {
+    setSelectedId(id);
+    setEditorOpen(false);
+    const look = looks.find((item) => item.id === id);
+    if (!look) return;
+    const next =
+      (productCode
+        ? products.find((product) => product.code === productCode)
+        : undefined) ??
+      products.find((product) => look.productCodes.includes(product.code)) ??
+      products[0];
+    if (next) setDraft(next);
+  }
+
+  function changeLook(delta: number) {
+    if (looks.length < 2) return;
+    const nextIndex =
+      (selectedLookIndex + delta + looks.length) % looks.length;
+    chooseLook(looks[nextIndex].id);
+  }
+
+  function openIssue(issue: Pick<ReviewIssue, "pageNumber" | "productCode">) {
+    const target = looks.find((look) => look.pageNumber === issue.pageNumber) ?? looks[0];
+    if (!target) return;
+    chooseLook(target.id, issue.productCode);
+    setEditorOpen(true);
+    onSectionChange("looks");
+  }
+
+  async function save() {
+    if (!draft) return;
+    setProducts((current) =>
+      current.map((product) => (product.id === draft.id ? draft : product)),
+    );
+    if (section === "looks" && selectedLook) {
+      setIssues((current) =>
+        current.map((issue) =>
+          issue.pageNumber === selectedLook.pageNumber &&
+          (!issue.productCode || issue.productCode === draft.code)
+            ? { ...issue, resolved: true }
+            : issue,
+        ),
+      );
+    }
+    if (directoryId !== "demo-directory") {
+      try {
+        await updateProduct(draft.id, {
+          name: draft.name,
+          priceCents: draft.priceCents,
+          fabric: draft.fabric,
+          description: draft.description,
+        });
+        setMessage("校对内容已保存。");
+      } catch {
+        setMessage("保存失败，请检查登录状态后重试。");
+      }
+    } else {
+      setMessage("示例校对已保存在当前页面。");
+    }
+    setEditorOpen(false);
+  }
+
+  async function publish() {
+    if (unresolvedIssues.length > 0) return;
+    if (directoryId === "demo-directory") {
+      rememberPublishedDemoReview();
+      setIssues([]);
+      setEditorOpen(false);
+      setMessage("更新已发布，校对提示已清除。");
+      return;
+    }
+    try {
+      const result = await publishDirectory(directoryId);
+      setIssues([]);
+      setEditorOpen(false);
+      setMessage(`已发布分享站版本 v${result.version}。`);
+    } catch {
+      setMessage("发布失败，请先处理未解决的校对项。");
+    }
+  }
+
+  async function resolveIssue(id: string) {
+    setIssues((current) =>
+      current.map((issue) => (issue.id === id ? { ...issue, resolved: true } : issue)),
+    );
+    if (!id.startsWith("demo-")) await resolveReviewIssue(id).catch(() => undefined);
+  }
+
+  if (!selectedLook || !selected || !draft) {
+    return (
+      <div className="admin-content">
+        <div className="admin-empty-row">
+          <p>这个目录还没有可校对的内容。上传 PDF 后会自动出现在这里。</p>
+        </div>
+      </div>
+    );
+  }
+
+  const reviewEditor = (
+    <section
+      className="review-editor review-editor--floating"
+      role="dialog"
+      aria-modal="true"
+      aria-label="校对商品"
+    >
+      <div className="review-editor__heading">
+        <div>
+          <p className="eyebrow">
+            {section === "products" ? draft.code : selectedLook.collectionName}
+          </p>
+          <h3>{section === "products" ? "编辑单品信息" : "本套关联单品"}</h3>
+        </div>
+        <button
+          className="icon-button"
+          aria-label="关闭校对"
+          onClick={() => setEditorOpen(false)}
+        >
+          <X size={18} />
+        </button>
+      </div>
+
+      {section === "looks" && (
+        <div className="linked-code-list">
+          {selectedLook.productCodes.map((code, index) => (
+            <button
+              key={code}
+              className={draft.code === code ? "is-selected" : ""}
+              onClick={() => {
+                const product = products.find((item) => item.code === code);
+                if (product) {
+                  setDraft(product);
+                  setEditorOpen(true);
+                }
+              }}
+            >
+              <span>{index + 1}</span>
+              <strong>{code}</strong>
+              {products.some((product) => product.code === code) ? (
+                <Check size={14} />
+              ) : (
+                <CircleAlert size={14} />
+              )}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div className="editor-fields">
+        <label>
+          名称
+          <input
+            value={draft.name ?? ""}
+            onChange={(event) => setDraft({ ...draft, name: event.target.value })}
+          />
+        </label>
+        <label>
+          货号
+          <input
+            value={draft.code}
+            onChange={(event) => setDraft({ ...draft, code: event.target.value })}
+          />
+        </label>
+        <label>
+          价格
+          <input
+            type="number"
+            value={draft.priceCents / 100}
+            onChange={(event) =>
+              setDraft({ ...draft, priceCents: Math.round(Number(event.target.value) * 100) })
+            }
+          />
+        </label>
+        <label>
+          面料
+          <textarea
+            rows={2}
+            value={draft.fabric}
+            onChange={(event) => setDraft({ ...draft, fabric: event.target.value })}
+          />
+        </label>
+        <div className="review-color-field">
+          <span className="review-color-field__label">颜色</span>
+          {draft.colors.length > 0 ? (
+            <div className="review-color-list">
+              {draft.colors.map((color) => (
+                <span className="review-color-item" key={color.id}>
+                  <img src={color.swatchUrl} alt={`${color.name}色卡`} />
+                  <span>{color.name}</span>
+                </span>
+              ))}
+            </div>
+          ) : (
+            <p>尚未识别颜色</p>
+          )}
+        </div>
+        <label>
+          简介
+          <textarea
+            rows={4}
+            value={draft.description}
+            onChange={(event) => setDraft({ ...draft, description: event.target.value })}
+          />
+        </label>
+      </div>
+
+      {section === "looks" && currentLookIssues.length > 0 && (
+        <div className="review-issues">
+          {currentLookIssues.slice(0, 5).map((issue) => (
+            <button key={issue.id} onClick={() => openIssue(issue)}>
+              <CircleAlert size={15} />
+              <span className="review-issue-copy">
+                <small>
+                  第 {issue.pageNumber} 页 · {issue.productCode ?? "整页"}
+                </small>
+                <span>{issue.message}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+      {message && <p className="inline-message">{message}</p>}
+      <button className="primary-button primary-button--wide" onClick={save}>
+        保存校对
+      </button>
+    </section>
+  );
+
+  return (
+    <div className="admin-content">
+      <section className="review-toolbar review-toolbar--actions-only">
+        <div className="review-toolbar__actions">
+          <span className="status-pill status-pill--review">
+            {unresolvedIssues.length} 个提示
+          </span>
+          <button
+            className="primary-button"
+            onClick={publish}
+            disabled={unresolvedIssues.length > 0}
+          >
+            <Check size={16} /> 发布更新
+          </button>
+        </div>
+      </section>
+
+      <nav className="review-subnav" aria-label="校对分类">
+        <button
+          className={section === "looks" ? "is-active" : ""}
+          onClick={() => onSectionChange("looks")}
+        >
+          <BookOpen size={16} />
+          穿搭
+          <span>{looks.length}</span>
+        </button>
+        <button
+          className={section === "products" ? "is-active" : ""}
+          onClick={() => onSectionChange("products")}
+        >
+          <Database size={16} />
+          商品
+          <span>{products.length}</span>
+        </button>
+        <button
+          className={section === "documents" ? "is-active" : ""}
+          onClick={() => onSectionChange("documents")}
+        >
+          <FileText size={16} />
+          PDF
+          <span>{documentCount}</span>
+        </button>
+        <button
+          className={section === "issues" ? "is-active" : ""}
+          onClick={() => onSectionChange("issues")}
+        >
+          <CircleAlert size={16} />
+          待校对
+          <span>{unresolvedIssues.length}</span>
+        </button>
+      </nav>
+
+      {message && !editorOpen && <p className="inline-message">{message}</p>}
+
+      {section === "documents" ? (
+        <section className="document-review-panel">
+          <div className="document-review-panel__heading">
+            <p className="eyebrow">PDF 资料</p>
+            <h2>本季 PDF</h2>
+            <p>已处理的 PDF 会保留源文件与自动裂变记录。</p>
+          </div>
+          {documentCount === 0 ? (
+            <div className="admin-empty-row">
+              <p>当前目录还没有 PDF，请先在“导入 PDF”中添加。</p>
+            </div>
+          ) : (
+            <div className="document-review-list">
+              {Array.from({ length: documentCount }, (_, index) => (
+                <article className="document-review-card" key={index}>
+                  <FileText size={22} />
+                  <div>
+                    <strong>
+                      {index === 0 ? "26 秋季穿搭手册.pdf" : `补充资料 ${index + 1}.pdf`}
+                    </strong>
+                    <span>
+                      {index === 0
+                        ? "84 页 · 105 套穿搭 · 169 件商品"
+                        : "已合并到当前目录 · 处理完成"}
+                    </span>
+                  </div>
+                  <span className="status-pill status-pill--published">已处理</span>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      ) : section === "issues" ? (
+        <section className="review-issues-panel">
+          <div className="review-issues-panel__heading">
+            <p className="eyebrow">校对队列</p>
+            <h2>待校对项</h2>
+            <p>选择问题进入对应穿搭，保存校对后会自动清除该页提示。</p>
+          </div>
+          {unresolvedIssues.length === 0 ? (
+            <div className="admin-empty-row">
+              <p>当前没有待校对项，可以发布更新。</p>
+            </div>
+          ) : (
+            <div className="issue-review-list">
+              {unresolvedIssues.map((issue) => (
+                <article className="issue-review-card" key={issue.id}>
+                  <CircleAlert size={18} />
+                  <div>
+                    <span>
+                      第 {issue.pageNumber} 页 · {issue.productCode ?? "整页"}
+                    </span>
+                    <strong>{issue.message}</strong>
+                  </div>
+                  <div className="issue-review-card__actions">
+                    <button className="secondary-button" onClick={() => openIssue(issue)}>
+                      去校对
+                    </button>
+                    <button
+                      className="text-button text-button--muted"
+                      onClick={() => resolveIssue(issue.id)}
+                    >
+                      标记已处理
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      ) : section === "products" ? (
+        <div className="product-review-layout">
+          <section className="product-review-browser">
+            <div className="product-review-browser__heading">
+              <div>
+                <p className="eyebrow">商品资料</p>
+                <h2>全部商品</h2>
+              </div>
+              <span>
+                {normalizedProductQuery
+                  ? `${filteredProducts.length} / ${products.length} 件`
+                  : `${products.length} 件`}
+              </span>
+            </div>
+            <label className="product-review-search">
+              <Search size={16} aria-hidden="true" />
+              <input
+                type="search"
+                value={productQuery}
+                onChange={(event) => setProductQuery(event.target.value)}
+                placeholder="输入货号搜索"
+                aria-label="按货号搜索商品"
+              />
+            </label>
+            <div className="product-review-list">
+              {filteredProducts.map((product) => (
+                <button
+                  key={product.id}
+                  className={
+                    draft.id === product.id
+                      ? "product-review-card is-selected"
+                      : "product-review-card"
+                  }
+                  onClick={() => {
+                    setDraft(product);
+                    setEditorOpen(true);
+                  }}
+                >
+                  <img src={product.imageUrl} alt="" loading="lazy" />
+                  <span>
+                    <strong>{product.code}</strong>
+                    <em>{product.name ?? "未命名单品"}</em>
+                    <small>
+                      {formatCurrency(product.priceCents)} · {product.colors.length} 个颜色
+                    </small>
+                  </span>
+                </button>
+              ))}
+              {filteredProducts.length === 0 && (
+                <div className="product-review-empty">没有匹配这个货号的商品。</div>
+              )}
+            </div>
+          </section>
+        </div>
+      ) : (
+        <div className="review-layout">
+          <aside
+            className="look-thumbnails"
+            aria-label="识别出的穿搭"
+            onWheel={(event) => {
+              const rail = event.currentTarget;
+              const canScrollHorizontally = rail.scrollWidth > rail.clientWidth;
+              if (
+                canScrollHorizontally &&
+                Math.abs(event.deltaY) > Math.abs(event.deltaX)
+              ) {
+                rail.scrollLeft += event.deltaY;
+              }
+            }}
+          >
+            {looks.map((look, index) => (
+              <button
+                key={look.id}
+                className={selectedId === look.id ? "is-selected" : ""}
+                onClick={() => chooseLook(look.id)}
+              >
+                <img src={look.imageUrl} alt="" />
+                <span>{String(index + 1).padStart(2, "0")}</span>
+              </button>
+            ))}
+          </aside>
+
+          <motion.section
+            className="review-image review-image--swipe"
+            tabIndex={0}
+            role="group"
+            aria-label="校对穿搭大图，可左右滑动切换"
+            data-testid="admin-review-swipe"
+            data-look-id={selectedLook.id}
+            drag="x"
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0.08}
+            onDragEnd={(_, info) => {
+              if (info.offset.x < -55 || info.velocity.x < -350) changeLook(1);
+              if (info.offset.x > 55 || info.velocity.x > 350) changeLook(-1);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "ArrowLeft") {
+                event.preventDefault();
+                changeLook(-1);
+              }
+              if (event.key === "ArrowRight") {
+                event.preventDefault();
+                changeLook(1);
+              }
+            }}
+            initial={reduceMotion ? false : { opacity: 0.72 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.22 }}
+          >
+            <motion.img
+              key={selectedLook.id}
+              src={selectedLook.imageUrl}
+              alt={`${selectedLook.collectionName} 第 ${selectedLook.pageNumber} 页穿搭`}
+              draggable={false}
+              initial={reduceMotion ? false : { opacity: 0, scale: 1.006 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.2 }}
+            />
+            <div className="review-image__badge">
+              <Sparkles size={14} />
+              OCR 置信度 96%
+            </div>
+            <span className="review-image__counter">
+              {selectedLookIndex + 1} / {looks.length}
+            </span>
+            <button
+              className="review-image__nav review-image__nav--prev"
+              aria-label="上一套穿搭"
+              onClick={() => changeLook(-1)}
+            >
+              <ArrowLeft size={17} />
+            </button>
+            <button
+              className="review-image__nav review-image__nav--next"
+              aria-label="下一套穿搭"
+              onClick={() => changeLook(1)}
+            >
+              <ArrowRight size={17} />
+            </button>
+          </motion.section>
+
+          <section className="look-product-strip">
+            <div className="look-product-strip__heading">
+              <p className="eyebrow">本套关联商品</p>
+              <span>{linked.length} 件</span>
+            </div>
+            <div className="look-product-strip__items">
+              {linked.map((product) => (
+                <button key={product.id} onClick={() => {
+                  setDraft(product);
+                  setEditorOpen(true);
+                }}>
+                  <img src={product.imageUrl} alt="" loading="lazy" />
+                  <span>
+                    <strong>{product.code}</strong>
+                    <em>{product.name ?? "未命名单品"}</em>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </section>
+        </div>
+      )}
+
+      {editorOpen && (
+        <>
+          <button
+            className="review-editor-backdrop"
+            aria-label="关闭商品校对"
+            onClick={() => setEditorOpen(false)}
+          />
+          {reviewEditor}
+        </>
+      )}
+    </div>
+  );
+}
+
+const defaultProvider: AiProviderInput = {
+  label: "DeepSeek 官方",
+  kind: "deepseek",
+  baseUrl: "https://api.deepseek.com",
+  model: "deepseek-flash",
+  fallbackModel: "deepseek-v4-pro",
+  ocrMode: "deepseek",
+  maxPages: 160,
+  timeoutSeconds: 120,
+  apiKey: "",
+};
+
+function AdminModels() {
+  const [provider, setProvider] = useState<AiProviderInput>(() => {
+    return (DEMO_MODE ? readDemoAiProvider() : null) ?? defaultProvider;
+  });
+  const [keyHint, setKeyHint] = useState(() => {
+    const initial = DEMO_MODE ? readDemoAiProvider() : null;
+    return initial?.apiKey ? `••••${initial.apiKey.slice(-4)}` : "未配置";
+  });
+  const [message, setMessage] = useState("");
+  const [testing, setTesting] = useState(false);
+
+  useEffect(() => {
+    void listAiProviders()
+      .then((items) => {
+        const saved = items.find((item) => item.enabled) ?? items[0];
+        if (!saved) return;
+        setProvider({
+          id: saved.id,
+          label: saved.label,
+          kind: saved.kind,
+          baseUrl: saved.baseUrl,
+          model: saved.model,
+          fallbackModel: saved.fallbackModel,
+          ocrMode: saved.ocrMode,
+          maxPages: saved.maxPages,
+          timeoutSeconds: saved.timeoutSeconds,
+        });
+        setKeyHint(saved.keyHint ?? "未配置");
+      })
+      .catch(() => undefined);
+  }, []);
+
+  async function testConnection() {
+    if (!provider.id) {
+      setMessage("请先保存配置，再测试连接。");
+      return;
+    }
+    setTesting(true);
+    setMessage("");
+    try {
+      const result = await testAiProvider(provider.id);
+      setMessage(`${result.message} · ${result.latencyMs}ms`);
+    } catch (error) {
+      setMessage(
+        DEMO_MODE
+          ? "配置已保存；本地预览需通过 Netlify Dev 才能连接模型。"
+          : error instanceof Error
+            ? error.message
+            : "连接测试失败，请检查配置。",
+      );
+    } finally {
+      setTesting(false);
+    }
+  }
+
+  async function save() {
+    try {
+      const saved = await saveAiProvider(provider);
+      setProvider((current) => ({ ...current, id: saved.id, apiKey: "" }));
+      setKeyHint(saved.keyHint ?? keyHint);
+      setMessage("配置已保存，可以测试连接。");
+    } catch {
+      if (!DEMO_MODE) {
+        setMessage("保存失败，请检查登录状态和接口配置。");
+        return;
+      }
+      const localProvider = {
+        ...provider,
+        id: provider.id ?? "demo-local",
+      };
+      rememberDemoAiProvider(localProvider);
+      setProvider(localProvider);
+      setKeyHint(
+        localProvider.apiKey
+          ? `••••${localProvider.apiKey.slice(-4)}`
+          : keyHint,
+      );
+      setMessage("配置已保存，可以测试连接。");
+    }
+  }
+
+  return (
+    <div className="admin-content admin-content--narrow">
+      <section className="settings-intro">
+        <div>
+          <p className="eyebrow">自动识别</p>
+          <h2>模型与密钥</h2>
+          <p>Key 只在服务端使用，AES-256-GCM 加密保存。后台永远不会回显明文。</p>
+        </div>
+        <KeyRound size={32} />
+      </section>
+
+      <form
+        className="settings-form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void save();
+        }}
+      >
+        <div className="form-section">
+          <h3>接口</h3>
+          <label>
+            配置名称
+            <input
+              value={provider.label}
+              onChange={(event) => setProvider({ ...provider, label: event.target.value })}
+            />
+          </label>
+          <label>
+            接口类型
+            <select
+              value={provider.kind}
+              onChange={(event) =>
+                setProvider({
+                  ...provider,
+                  kind: event.target.value as AiProviderInput["kind"],
+                })
+              }
+            >
+              <option value="deepseek">DeepSeek 官方</option>
+              <option value="openai-compatible">OpenAI 兼容接口</option>
+            </select>
+          </label>
+          <label>
+            Base URL
+            <input
+              type="url"
+              value={provider.baseUrl}
+              onChange={(event) => setProvider({ ...provider, baseUrl: event.target.value })}
+            />
+          </label>
+          <label>
+            API Key
+            <div className="secret-input">
+              <input
+                type="password"
+                placeholder={`已保存 ${keyHint}，留空则不修改`}
+                value={provider.apiKey ?? ""}
+                onChange={(event) => setProvider({ ...provider, apiKey: event.target.value })}
+              />
+              <span>{keyHint}</span>
+            </div>
+          </label>
+        </div>
+
+        <div className="form-section">
+          <h3>识别</h3>
+          <label>
+            主模型
+            <input
+              value={provider.model}
+              onChange={(event) => setProvider({ ...provider, model: event.target.value })}
+            />
+          </label>
+          <label>
+            兜底模型
+            <input
+              value={provider.fallbackModel ?? ""}
+              onChange={(event) => setProvider({ ...provider, fallbackModel: event.target.value })}
+            />
+          </label>
+          <label>
+            OCR 模式
+            <select
+              value={provider.ocrMode}
+              onChange={(event) =>
+                setProvider({
+                  ...provider,
+                  ocrMode: event.target.value as AiProviderInput["ocrMode"],
+                })
+              }
+            >
+              <option value="deepseek">DeepSeek OCR 优先</option>
+              <option value="vision">视觉模型 OCR</option>
+              <option value="disabled">关闭 OCR</option>
+            </select>
+          </label>
+          <div className="inline-fields">
+            <label>
+              单任务页数
+              <input
+                type="number"
+                value={provider.maxPages}
+                onChange={(event) =>
+                  setProvider({ ...provider, maxPages: Number(event.target.value) })
+                }
+              />
+            </label>
+            <label>
+              超时（秒）
+              <input
+                type="number"
+                value={provider.timeoutSeconds}
+                onChange={(event) =>
+                  setProvider({ ...provider, timeoutSeconds: Number(event.target.value) })
+                }
+              />
+            </label>
+          </div>
+        </div>
+
+        {message && <p className="inline-message">{message}</p>}
+
+        <div className="settings-actions">
+          <button
+            className="secondary-button"
+            type="button"
+            onClick={testConnection}
+            disabled={testing || !provider.id || keyHint === "未配置"}
+          >
+            {testing ? <LoaderCircle size={16} className="spin" /> : <RefreshCw size={16} />}
+            {testing ? "正在测试" : "测试连接"}
+          </button>
+          <button className="primary-button" type="submit">
+            <Check size={16} /> 保存配置
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}

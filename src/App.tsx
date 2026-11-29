@@ -65,15 +65,25 @@ function AdminGuard() {
   return allowed ? <AdminPage /> : <Navigate to="/admin/login" replace />;
 }
 
+function RootRedirect() {
+  const location = useLocation();
+
+  // 邀请链接从首页进入时必须先保留哈希令牌，等待 Identity 完成回调。
+  if (location.hash.includes("_token=")) {
+    return <div className="route-loading">正在激活管理员邀请…</div>;
+  }
+
+  return (
+    <Navigate to={DEMO_MODE ? "/s/i-nlife-autumn-2026" : "/admin/login"} replace />
+  );
+}
+
 export function App() {
   return (
     <BrowserRouter>
       <IdentityCallbackHandler />
       <Routes>
-        <Route
-          path="/"
-          element={<Navigate to={DEMO_MODE ? "/s/i-nlife-autumn-2026" : "/admin/login"} replace />}
-        />
+        <Route path="/" element={<RootRedirect />} />
         <Route path="/s/:slug" element={<PublicLayout />}>
           <Route index element={<LookbookPage />} />
           <Route

@@ -3,6 +3,9 @@ import { Link, useNavigate } from "react-router-dom";
 import { KeyRound } from "lucide-react";
 import { LogoMark } from "../components/LogoMark";
 
+// 仅本地开发显示演示入口，生产环境保持正式的登录提示。
+const DEMO_MODE = import.meta.env.DEV && import.meta.env.VITE_DEMO_MODE !== "false";
+
 export function AdminLoginPage() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
@@ -43,7 +46,11 @@ export function AdminLoginPage() {
       }
       navigate("/admin");
     } catch {
-      setMessage("登录服务需要在 Netlify 部署中启用。本地可直接进入演示后台。");
+      setMessage(
+        DEMO_MODE
+          ? "登录服务需要在 Netlify 部署中启用。本地可直接进入演示后台。"
+          : "邮箱或密码不正确，或管理员邀请尚未完成。",
+      );
     }
   }
 
@@ -89,9 +96,11 @@ export function AdminLoginPage() {
         <button className="primary-button primary-button--wide" type="submit">
           {inviteToken ? "完成设置" : "登录"}
         </button>
-        <Link className="text-button" to="/admin">
-          本地进入演示后台
-        </Link>
+        {DEMO_MODE && (
+          <Link className="text-button" to="/admin">
+            本地进入演示后台
+          </Link>
+        )}
       </form>
     </main>
   );

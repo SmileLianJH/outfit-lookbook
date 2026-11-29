@@ -34,7 +34,7 @@ npm run preview
 1. 将仓库连接到 Netlify，构建命令使用 `npm run build`，发布目录使用 `dist`。
 2. 项目包含 `@netlify/database`，首次部署会自动准备 Netlify DB；`netlify/database/migrations` 中的迁移会在发布时执行。
 3. 在 Netlify Identity 中启用邀请制登录，只邀请管理员邮箱，不要开放注册。
-4. 设置以下 Functions 环境变量：
+4. 在 Netlify 项目的 `Keys and secrets` 中添加以下 Functions 环境变量，并将两个密钥标记为 Secret：
 
 ```text
 ADMIN_EMAIL=管理员邮箱

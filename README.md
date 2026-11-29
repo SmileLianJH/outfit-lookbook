@@ -2,6 +2,11 @@
 
 将品牌穿搭 PDF 转为可直接分享、浏览和选购的移动端页面。访客无需登录，购物车保存在本机，不包含支付结算。
 
+## 线上地址
+
+- 分享与管理入口：https://outfit-lookbook.netlify.app
+- 管理员登录：https://outfit-lookbook.netlify.app/admin/login
+
 ## 本地运行
 
 ```bash

@@ -22,7 +22,12 @@ import {
   nextLookCheckpoint,
   nextPageCheckpoint,
   shouldSkipLook,
+  type ImportCheckpoint,
 } from "../../src/server/import-checkpoint";
+import {
+  isBlobsTokenExpiredError,
+  shouldContinueAfterBlobExpiry,
+} from "../../src/server/blob-token";
 import { assertSafeResolvedProviderUrl, secretsEqual } from "../../src/server/security";
 
 type JobRow = {
@@ -360,6 +365,7 @@ export default async function handler(request: Request) {
     jobId?: string;
     startPage?: number;
     startLookIndex?: number;
+    blobRestartAttempt?: number;
   };
   if (!body.jobId) return error("缺少 jobId");
 
@@ -373,6 +379,39 @@ export default async function handler(request: Request) {
   `;
   if (!document || !directory) return error("源文件或目录不存在", 404);
   const checkpoint = await getImportCheckpoint(document.id);
+  const invocationStartedAt = Date.now();
+  let resumePage = Math.max(1, body.startPage ?? checkpoint.nextPageNumber);
+  let resumeLookIndex = Math.max(0, body.startLookIndex ?? checkpoint.nextLookIndex);
+  let processed = Math.max(0, Number(job.processed_pages ?? 0));
+
+  async function continueFrom(
+    nextPage: number,
+    nextLookIndex: number,
+    blobRestartAttempt = 0,
+  ) {
+    const secret = process.env.INTERNAL_JOB_SECRET;
+    if (!secret) throw new Error("服务器尚未配置 INTERNAL_JOB_SECRET");
+    await fetch(new URL("/api/internal/process-import", request.url), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Internal-Job-Secret": secret,
+      },
+      body: JSON.stringify({
+        jobId: job.id,
+        startPage: nextPage,
+        startLookIndex: nextLookIndex,
+        blobRestartAttempt,
+      }),
+    });
+    return json({ status: "continuing", processedPages: processed });
+  }
+
+  async function persistCheckpoint(nextCheckpoint: ImportCheckpoint) {
+    await saveImportCheckpoint(document.id, job.id, nextCheckpoint);
+    resumePage = nextCheckpoint.nextPageNumber;
+    resumeLookIndex = nextCheckpoint.nextLookIndex;
+  }
 
   await retryDb.sql`
     UPDATE import_jobs SET status = 'processing', started_at = COALESCE(started_at, NOW()),
@@ -422,34 +461,12 @@ export default async function handler(request: Request) {
     `;
 
     const provider = await getDefaultProvider(job.model_config);
-    const startPage = Math.max(1, body.startPage ?? checkpoint.nextPageNumber);
-    const startLookIndex = Math.max(
-      0,
-      body.startLookIndex ?? checkpoint.nextLookIndex,
-    );
+    const startPage = resumePage;
+    const startLookIndex = resumeLookIndex;
     const pageLimit = Math.max(1, provider?.max_pages ?? 160);
     const endPage = Math.min(pdf.numPages, startPage + pageLimit - 1);
     const batchStartedAt = Date.now();
     const batchBudgetMs = 5 * 60 * 1000;
-    let processed = startPage - 1;
-
-    async function continueFrom(nextPage: number, nextLookIndex: number) {
-      const secret = process.env.INTERNAL_JOB_SECRET;
-      if (!secret) throw new Error("服务器尚未配置 INTERNAL_JOB_SECRET");
-      await fetch(new URL("/api/internal/process-import", request.url), {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Internal-Job-Secret": secret,
-        },
-        body: JSON.stringify({
-          jobId: job.id,
-          startPage: nextPage,
-          startLookIndex: nextLookIndex,
-        }),
-      });
-      return json({ status: "continuing", processedPages: processed });
-    }
 
     const categoryByCode = new Map<string, string>();
     for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
@@ -541,6 +558,7 @@ export default async function handler(request: Request) {
             directory.logo_key = logoKey;
           }
         } catch (cause) {
+          if (isBlobsTokenExpiredError(cause)) throw cause;
           await recordIssue(
             job.id,
             1,
@@ -554,11 +572,7 @@ export default async function handler(request: Request) {
       if (kind !== "look" && kind !== "catalog") {
         processed = pageNumber;
         await retryDb.sql`UPDATE import_jobs SET processed_pages = ${processed} WHERE id = ${job.id}`;
-        await saveImportCheckpoint(
-          document.id,
-          job.id,
-          nextPageCheckpoint(pageNumber),
-        );
+        await persistCheckpoint(nextPageCheckpoint(pageNumber));
         continue;
       }
 
@@ -691,11 +705,7 @@ export default async function handler(request: Request) {
               );
             }
           }
-          await saveImportCheckpoint(
-            document.id,
-            job.id,
-            nextLookCheckpoint(pageNumber, panelIndex),
-          );
+          await persistCheckpoint(nextLookCheckpoint(pageNumber, panelIndex));
           if (Date.now() - batchStartedAt >= batchBudgetMs) {
             return continueFrom(pageNumber, panelIndex + 1);
           }
@@ -846,11 +856,7 @@ export default async function handler(request: Request) {
       }
 
       processed = pageNumber;
-      await saveImportCheckpoint(
-        document.id,
-        job.id,
-        nextPageCheckpoint(pageNumber),
-      );
+      await persistCheckpoint(nextPageCheckpoint(pageNumber));
       await retryDb.sql`
         UPDATE import_jobs SET processed_pages = ${processed}, updated_at = NOW()
         WHERE id = ${job.id}
@@ -881,6 +887,19 @@ export default async function handler(request: Request) {
     `;
     return json({ status: "review", processedPages: processed });
   } catch (cause) {
+    if (isBlobsTokenExpiredError(cause)) {
+      const previousAttempt = Math.max(0, Number(body.blobRestartAttempt ?? 0));
+      const elapsedMs = Date.now() - invocationStartedAt;
+      if (shouldContinueAfterBlobExpiry(previousAttempt, elapsedMs)) {
+        const nextAttempt = elapsedMs >= 30_000 ? 1 : previousAttempt + 1;
+        console.warn("Blobs 凭据已过期，将从检查点启动新的后台调用", {
+          page: resumePage,
+          lookIndex: resumeLookIndex,
+          nextAttempt,
+        });
+        return continueFrom(resumePage, resumeLookIndex, nextAttempt);
+      }
+    }
     const message = cause instanceof Error ? cause.message : "未知处理错误";
     await retryDb.sql`
       UPDATE import_jobs SET status = 'failed', error_message = ${message}, updated_at = NOW()

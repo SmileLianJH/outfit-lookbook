@@ -4,6 +4,7 @@ import { getStore } from "@netlify/blobs";
 import { createCanvas, loadImage, type Canvas } from "@napi-rs/canvas";
 import { db } from "../lib/db";
 import { error, json } from "../lib/http";
+import { loadPdfRuntime } from "../lib/pdf-runtime.mts";
 import { decryptProviderKey, type StoredProvider } from "../lib/provider";
 import {
   buildLookPanels,
@@ -367,7 +368,14 @@ export default async function handler(request: Request) {
     const hash = createHash("sha256").update(pdfBytes).digest("hex");
     await db.sql`UPDATE source_documents SET sha256 = ${hash} WHERE id = ${document.id}`;
 
-    const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+    // 保存一份完整 PDF 供管理员预览，分片仍保留用于失败后重新处理。
+    await getStore("pdf-originals").set(
+      `documents/${document.id}/original.pdf`,
+      toArrayBuffer(pdfBytes),
+      { metadata: { contentType: "application/pdf", fileName: document.file_name } },
+    );
+
+    const pdfjs = await loadPdfRuntime();
     const pdf = await pdfjs.getDocument({
       data: new Uint8Array(pdfBytes),
       ...({ disableWorker: true } as object),
@@ -384,6 +392,8 @@ export default async function handler(request: Request) {
     const startPage = Math.max(1, body.startPage ?? 1);
     const pageLimit = Math.max(1, provider?.max_pages ?? 160);
     const endPage = Math.min(pdf.numPages, startPage + pageLimit - 1);
+    const batchStartedAt = Date.now();
+    const batchBudgetMs = 11 * 60 * 1000;
     let processed = startPage - 1;
 
     const categoryByCode = new Map<string, string>();
@@ -413,6 +423,24 @@ export default async function handler(request: Request) {
     }
 
     for (let pageNumber = startPage; pageNumber <= endPage; pageNumber += 1) {
+      if (
+        pageNumber > startPage &&
+        pageNumber <= endPage &&
+        Date.now() - batchStartedAt >= batchBudgetMs
+      ) {
+        const secret = process.env.INTERNAL_JOB_SECRET;
+        if (!secret) throw new Error("服务器尚未配置 INTERNAL_JOB_SECRET");
+        await fetch(new URL("/api/internal/process-import", request.url), {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Internal-Job-Secret": secret,
+          },
+          body: JSON.stringify({ jobId: job.id, startPage: pageNumber }),
+        });
+        return json({ status: "continuing", processedPages: processed });
+      }
+
       const page = await pdf.getPage(pageNumber);
       const textContent = await page.getTextContent();
       const items = textContent.items.filter((item) => "str" in item) as PdfTextItem[];
@@ -771,6 +799,10 @@ export default async function handler(request: Request) {
     await db.sql`
       UPDATE import_jobs SET status = 'failed', error_message = ${message}, updated_at = NOW()
       WHERE id = ${job.id}
+    `;
+    await db.sql`
+      UPDATE directories SET status = 'failed', updated_at = NOW()
+      WHERE id = ${directory.id}
     `;
     throw cause;
   }

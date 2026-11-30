@@ -4181,6 +4181,20 @@ legend small {
   line-height: 1.55;
 }
 
+.document-review-card__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.document-review-card__actions .secondary-button,
+.document-review-card__actions .text-button {
+  min-height: 34px;
+  white-space: nowrap;
+}
+
 .review-editor-backdrop {
   position: fixed;
   z-index: 84;
@@ -4347,6 +4361,11 @@ legend small {
   .document-review-card > .status-pill {
     grid-column: 2;
     justify-self: start;
+  }
+
+  .document-review-card__actions {
+    grid-column: 2;
+    justify-content: flex-start;
   }
 
   .product-review-card {

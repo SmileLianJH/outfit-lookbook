@@ -17,6 +17,7 @@
     "vitest.config.ts",
     "drizzle.config.ts",
     "db/**/*.ts",
-    "netlify/**/*.mts"
+    "netlify/**/*.mts",
+    "netlify/**/*.d.ts"
   ]
 }

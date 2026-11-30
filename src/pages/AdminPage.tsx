@@ -31,8 +31,12 @@ import {
   testAiProvider,
   uploadPdfInChunks,
   createDirectory,
+  getImportStatus,
   listDirectories,
   listAiProviders,
+  listSourceDocuments,
+  reprocessSourceDocument,
+  sourceDocumentFileUrl,
   updateDirectory,
   getDirectoryReview,
   updateProduct,
@@ -40,9 +44,11 @@ import {
   resolveReviewIssue,
   type AiProviderInput,
   type DirectorySummary,
+  type SourceDocumentSummary,
   type ReviewIssue,
 } from "../lib/api";
 import { LogoMark } from "../components/LogoMark";
+import { pollImportJob, type ImportJobStatus } from "../lib/importPolling";
 
 type Tab = "overview" | "import" | "review" | "models";
 type ReviewSection = "looks" | "products" | "documents" | "issues";
@@ -146,14 +152,16 @@ export function AdminPage() {
       : [],
   );
 
+  async function refreshDirectories() {
+    try {
+      setDirectories(await listDirectories());
+    } catch {
+      if (!DEMO_MODE) setDirectories([]);
+    }
+  }
+
   useEffect(() => {
-    void listDirectories()
-      .then((items) => {
-        if (items.length) setDirectories(items);
-      })
-      .catch(() => {
-        if (!DEMO_MODE) setDirectories([]);
-      });
+    void refreshDirectories();
   }, []);
 
   async function handleCreateDirectory(input: {
@@ -266,7 +274,9 @@ export function AdminPage() {
             }}
           />
         )}
-        {tab === "import" && <AdminImport directories={directories} />}
+        {tab === "import" && (
+          <AdminImport directories={directories} onDirectoriesChanged={refreshDirectories} />
+        )}
         {tab === "review" && (
           <AdminReview
             directoryId={directories[0]?.id ?? "demo-directory"}
@@ -274,6 +284,7 @@ export function AdminPage() {
             section={reviewSection}
             onSectionChange={setReviewSection}
             onIssueCountChange={setReviewIssueCount}
+            onDirectoriesChanged={refreshDirectories}
           />
         )}
         {tab === "models" && <AdminModels />}
@@ -520,7 +531,13 @@ function AdminOverview({
                         : "status-pill status-pill--review"
                     }
                   >
-                    {directory.status === "published" ? "已发布" : "草稿"}
+                    {directory.status === "published"
+                      ? "已发布"
+                      : directory.status === "failed"
+                        ? "处理失败"
+                        : directory.status === "processing"
+                          ? "处理中"
+                          : "草稿"}
                   </span>
                 </div>
                 {directory.description?.trim() && <p>{directory.description}</p>}
@@ -632,13 +649,120 @@ function TimelineItem({ title, meta, done }: { title: string; meta: string; done
   );
 }
 
-function AdminImport({ directories }: { directories: DirectorySummary[] }) {
+export function AdminImport({
+  directories,
+  onDirectoriesChanged,
+}: {
+  directories: DirectorySummary[];
+  onDirectoriesChanged: () => Promise<void>;
+}) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [directoryId, setDirectoryId] = useState(directories[0]?.id ?? "");
+  const [documents, setDocuments] = useState<SourceDocumentSummary[]>([]);
   const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState<"idle" | "uploading" | "processing" | "error">("idle");
   const [message, setMessage] = useState("");
+  const pollControllerRef = useRef<AbortController | null>(null);
+  const pollingJobIdRef = useRef<string | null>(null);
+
+  async function refreshDocuments(targetDirectoryId = directoryId) {
+    if (!targetDirectoryId || targetDirectoryId === "demo-directory") {
+      setDocuments([]);
+      return;
+    }
+    try {
+      setDocuments(await listSourceDocuments(targetDirectoryId));
+    } catch {
+      setDocuments([]);
+    }
+  }
+
+  function updateProgress(job: ImportJobStatus) {
+    if (job.status === "review") {
+      setProgress(100);
+      return;
+    }
+    if (job.status === "failed") return;
+    const ratio =
+      job.totalPages > 0 ? Math.min(1, job.processedPages / job.totalPages) : 0;
+    setProgress(Math.min(99, 92 + Math.round(ratio * 8)));
+  }
+
+  function startJobPolling(jobId: string) {
+    pollControllerRef.current?.abort();
+    const controller = new AbortController();
+    pollControllerRef.current = controller;
+    pollingJobIdRef.current = jobId;
+    setStatus("processing");
+    setMessage("PDF 已上传完成，后台会继续分析；现在可以切换到其他页面。");
+
+    void pollImportJob(jobId, {
+      load: getImportStatus,
+      signal: controller.signal,
+      onUpdate: (job) => {
+        updateProgress(job);
+        if (job.status === "failed") {
+          setStatus("error");
+          setMessage(job.message || "后台解析失败，可在下方重新处理。");
+        }
+      },
+    })
+      .then(async (job) => {
+        if (job.status === "review") {
+          setStatus("idle");
+          setProgress(100);
+          setMessage(
+            `PDF 处理完成，共 ${job.totalPages} 页，已生成可校对内容。`,
+          );
+        } else {
+          setStatus("error");
+          setMessage(job.message || "PDF 处理失败。");
+        }
+        pollingJobIdRef.current = null;
+        await Promise.all([refreshDocuments(), onDirectoriesChanged()]);
+      })
+      .catch((error) => {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+        pollingJobIdRef.current = null;
+        setStatus("error");
+        setMessage(error instanceof Error ? error.message : "无法获取后台任务状态。");
+      });
+  }
+
+  async function reprocess(document: SourceDocumentSummary) {
+    try {
+      setProgress(92);
+      setMessage("已重新提交后台处理。");
+      const result = await reprocessSourceDocument(document.id);
+      await refreshDocuments();
+      startJobPolling(result.jobId);
+    } catch (error) {
+      setStatus("error");
+      setMessage(error instanceof Error ? error.message : "重新处理失败。");
+    }
+  }
+
+  useEffect(() => {
+    if (!directoryId && directories[0]?.id) setDirectoryId(directories[0].id);
+  }, [directories, directoryId]);
+
+  useEffect(() => {
+    void refreshDocuments();
+    return () => pollControllerRef.current?.abort();
+  }, [directoryId]);
+
+  useEffect(() => {
+    const activeDocument = documents.find((document) =>
+      ["queued", "processing"].includes(document.latestJob?.status ?? ""),
+    );
+    if (
+      activeDocument?.latestJob &&
+      pollingJobIdRef.current !== activeDocument.latestJob.id
+    ) {
+      startJobPolling(activeDocument.latestJob.id);
+    }
+  }, [documents]);
 
   async function startUpload() {
     if (!file) return;
@@ -648,8 +772,9 @@ function AdminImport({ directories }: { directories: DirectorySummary[] }) {
     try {
       const result = await uploadPdfInChunks(file, directoryId, setProgress);
       setProgress(92);
-      setStatus("processing");
-      setMessage(`导入任务 ${result.jobId} 已启动，可关闭页面，处理会在后台继续。`);
+      await refreshDocuments();
+      await onDirectoriesChanged();
+      startJobPolling(result.jobId);
     } catch (error) {
       setStatus("error");
       setMessage(
@@ -758,6 +883,64 @@ function AdminImport({ directories }: { directories: DirectorySummary[] }) {
         </p>
       )}
 
+      {documents.length > 0 && (
+        <section className="document-review-panel">
+          <div className="document-review-panel__heading">
+            <p className="eyebrow">最近上传</p>
+            <h3>PDF 与后台任务</h3>
+            <p>任务在后台继续运行，切换页面不会中断。</p>
+          </div>
+          <div className="document-review-list">
+            {documents.map((document) => {
+              const job = document.latestJob;
+              const jobLabel =
+                job?.status === "review"
+                  ? "处理完成"
+                  : job?.status === "failed"
+                    ? "处理失败"
+                    : job?.status === "processing"
+                      ? `处理中 ${job.processedPages}/${job.totalPages || "?"} 页`
+                      : job?.status === "queued"
+                        ? "等待后台处理"
+                        : "已上传";
+              return (
+                <article className="document-review-card" key={document.id}>
+                  <FileText size={22} />
+                  <div>
+                    <strong>{document.fileName}</strong>
+                    <span>
+                      {(document.byteSize / 1024 / 1024).toFixed(1)} MB
+                      {document.pageCount > 0 ? ` · ${document.pageCount} 页` : ""}
+                      {` · ${jobLabel}`}
+                    </span>
+                    {job?.message && <span>{job.message}</span>}
+                  </div>
+                  <div className="document-review-card__actions">
+                    <a
+                      className="secondary-button"
+                      href={sourceDocumentFileUrl(document.id)}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      查看 PDF
+                    </a>
+                    {(job?.status === "failed" || job?.status === "review") && (
+                      <button
+                        className="text-button"
+                        onClick={() => void reprocess(document)}
+                        disabled={status === "processing"}
+                      >
+                        重新处理
+                      </button>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       <button
         className="primary-button primary-button--wide"
         disabled={!file || !directoryId || status === "uploading" || status === "processing"}
@@ -779,12 +962,14 @@ function AdminReview({
   section,
   onSectionChange,
   onIssueCountChange,
+  onDirectoriesChanged,
 }: {
   directoryId: string;
   documentCount: number;
   section: ReviewSection;
   onSectionChange: (section: ReviewSection) => void;
   onIssueCountChange: (count: number) => void;
+  onDirectoriesChanged: () => Promise<void>;
 }) {
   const [selectedId, setSelectedId] = useState(DEMO_MODE ? demoSnapshot.looks[6].id : "");
   const [looks, setLooks] = useState(DEMO_MODE ? demoSnapshot.looks : []);
@@ -792,6 +977,7 @@ function AdminReview({
   const [issues, setIssues] = useState<ReviewIssue[]>(() =>
     DEMO_MODE && !hasPublishedDemoReview() ? demoReviewIssues : [],
   );
+  const [documents, setDocuments] = useState<SourceDocumentSummary[]>([]);
   const [message, setMessage] = useState("");
   const [editorOpen, setEditorOpen] = useState(false);
   const [productQuery, setProductQuery] = useState("");
@@ -836,6 +1022,9 @@ function AdminReview({
         setIssues(data.issues);
       })
       .catch(() => undefined);
+    void listSourceDocuments(directoryId)
+      .then(setDocuments)
+      .catch(() => setDocuments([]));
   }, [directoryId]);
 
   useEffect(() => {
@@ -948,6 +1137,17 @@ function AdminReview({
       setMessage(`已发布分享站版本 v${result.version}。`);
     } catch {
       setMessage("发布失败，请先处理未解决的校对项。");
+    }
+  }
+
+  async function reprocessDocument(document: SourceDocumentSummary) {
+    try {
+      const result = await reprocessSourceDocument(document.id);
+      setMessage(`已重新提交处理任务 ${result.jobId}，请在“导入 PDF”查看进度。`);
+      setDocuments(await listSourceDocuments(directoryId));
+      await onDirectoriesChanged();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "重新处理失败。");
     }
   }
 
@@ -1158,26 +1358,41 @@ function AdminReview({
             <h2>本季 PDF</h2>
             <p>已处理的 PDF 会保留源文件与自动裂变记录。</p>
           </div>
-          {documentCount === 0 ? (
+          {documents.length === 0 && documentCount === 0 ? (
             <div className="admin-empty-row">
               <p>当前目录还没有 PDF，请先在“导入 PDF”中添加。</p>
             </div>
           ) : (
             <div className="document-review-list">
-              {Array.from({ length: documentCount }, (_, index) => (
-                <article className="document-review-card" key={index}>
+              {documents.map((document) => (
+                <article className="document-review-card" key={document.id}>
                   <FileText size={22} />
                   <div>
-                    <strong>
-                      {index === 0 ? "26 秋季穿搭手册.pdf" : `补充资料 ${index + 1}.pdf`}
-                    </strong>
+                    <strong>{document.fileName}</strong>
                     <span>
-                      {index === 0
-                        ? "84 页 · 105 套穿搭 · 169 件商品"
-                        : "已合并到当前目录 · 处理完成"}
+                      {(document.byteSize / 1024 / 1024).toFixed(1)} MB
+                      {document.pageCount > 0 ? ` · ${document.pageCount} 页` : ""}
                     </span>
+                    {document.latestJob?.message && (
+                      <span>{document.latestJob.message}</span>
+                    )}
                   </div>
-                  <span className="status-pill status-pill--published">已处理</span>
+                  <div className="document-review-card__actions">
+                    <a
+                      className="secondary-button"
+                      href={sourceDocumentFileUrl(document.id)}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      查看 PDF
+                    </a>
+                    <button
+                      className="text-button"
+                      onClick={() => void reprocessDocument(document)}
+                    >
+                      重新处理
+                    </button>
+                  </div>
                 </article>
               ))}
             </div>

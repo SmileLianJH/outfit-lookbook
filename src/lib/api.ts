@@ -1,4 +1,5 @@
 import type { Look, Product, PublishedSnapshot } from "../domain/types";
+import type { ImportJobStatus } from "./importPolling";
 
 export type DirectorySummary = {
   id: string;
@@ -9,7 +10,7 @@ export type DirectorySummary = {
   lookCount?: number;
   productCount?: number;
   description?: string;
-  status: "draft" | "processing" | "review" | "published";
+  status: "draft" | "processing" | "review" | "published" | "failed";
   shareSlug: string;
   documentCount: number;
   updatedAt: string;
@@ -22,6 +23,22 @@ export type ImportJobSummary = {
   processedPages: number;
   totalPages: number;
   message?: string;
+};
+
+export type SourceDocumentSummary = {
+  id: string;
+  directoryId: string;
+  fileName: string;
+  byteSize: number;
+  pageCount: number;
+  createdAt: string;
+  latestJob: {
+    id: string;
+    status: "queued" | "processing" | "review" | "failed" | string;
+    processedPages: number;
+    totalPages: number;
+    message: string | null;
+  } | null;
 };
 
 export type AiProviderInput = {
@@ -126,7 +143,21 @@ export function rotateShareLink(id: string) {
 }
 
 export function getImportStatus(id: string) {
-  return apiFetch<ImportJobSummary>(`/api/admin/imports/${id}`);
+  return apiFetch<ImportJobStatus>(`/api/admin/imports/${id}`);
+}
+
+export function listSourceDocuments(directoryId: string) {
+  return apiFetch<SourceDocumentSummary[]>(`/api/admin/directories/${directoryId}/documents`);
+}
+
+export function reprocessSourceDocument(id: string) {
+  return apiFetch<{ jobId: string; status: string }>(`/api/admin/documents/${id}/reprocess`, {
+    method: "POST",
+  });
+}
+
+export function sourceDocumentFileUrl(id: string) {
+  return `/api/admin/documents/${encodeURIComponent(id)}/file`;
 }
 
 export function getDirectoryReview(id: string) {

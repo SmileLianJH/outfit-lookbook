@@ -3,6 +3,7 @@ import { db } from "../lib/db";
 import { getImportCheckpoint } from "../lib/import-checkpoints.mts";
 import { requireAdmin } from "../lib/auth";
 import { error, json } from "../lib/http";
+import { resolveReprocessStart } from "../../src/server/import-reprocess";
 
 type DocumentRow = {
   id: string;
@@ -10,6 +11,7 @@ type DocumentRow = {
   blob_prefix: string;
 };
 type JobRow = { id: string; status: string; stale_seconds: number };
+type LatestJobRow = { status: string };
 type IdRow = { id: string };
 
 export default async function handler(request: Request, context: Context) {
@@ -56,6 +58,13 @@ export default async function handler(request: Request, context: Context) {
   }
 
   const checkpoint = await getImportCheckpoint(document.id);
+  const [latestJob] = await db.sql<LatestJobRow>`
+    SELECT status FROM import_jobs
+    WHERE source_document_id = ${document.id}
+    ORDER BY created_at DESC, id DESC
+    LIMIT 1
+  `;
+  const resume = resolveReprocessStart(latestJob?.status ?? null, checkpoint);
   const [provider] = await db.sql<Record<string, unknown>>`
     SELECT * FROM ai_providers WHERE enabled = true
     ORDER BY is_default DESC, created_at DESC LIMIT 1
@@ -125,8 +134,8 @@ export default async function handler(request: Request, context: Context) {
       },
       body: JSON.stringify({
         jobId: job.id,
-        startPage: checkpoint.nextPageNumber,
-        startLookIndex: checkpoint.nextLookIndex,
+        startPage: resume.startPage,
+        startLookIndex: resume.startLookIndex,
       }),
     }).then(() => undefined),
   );
@@ -135,9 +144,11 @@ export default async function handler(request: Request, context: Context) {
     {
       jobId: job.id,
       status: "queued",
-      resumePage: checkpoint.nextPageNumber,
-      resumeLookIndex: checkpoint.nextLookIndex,
-      checkpointLabel: checkpoint.label,
+      resumePage: resume.startPage,
+      resumeLookIndex: resume.startLookIndex,
+      checkpointLabel: resume.restartFromBeginning
+        ? "从头重新生成内容与图片"
+        : checkpoint.label,
     },
     { status: 202 },
   );

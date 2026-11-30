@@ -34,9 +34,18 @@ function IdentityCallbackHandler() {
       if (result?.type === "invite" && result.token) {
         window.sessionStorage.setItem("netlify_invite_token", result.token);
         navigate("/admin/login", { replace: true });
+      } else if (result?.type === "recovery") {
+        window.sessionStorage.setItem("netlify_recovery_pending", "true");
+        navigate("/admin/login", { replace: true });
       } else if (result?.user && location.pathname === "/admin/login") {
         navigate("/admin", { replace: true });
       }
+    }).catch(() => {
+      window.sessionStorage.setItem(
+        "netlify_callback_error",
+        "登录链接已失效或已被使用，请重新获取。",
+      );
+      navigate("/admin/login", { replace: true });
     });
   }, [location.hash, location.pathname, navigate]);
 
@@ -70,7 +79,7 @@ function RootRedirect() {
 
   // 邀请链接从首页进入时必须先保留哈希令牌，等待 Identity 完成回调。
   if (location.hash.includes("_token=")) {
-    return <div className="route-loading">正在激活管理员邀请…</div>;
+    return <div className="route-loading">正在验证登录链接…</div>;
   }
 
   return (

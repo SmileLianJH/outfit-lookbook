@@ -15,6 +15,9 @@ type DocumentRow = {
   processed_pages: number | null;
   total_pages: number | null;
   error_message: string | null;
+  checkpoint_page: number | null;
+  checkpoint_look_index: number | null;
+  checkpoint_label: string | null;
 };
 
 export default async function handler(request: Request, context: Context) {
@@ -37,7 +40,10 @@ export default async function handler(request: Request, context: Context) {
       j.status AS job_status,
       j.processed_pages,
       j.total_pages,
-      j.error_message
+      j.error_message,
+      c.next_page_number AS checkpoint_page,
+      c.next_look_index AS checkpoint_look_index,
+      c.last_checkpoint_label AS checkpoint_label
     FROM source_documents d
     LEFT JOIN LATERAL (
       SELECT id, status, processed_pages, total_pages, error_message, created_at
@@ -46,6 +52,7 @@ export default async function handler(request: Request, context: Context) {
       ORDER BY created_at DESC
       LIMIT 1
     ) j ON TRUE
+    LEFT JOIN import_checkpoints c ON c.source_document_id = d.id
     WHERE d.directory_id = ${directoryId}
     ORDER BY d.created_at DESC
   `;
@@ -65,6 +72,9 @@ export default async function handler(request: Request, context: Context) {
             processedPages: Number(row.processed_pages ?? 0),
             totalPages: Number(row.total_pages ?? 0),
             message: row.error_message,
+            resumePage: Number(row.checkpoint_page ?? 1),
+            resumeLookIndex: Number(row.checkpoint_look_index ?? 0),
+            checkpointLabel: row.checkpoint_label ?? "",
           }
         : null,
     })),

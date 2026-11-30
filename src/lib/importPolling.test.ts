@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  calculateImportProgress,
   pollImportJob,
   type ImportJobStatus,
 } from "./importPolling";
@@ -36,5 +37,29 @@ describe("导入任务轮询", () => {
 
     expect(result.status).toBe("review");
     expect(updates.map((item) => item.processedPages)).toEqual([2, 10]);
+  });
+
+  it("按真实处理页数恢复进度而不是从零开始", () => {
+    expect(
+      calculateImportProgress({
+        status: "processing",
+        processedPages: 0,
+        totalPages: 84,
+      }),
+    ).toBe(92);
+    expect(
+      calculateImportProgress({
+        status: "processing",
+        processedPages: 42,
+        totalPages: 84,
+      }),
+    ).toBe(96);
+    expect(
+      calculateImportProgress({
+        status: "review",
+        processedPages: 84,
+        totalPages: 84,
+      }),
+    ).toBe(100);
   });
 });

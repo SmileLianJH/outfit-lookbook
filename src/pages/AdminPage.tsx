@@ -48,7 +48,11 @@ import {
   type ReviewIssue,
 } from "../lib/api";
 import { LogoMark } from "../components/LogoMark";
-import { pollImportJob, type ImportJobStatus } from "../lib/importPolling";
+import {
+  calculateImportProgress,
+  pollImportJob,
+  type ImportJobStatus,
+} from "../lib/importPolling";
 
 type Tab = "overview" | "import" | "review" | "models";
 type ReviewSection = "looks" | "products" | "documents" | "issues";
@@ -679,23 +683,28 @@ export function AdminImport({
   }
 
   function updateProgress(job: ImportJobStatus) {
-    if (job.status === "review") {
-      setProgress(100);
-      return;
-    }
     if (job.status === "failed") return;
-    const ratio =
-      job.totalPages > 0 ? Math.min(1, job.processedPages / job.totalPages) : 0;
-    setProgress(Math.min(99, 92 + Math.round(ratio * 8)));
+    setProgress(calculateImportProgress(job));
   }
 
-  function startJobPolling(jobId: string) {
+  function startJobPolling(
+    jobId: string,
+    initial?: Pick<
+      ImportJobStatus,
+      "status" | "processedPages" | "totalPages" | "checkpointLabel"
+    >,
+  ) {
     pollControllerRef.current?.abort();
     const controller = new AbortController();
     pollControllerRef.current = controller;
     pollingJobIdRef.current = jobId;
     setStatus("processing");
-    setMessage("PDF 已上传完成，后台会继续分析；现在可以切换到其他页面。");
+    if (initial) setProgress(calculateImportProgress(initial));
+    setMessage(
+      initial?.checkpointLabel
+        ? `后台任务将从“${initial.checkpointLabel}”继续；现在可以切换到其他页面。`
+        : "PDF 已上传完成，后台会继续分析；现在可以切换到其他页面。",
+    );
 
     void pollImportJob(jobId, {
       load: getImportStatus,
@@ -732,11 +741,32 @@ export function AdminImport({
 
   async function reprocess(document: SourceDocumentSummary) {
     try {
-      setProgress(92);
-      setMessage("已重新提交后台处理。");
+      setStatus("processing");
+      setProgress(
+        document.latestJob
+          ? calculateImportProgress({
+              status:
+                document.latestJob.status === "processing"
+                  ? "processing"
+                  : "queued",
+              processedPages: document.latestJob.processedPages,
+              totalPages: document.latestJob.totalPages,
+            })
+          : 92,
+      );
+      setMessage(
+        document.latestJob?.checkpointLabel
+          ? `正在从“${document.latestJob.checkpointLabel}”继续处理。`
+          : "已重新提交后台处理。",
+      );
       const result = await reprocessSourceDocument(document.id);
       await refreshDocuments();
-      startJobPolling(result.jobId);
+      startJobPolling(result.jobId, {
+        status: "queued",
+        processedPages: Math.max(0, (result.resumePage ?? 1) - 1),
+        totalPages: document.latestJob?.totalPages ?? document.pageCount,
+        checkpointLabel: result.checkpointLabel,
+      });
     } catch (error) {
       setStatus("error");
       setMessage(error instanceof Error ? error.message : "重新处理失败。");
@@ -760,7 +790,13 @@ export function AdminImport({
       activeDocument?.latestJob &&
       pollingJobIdRef.current !== activeDocument.latestJob.id
     ) {
-      startJobPolling(activeDocument.latestJob.id);
+      startJobPolling(activeDocument.latestJob.id, {
+        status:
+          activeDocument.latestJob.status === "queued" ? "queued" : "processing",
+        processedPages: activeDocument.latestJob.processedPages,
+        totalPages: activeDocument.latestJob.totalPages,
+        checkpointLabel: activeDocument.latestJob.checkpointLabel,
+      });
     }
   }, [documents]);
 
@@ -903,6 +939,12 @@ export function AdminImport({
                       : job?.status === "queued"
                         ? "等待后台处理"
                         : "已上传";
+              const checkpointLabel =
+                job?.checkpointLabel &&
+                job.status !== "review" &&
+                job.status !== "failed"
+                  ? ` · ${job.checkpointLabel}`
+                  : "";
               return (
                 <article className="document-review-card" key={document.id}>
                   <FileText size={22} />
@@ -911,7 +953,7 @@ export function AdminImport({
                     <span>
                       {(document.byteSize / 1024 / 1024).toFixed(1)} MB
                       {document.pageCount > 0 ? ` · ${document.pageCount} 页` : ""}
-                      {` · ${jobLabel}`}
+                      {` · ${jobLabel}${checkpointLabel}`}
                     </span>
                     {job?.message && <span>{job.message}</span>}
                   </div>

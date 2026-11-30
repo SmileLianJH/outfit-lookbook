@@ -179,3 +179,14 @@ export const reviewIssues = pgTable("review_issues", {
   resolved: boolean("resolved").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+export const importCheckpoints = pgTable("import_checkpoints", {
+  sourceDocumentId: uuid("source_document_id")
+    .references(() => sourceDocuments.id)
+    .primaryKey(),
+  lastJobId: uuid("last_job_id").references(() => importJobs.id),
+  nextPageNumber: integer("next_page_number").notNull().default(1),
+  nextLookIndex: integer("next_look_index").notNull().default(0),
+  lastCheckpointLabel: text("last_checkpoint_label").notNull().default(""),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});

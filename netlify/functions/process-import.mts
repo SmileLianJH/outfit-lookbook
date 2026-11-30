@@ -4,6 +4,10 @@ import { getStore } from "@netlify/blobs";
 import { createCanvas, loadImage, type Canvas } from "@napi-rs/canvas";
 import { db } from "../lib/db";
 import { error, json } from "../lib/http";
+import {
+  getImportCheckpoint,
+  saveImportCheckpoint,
+} from "../lib/import-checkpoints.mts";
 import { loadPdfRuntime } from "../lib/pdf-runtime.mts";
 import { decryptProviderKey, type StoredProvider } from "../lib/provider";
 import {
@@ -13,6 +17,12 @@ import {
 } from "../../src/domain/catalog";
 import { extractImagePlacements } from "../../src/domain/pdf-layout";
 import { extractProductFromCell } from "../../src/domain/product-extraction";
+import {
+  lookAssetKey,
+  nextLookCheckpoint,
+  nextPageCheckpoint,
+  shouldSkipLook,
+} from "../../src/server/import-checkpoint";
 import { assertSafeResolvedProviderUrl, secretsEqual } from "../../src/server/security";
 
 type JobRow = {
@@ -310,7 +320,16 @@ async function recordIssue(
 ) {
   await db.sql`
     INSERT INTO review_issues (job_id, page_number, product_code, field, message)
-    VALUES (${jobId}, ${pageNumber}, ${productCode ?? null}, ${field}, ${message})
+    SELECT ${jobId}, ${pageNumber}, ${productCode ?? null}, ${field}, ${message}
+    WHERE NOT EXISTS (
+      SELECT 1 FROM review_issues
+      WHERE job_id = ${jobId}
+        AND page_number = ${pageNumber}
+        AND product_code IS NOT DISTINCT FROM ${productCode ?? null}
+        AND field = ${field}
+        AND message = ${message}
+        AND resolved = FALSE
+    )
   `;
 }
 
@@ -337,7 +356,11 @@ export default async function handler(request: Request) {
   }
   if (request.method !== "POST") return error("Method not allowed", 405);
 
-  const body = (await request.json()) as { jobId?: string; startPage?: number };
+  const body = (await request.json()) as {
+    jobId?: string;
+    startPage?: number;
+    startLookIndex?: number;
+  };
   if (!body.jobId) return error("缺少 jobId");
 
   const [job] = await db.sql<JobRow>`SELECT * FROM import_jobs WHERE id = ${body.jobId}`;
@@ -349,10 +372,20 @@ export default async function handler(request: Request) {
     SELECT id, name, status, logo_key FROM directories WHERE id = ${job.directory_id}
   `;
   if (!document || !directory) return error("源文件或目录不存在", 404);
+  const checkpoint = await getImportCheckpoint(document.id);
 
   await db.sql`
     UPDATE import_jobs SET status = 'processing', started_at = COALESCE(started_at, NOW()),
       updated_at = NOW() WHERE id = ${job.id}
+  `;
+  await db.sql`
+    UPDATE review_issues AS issue
+    SET resolved = TRUE
+    FROM import_jobs AS old_job
+    WHERE issue.job_id = old_job.id
+      AND old_job.source_document_id = ${document.id}
+      AND old_job.id <> ${job.id}
+      AND issue.resolved = FALSE
   `;
 
   try {
@@ -389,12 +422,34 @@ export default async function handler(request: Request) {
     `;
 
     const provider = await getDefaultProvider(job.model_config);
-    const startPage = Math.max(1, body.startPage ?? 1);
+    const startPage = Math.max(1, body.startPage ?? checkpoint.nextPageNumber);
+    const startLookIndex = Math.max(
+      0,
+      body.startLookIndex ?? checkpoint.nextLookIndex,
+    );
     const pageLimit = Math.max(1, provider?.max_pages ?? 160);
     const endPage = Math.min(pdf.numPages, startPage + pageLimit - 1);
     const batchStartedAt = Date.now();
-    const batchBudgetMs = 11 * 60 * 1000;
+    const batchBudgetMs = 5 * 60 * 1000;
     let processed = startPage - 1;
+
+    async function continueFrom(nextPage: number, nextLookIndex: number) {
+      const secret = process.env.INTERNAL_JOB_SECRET;
+      if (!secret) throw new Error("服务器尚未配置 INTERNAL_JOB_SECRET");
+      await fetch(new URL("/api/internal/process-import", request.url), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Internal-Job-Secret": secret,
+        },
+        body: JSON.stringify({
+          jobId: job.id,
+          startPage: nextPage,
+          startLookIndex: nextLookIndex,
+        }),
+      });
+      return json({ status: "continuing", processedPages: processed });
+    }
 
     const categoryByCode = new Map<string, string>();
     for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
@@ -428,17 +483,7 @@ export default async function handler(request: Request) {
         pageNumber <= endPage &&
         Date.now() - batchStartedAt >= batchBudgetMs
       ) {
-        const secret = process.env.INTERNAL_JOB_SECRET;
-        if (!secret) throw new Error("服务器尚未配置 INTERNAL_JOB_SECRET");
-        await fetch(new URL("/api/internal/process-import", request.url), {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Internal-Job-Secret": secret,
-          },
-          body: JSON.stringify({ jobId: job.id, startPage: pageNumber }),
-        });
-        return json({ status: "continuing", processedPages: processed });
+        return continueFrom(pageNumber, 0);
       }
 
       const page = await pdf.getPage(pageNumber);
@@ -509,6 +554,11 @@ export default async function handler(request: Request) {
       if (kind !== "look" && kind !== "catalog") {
         processed = pageNumber;
         await db.sql`UPDATE import_jobs SET processed_pages = ${processed} WHERE id = ${job.id}`;
+        await saveImportCheckpoint(
+          document.id,
+          job.id,
+          nextPageCheckpoint(pageNumber),
+        );
         continue;
       }
 
@@ -536,6 +586,16 @@ export default async function handler(request: Request) {
           );
         const panels = buildLookPanels({ codes: positioned, images: imagePlacements });
         for (const [panelIndex, panel] of panels.entries()) {
+          if (
+            shouldSkipLook(
+              pageNumber,
+              panelIndex,
+              startPage,
+              startLookIndex,
+            )
+          ) {
+            continue;
+          }
           const panelKeys: string[] = [];
           for (const [photoIndex, box] of panel.images.entries()) {
             const sx = Math.max(0, Math.floor((box.x / pageWidth) * canvas.width));
@@ -551,7 +611,12 @@ export default async function handler(request: Request) {
             photo
               .getContext("2d")
               .drawImage(canvas, sx, sy, sw, sh, 0, 0, sw, sh);
-            const imageKey = `looks/${job.id}/p${pageNumber}-${panelIndex}-${photoIndex}.webp`;
+            const imageKey = lookAssetKey(
+              document.id,
+              pageNumber,
+              panelIndex,
+              photoIndex,
+            );
             await storeAsset(imageKey, photo.toBuffer("image/webp", 80));
             panelKeys.push(imageKey);
           }
@@ -559,7 +624,10 @@ export default async function handler(request: Request) {
           const [existing] = await db.sql<LookRow>`
             SELECT id FROM looks
             WHERE source_document_id = ${document.id} AND page_number = ${pageNumber}
-              AND image_key = ${imageKey}
+              AND REGEXP_REPLACE(image_key, '^looks/[^/]+/', '') =
+                REGEXP_REPLACE(${imageKey}, '^looks/[^/]+/', '')
+            ORDER BY (image_key = ${imageKey}) DESC, excluded ASC, created_at ASC, id ASC
+            LIMIT 1
           `;
           let lookId = existing?.id;
           if (!lookId) {
@@ -571,12 +639,28 @@ export default async function handler(request: Request) {
                 ${directory.id}, ${document.id}, ${directory.name},
                 ${imageKey}, ${pageNumber}, ${JSON.stringify(panel.productCodes)}::jsonb,
                 ${pageNumber * 3 + panelIndex}
-              ) RETURNING id
+              )
+              ON CONFLICT (source_document_id, page_number, image_key)
+              DO NOTHING
+              RETURNING id
             `;
-            lookId = look.id;
+            if (look) {
+              lookId = look.id;
+            } else {
+              const [existingLook] = await db.sql<LookRow>`
+                SELECT id FROM looks
+                WHERE source_document_id = ${document.id}
+                  AND page_number = ${pageNumber}
+                  AND image_key = ${imageKey}
+              `;
+              lookId = existingLook.id;
+            }
           } else {
             await db.sql`
-              UPDATE looks SET product_codes = ${JSON.stringify(panel.productCodes)}::jsonb
+              UPDATE looks SET
+                image_key = ${imageKey},
+                product_codes = ${JSON.stringify(panel.productCodes)}::jsonb,
+                excluded = FALSE
               WHERE id = ${lookId}
             `;
           }
@@ -606,6 +690,14 @@ export default async function handler(request: Request) {
                 "product",
               );
             }
+          }
+          await saveImportCheckpoint(
+            document.id,
+            job.id,
+            nextLookCheckpoint(pageNumber, panelIndex),
+          );
+          if (Date.now() - batchStartedAt >= batchBudgetMs) {
+            return continueFrom(pageNumber, panelIndex + 1);
           }
         }
       }
@@ -754,6 +846,11 @@ export default async function handler(request: Request) {
       }
 
       processed = pageNumber;
+      await saveImportCheckpoint(
+        document.id,
+        job.id,
+        nextPageCheckpoint(pageNumber),
+      );
       await db.sql`
         UPDATE import_jobs SET processed_pages = ${processed}, updated_at = NOW()
         WHERE id = ${job.id}
@@ -771,18 +868,7 @@ export default async function handler(request: Request) {
     `;
 
     if (endPage < pdf.numPages) {
-      const secret = process.env.INTERNAL_JOB_SECRET;
-      if (secret) {
-        await fetch(new URL("/api/internal/process-import", request.url), {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Internal-Job-Secret": secret,
-          },
-          body: JSON.stringify({ jobId: job.id, startPage: endPage + 1 }),
-        });
-      }
-      return json({ status: "continuing", processedPages: processed });
+      return continueFrom(endPage + 1, 0);
     }
 
     await db.sql`

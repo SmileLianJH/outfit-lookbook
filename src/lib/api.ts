@@ -38,6 +38,9 @@ export type SourceDocumentSummary = {
     processedPages: number;
     totalPages: number;
     message: string | null;
+    resumePage: number;
+    resumeLookIndex: number;
+    checkpointLabel: string;
   } | null;
 };
 
@@ -151,9 +154,13 @@ export function listSourceDocuments(directoryId: string) {
 }
 
 export function reprocessSourceDocument(id: string) {
-  return apiFetch<{ jobId: string; status: string }>(`/api/admin/documents/${id}/reprocess`, {
-    method: "POST",
-  });
+  return apiFetch<{
+    jobId: string;
+    status: string;
+    resumePage?: number;
+    resumeLookIndex?: number;
+    checkpointLabel?: string;
+  }>(`/api/admin/documents/${id}/reprocess`, { method: "POST" });
 }
 
 export function sourceDocumentFileUrl(id: string) {

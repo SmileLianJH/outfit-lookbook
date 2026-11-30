@@ -8,6 +8,9 @@ export type ImportJobStatus = {
   totalPages: number;
   message: string | null;
   issues: unknown[];
+  resumePage?: number;
+  resumeLookIndex?: number;
+  checkpointLabel?: string;
 };
 
 type PollOptions = {
@@ -16,6 +19,19 @@ type PollOptions = {
   intervalMs?: number;
   signal?: AbortSignal;
 };
+
+export function calculateImportProgress(status: {
+  status: ImportJobState;
+  processedPages: number;
+  totalPages: number;
+}) {
+  if (status.status === "review") return 100;
+  const ratio =
+    status.totalPages > 0
+      ? Math.min(1, Math.max(0, status.processedPages / status.totalPages))
+      : 0;
+  return Math.min(99, 92 + Math.round(ratio * 8));
+}
 
 function wait(intervalMs: number, signal?: AbortSignal) {
   if (intervalMs <= 0) return Promise.resolve();

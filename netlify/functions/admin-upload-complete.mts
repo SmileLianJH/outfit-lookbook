@@ -57,6 +57,20 @@ export default async function handler(request: Request, context: Context) {
       ${JSON.stringify(provider ?? {})}::jsonb
     ) RETURNING id
   `;
+  await db.sql`
+    INSERT INTO import_checkpoints (
+      source_document_id, last_job_id, next_page_number, next_look_index,
+      last_checkpoint_label
+    ) VALUES (
+      ${document.id}, ${job.id}, 1, 0, '等待开始处理'
+    )
+    ON CONFLICT (source_document_id) DO UPDATE SET
+      last_job_id = EXCLUDED.last_job_id,
+      next_page_number = 1,
+      next_look_index = 0,
+      last_checkpoint_label = EXCLUDED.last_checkpoint_label,
+      updated_at = NOW()
+  `;
 
   await db.sql`
     UPDATE upload_sessions SET status = 'complete', completed_at = NOW()

@@ -1,5 +1,6 @@
 import type { Config, Context } from "@netlify/functions";
 import { db } from "../lib/db";
+import { getImportCheckpoint } from "../lib/import-checkpoints.mts";
 import { requireAdmin } from "../lib/auth";
 import { error, json } from "../lib/http";
 
@@ -8,7 +9,7 @@ type DocumentRow = {
   directory_id: string;
   blob_prefix: string;
 };
-type JobRow = { id: string; status: string };
+type JobRow = { id: string; status: string; stale_seconds: number };
 type IdRow = { id: string };
 
 export default async function handler(request: Request, context: Context) {
@@ -26,15 +27,35 @@ export default async function handler(request: Request, context: Context) {
   if (!document) return error("PDF 不存在", 404);
 
   const [activeJob] = await db.sql<JobRow>`
-    SELECT id, status
+    SELECT
+      id,
+      status,
+      EXTRACT(EPOCH FROM (NOW() - updated_at))::int AS stale_seconds
     FROM import_jobs
     WHERE source_document_id = ${document.id}
       AND status IN ('queued', 'processing')
     ORDER BY created_at DESC
     LIMIT 1
   `;
-  if (activeJob) return json({ jobId: activeJob.id, status: activeJob.status }, { status: 202 });
+  if (activeJob) {
+    const staleLimitSeconds = activeJob.status === "queued" ? 5 * 60 : 20 * 60;
+    if (Number(activeJob.stale_seconds) < staleLimitSeconds) {
+      return json({ jobId: activeJob.id, status: activeJob.status }, { status: 202 });
+    }
+    await db.sql`
+      UPDATE import_jobs
+      SET status = 'failed',
+          error_message = '后台任务长时间没有进度，已标记中断，可从检查点继续。',
+          updated_at = NOW()
+      WHERE id = ${activeJob.id}
+    `;
+    await db.sql`
+      UPDATE directories SET status = 'failed', updated_at = NOW()
+      WHERE id = ${document.directory_id}
+    `;
+  }
 
+  const checkpoint = await getImportCheckpoint(document.id);
   const [provider] = await db.sql<Record<string, unknown>>`
     SELECT * FROM ai_providers WHERE enabled = true
     ORDER BY is_default DESC, created_at DESC LIMIT 1
@@ -42,11 +63,35 @@ export default async function handler(request: Request, context: Context) {
   const [job] = await db.sql<IdRow>`
     INSERT INTO import_jobs (
       directory_id, source_document_id, status, model_config
-    ) VALUES (
+    )
+    SELECT
       ${document.directory_id}, ${document.id}, 'queued',
       ${JSON.stringify(provider ?? {})}::jsonb
-    ) RETURNING id
+    WHERE NOT EXISTS (
+      SELECT 1 FROM import_jobs
+      WHERE source_document_id = ${document.id}
+        AND status IN ('queued', 'processing')
+    )
+    ON CONFLICT DO NOTHING
+    RETURNING id
   `;
+  if (!job) {
+    const [concurrentJob] = await db.sql<JobRow>`
+      SELECT
+        id,
+        status,
+        EXTRACT(EPOCH FROM (NOW() - updated_at))::int AS stale_seconds
+      FROM import_jobs
+      WHERE source_document_id = ${document.id}
+        AND status IN ('queued', 'processing')
+      ORDER BY created_at DESC
+      LIMIT 1
+    `;
+    if (concurrentJob) {
+      return json({ jobId: concurrentJob.id, status: concurrentJob.status }, { status: 202 });
+    }
+    return error("无法创建导入任务，请稍后重试", 409);
+  }
   await db.sql`
     UPDATE directories SET status = 'processing', updated_at = NOW()
     WHERE id = ${document.directory_id}
@@ -78,11 +123,24 @@ export default async function handler(request: Request, context: Context) {
         "Content-Type": "application/json",
         "X-Internal-Job-Secret": internalSecret,
       },
-      body: JSON.stringify({ jobId: job.id }),
+      body: JSON.stringify({
+        jobId: job.id,
+        startPage: checkpoint.nextPageNumber,
+        startLookIndex: checkpoint.nextLookIndex,
+      }),
     }).then(() => undefined),
   );
 
-  return json({ jobId: job.id, status: "queued" }, { status: 202 });
+  return json(
+    {
+      jobId: job.id,
+      status: "queued",
+      resumePage: checkpoint.nextPageNumber,
+      resumeLookIndex: checkpoint.nextLookIndex,
+      checkpointLabel: checkpoint.label,
+    },
+    { status: 202 },
+  );
 }
 
 export const config: Config = {

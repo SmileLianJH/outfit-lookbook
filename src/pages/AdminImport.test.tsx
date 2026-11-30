@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AdminImport } from "./AdminPage";
 
@@ -8,7 +8,7 @@ afterEach(() => {
 
 describe("PDF 后台任务列表", () => {
   it("切换页面回来后仍显示已上传的 PDF 和失败状态", async () => {
-    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, _init?: RequestInit) => {
       const path = String(input);
       if (path === "/api/admin/directories/directory-1/documents") {
         return {
@@ -66,5 +66,71 @@ describe("PDF 后台任务列表", () => {
       "/api/admin/documents/document-1/file",
     );
     expect(screen.getByRole("button", { name: "重新处理" })).toBeInTheDocument();
+  });
+
+  it("删除 PDF 前先显示二次确认", async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, _init?: RequestInit) => {
+      const path = String(input);
+      if (path === "/api/admin/directories/directory-1/documents") {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => [
+            {
+              id: "document-1",
+              directoryId: "directory-1",
+              fileName: "待删除.pdf",
+              byteSize: 1024,
+              pageCount: 10,
+              createdAt: new Date().toISOString(),
+              latestJob: {
+                id: "job-1",
+                status: "failed",
+                processedPages: 3,
+                totalPages: 10,
+                message: "处理中断",
+                resumePage: 4,
+                resumeLookIndex: 0,
+                checkpointLabel: "第 3 页已完成",
+              },
+            },
+          ],
+        } as Response;
+      }
+      return { ok: true, status: 200, json: async () => ({}) } as Response;
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(
+      <AdminImport
+        directories={[
+          {
+            id: "directory-1",
+            name: "2026 秋季穿搭手册",
+            brand: "i-nufe",
+            season: "AUTUMN 2026",
+            status: "failed",
+            shareSlug: "share-1",
+            documentCount: 1,
+            updatedAt: new Date().toISOString(),
+          },
+        ]}
+        onDirectoriesChanged={async () => undefined}
+      />,
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "删除 PDF" }));
+
+    expect(
+      screen.getByText(/删除后，这份 PDF 的穿搭、商品、校对提示和检查点都会清空/),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "确认删除" })).toBeInTheDocument();
+    expect(
+      fetchMock.mock.calls.some(
+        ([input, init]) =>
+          String(input) === "/api/admin/documents/document-1" &&
+          (init as RequestInit | undefined)?.method === "DELETE",
+      ),
+    ).toBe(false);
   });
 });

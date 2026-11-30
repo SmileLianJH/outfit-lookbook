@@ -4195,6 +4195,39 @@ legend small {
   white-space: nowrap;
 }
 
+.text-button--danger {
+  color: #a33c32;
+}
+
+.primary-button--danger {
+  background: #9f352d;
+  color: #fff;
+}
+
+.document-delete-confirm {
+  grid-column: 1 / -1;
+  padding: 13px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border: 1px solid rgba(159, 53, 45, 0.22);
+  background: rgba(159, 53, 45, 0.055);
+}
+
+.document-delete-confirm p {
+  margin: 0;
+  color: #76322c;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.document-delete-confirm > div {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
 .review-editor-backdrop {
   position: fixed;
   z-index: 84;
@@ -4366,6 +4399,12 @@ legend small {
   .document-review-card__actions {
     grid-column: 2;
     justify-content: flex-start;
+  }
+
+  .document-delete-confirm {
+    grid-column: 1 / -1;
+    align-items: flex-start;
+    flex-direction: column;
   }
 
   .product-review-card {

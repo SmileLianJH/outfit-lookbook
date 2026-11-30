@@ -163,6 +163,16 @@ export function reprocessSourceDocument(id: string) {
   }>(`/api/admin/documents/${id}/reprocess`, { method: "POST" });
 }
 
+export function deleteSourceDocument(id: string) {
+  return apiFetch<{
+    deleted: boolean;
+    documentId: string;
+    fileName: string;
+    remainingDocuments: number;
+    cleanupWarnings: string[];
+  }>(`/api/admin/documents/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+
 export function sourceDocumentFileUrl(id: string) {
   return `/api/admin/documents/${encodeURIComponent(id)}/file`;
 }

@@ -31,6 +31,7 @@ import {
   testAiProvider,
   uploadPdfInChunks,
   createDirectory,
+  deleteSourceDocument,
   getImportStatus,
   listDirectories,
   listAiProviders,
@@ -667,6 +668,8 @@ export function AdminImport({
   const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState<"idle" | "uploading" | "processing" | "error">("idle");
   const [message, setMessage] = useState("");
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const pollControllerRef = useRef<AbortController | null>(null);
   const pollingJobIdRef = useRef<string | null>(null);
 
@@ -770,6 +773,26 @@ export function AdminImport({
     } catch (error) {
       setStatus("error");
       setMessage(error instanceof Error ? error.message : "重新处理失败。");
+    }
+  }
+
+  async function deleteDocument(document: SourceDocumentSummary) {
+    setDeletingId(document.id);
+    try {
+      const result = await deleteSourceDocument(document.id);
+      setDeleteConfirmId(null);
+      setDocuments((current) => current.filter((item) => item.id !== document.id));
+      setMessage(
+        result.cleanupWarnings.length
+          ? `PDF 数据已删除；${result.cleanupWarnings.join("；")}`
+          : "PDF 及其识别结果已删除，可以重新上传并完整处理。",
+      );
+      await Promise.all([refreshDocuments(), onDirectoriesChanged()]);
+    } catch (error) {
+      setStatus("error");
+      setMessage(error instanceof Error ? error.message : "删除 PDF 失败。");
+    } finally {
+      setDeletingId(null);
     }
   }
 
@@ -975,7 +998,42 @@ export function AdminImport({
                         重新处理
                       </button>
                     )}
+                    <button
+                      className="text-button text-button--danger"
+                      onClick={() => setDeleteConfirmId(document.id)}
+                      disabled={
+                        deletingId === document.id ||
+                        job?.status === "queued" ||
+                        job?.status === "processing"
+                      }
+                    >
+                      删除 PDF
+                    </button>
                   </div>
+                  {deleteConfirmId === document.id && (
+                    <div className="document-delete-confirm" role="alert">
+                      <p>
+                        删除后，这份 PDF 的穿搭、商品、校对提示和检查点都会清空。
+                        此操作无法撤销，之后可以重新上传完整处理。
+                      </p>
+                      <div>
+                        <button
+                          className="secondary-button"
+                          onClick={() => setDeleteConfirmId(null)}
+                          disabled={deletingId === document.id}
+                        >
+                          取消
+                        </button>
+                        <button
+                          className="primary-button primary-button--danger"
+                          onClick={() => void deleteDocument(document)}
+                          disabled={deletingId === document.id}
+                        >
+                          {deletingId === document.id ? "正在删除" : "确认删除"}
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </article>
               );
             })}

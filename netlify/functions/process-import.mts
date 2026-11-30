@@ -8,7 +8,11 @@ import {
   getImportCheckpoint,
   saveImportCheckpoint,
 } from "../lib/import-checkpoints.mts";
-import { getPdfWasmUrl, loadPdfRuntime } from "../lib/pdf-runtime.mts";
+import {
+  getPdfWasmUrl,
+  loadPdfRuntime,
+  PdfWasmBinaryDataFactory,
+} from "../lib/pdf-runtime.mts";
 import { decryptProviderKey, type StoredProvider } from "../lib/provider";
 import {
   buildLookPanels,
@@ -461,6 +465,7 @@ export default async function handler(request: Request) {
     const pdf = await pdfjs.getDocument({
       data: new Uint8Array(pdfBytes),
       wasmUrl: getPdfWasmUrl(request.url),
+      BinaryDataFactory: PdfWasmBinaryDataFactory,
       ...({ disableWorker: true } as object),
     } as never).promise;
     await retryDb.sql`

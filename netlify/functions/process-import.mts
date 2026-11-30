@@ -8,7 +8,7 @@ import {
   getImportCheckpoint,
   saveImportCheckpoint,
 } from "../lib/import-checkpoints.mts";
-import { loadPdfRuntime } from "../lib/pdf-runtime.mts";
+import { getPdfWasmUrl, loadPdfRuntime } from "../lib/pdf-runtime.mts";
 import { decryptProviderKey, type StoredProvider } from "../lib/provider";
 import {
   buildLookPanels,
@@ -28,6 +28,10 @@ import {
   isBlobsTokenExpiredError,
   shouldContinueAfterBlobExpiry,
 } from "../../src/server/blob-token";
+import {
+  collectMissingLookProducts,
+  shouldRefreshProductAsset,
+} from "../../src/server/import-review";
 import { assertSafeResolvedProviderUrl, secretsEqual } from "../../src/server/security";
 
 type JobRow = {
@@ -47,6 +51,12 @@ type DocumentRow = {
 type DirectoryRow = { id: string; name: string; status: string; logo_key: string | null };
 type IdRow = { id: string };
 type LookRow = { id: string };
+type ExistingProductRow = {
+  id: string;
+  source_document_id: string | null;
+};
+type FinalLookRow = { page_number: number; product_codes: string[] };
+type ProductCodeRow = { code: string };
 
 type PdfTextItem = {
   str: string;
@@ -450,6 +460,7 @@ export default async function handler(request: Request) {
     const pdfjs = await loadPdfRuntime();
     const pdf = await pdfjs.getDocument({
       data: new Uint8Array(pdfBytes),
+      wasmUrl: getPdfWasmUrl(request.url),
       ...({ disableWorker: true } as object),
     } as never).promise;
     await retryDb.sql`
@@ -695,14 +706,6 @@ export default async function handler(request: Request) {
                 VALUES (${lookId}, ${product.id}, ${panel.productCodes.indexOf(code)})
                 ON CONFLICT DO NOTHING
               `;
-            } else {
-              await recordIssue(
-                job.id,
-                pageNumber,
-                `穿搭引用的货号 ${code} 尚无商品详情`,
-                code,
-                "product",
-              );
             }
           }
           await persistCheckpoint(nextLookCheckpoint(pageNumber, panelIndex));
@@ -795,33 +798,71 @@ export default async function handler(request: Request) {
               ? cropPageBox(canvas, extractedProduct.imageBox, pageWidth, pageHeight)
               : cropNormalized(canvas, ai.imageBox),
           );
-          const [row] = await retryDb.sql<IdRow>`
-            INSERT INTO products (
-              directory_id, code, name, price_cents, fabric, description, image_key,
-              confidence, source_meta
-            ) VALUES (
-              ${directory.id}, ${code}, ${resolvedName},
-              ${resolvedPriceCents}, ${resolvedFabric}, ${resolvedDescription}, ${imageKey},
-              ${resolvedPriceCents && resolvedFabric ? 95 : 40},
-              ${JSON.stringify({ pageNumber, importJobId: job.id })}::jsonb
-            )
-            ON CONFLICT (directory_id, code) DO NOTHING
-            RETURNING id
+          const [existingProduct] = await retryDb.sql<ExistingProductRow>`
+            SELECT product.id, job.source_document_id
+            FROM products AS product
+            LEFT JOIN import_jobs AS job
+              ON job.id::text = product.source_meta->>'importJobId'
+            WHERE product.directory_id = ${directory.id} AND product.code = ${code}
+            LIMIT 1
           `;
-          const [product] =
-            row
-              ? [row]
-              : await retryDb.sql<IdRow>`
-                  SELECT id FROM products WHERE directory_id = ${directory.id} AND code = ${code}
-                `;
-          if (!row) {
-            await recordIssue(
-              job.id,
-              pageNumber,
-              `目录中已存在 ${code}，已保留原数据并等待差异校对`,
-              code,
-              "duplicate",
+          const refreshExistingProduct =
+            existingProduct &&
+            shouldRefreshProductAsset(
+              existingProduct.source_document_id,
+              document.id,
             );
+          let product: IdRow | undefined;
+          let createdProduct = false;
+
+          if (existingProduct) {
+            product = { id: existingProduct.id };
+            if (refreshExistingProduct) {
+              await retryDb.sql`
+                UPDATE products
+                SET image_key = ${imageKey}, updated_at = NOW()
+                WHERE id = ${existingProduct.id}
+              `;
+            } else {
+              await recordIssue(
+                job.id,
+                pageNumber,
+                `目录中已存在 ${code}，已保留原数据并等待差异校对`,
+                code,
+                "duplicate",
+              );
+            }
+          } else {
+            const [inserted] = await retryDb.sql<IdRow>`
+              INSERT INTO products (
+                directory_id, code, name, price_cents, fabric, description, image_key,
+                confidence, source_meta
+              ) VALUES (
+                ${directory.id}, ${code}, ${resolvedName},
+                ${resolvedPriceCents}, ${resolvedFabric}, ${resolvedDescription}, ${imageKey},
+                ${resolvedPriceCents && resolvedFabric ? 95 : 40},
+                ${JSON.stringify({ pageNumber, importJobId: job.id })}::jsonb
+              )
+              ON CONFLICT (directory_id, code) DO NOTHING
+              RETURNING id
+            `;
+            if (inserted) {
+              product = inserted;
+              createdProduct = true;
+            } else {
+              const [concurrentProduct] = await retryDb.sql<IdRow>`
+                SELECT id FROM products
+                WHERE directory_id = ${directory.id} AND code = ${code}
+              `;
+              product = concurrentProduct;
+              await recordIssue(
+                job.id,
+                pageNumber,
+                `目录中已存在 ${code}，已保留原数据并等待差异校对`,
+                code,
+                "duplicate",
+              );
+            }
           }
 
           const colorNames =
@@ -836,8 +877,8 @@ export default async function handler(request: Request) {
               hex: ai.colors?.[index]?.hex ?? DEFAULT_SWATCH_COLORS[index % 5],
             }),
           );
-          // 颜色按导入批次重录，若商品是既有商品则保留旧颜色并提示校对。
-          if (row) {
+          // 同一来源 PDF 重跑时刷新图片；不同 PDF 的重复商品保留原数据。
+          if (createdProduct || refreshExistingProduct) {
             for (const [colorIndex, color] of colors.entries()) {
               const swatchKey = `swatches/${job.id}/${code}-${colorIndex}-${pageNumber}.webp`;
               await storeAsset(
@@ -846,10 +887,32 @@ export default async function handler(request: Request) {
                   ? cropPageBox(canvas, color.box, pageWidth, pageHeight)
                   : solidSwatch(color.hex),
               );
-              await retryDb.sql`
-                INSERT INTO product_colors (product_id, name, swatch_key, sort_order)
-                VALUES (${product.id}, ${color.name || `颜色 ${colorIndex + 1}`}, ${swatchKey}, ${colorIndex})
-              `;
+              if (refreshExistingProduct) {
+                const [existingColor] = await retryDb.sql<IdRow>`
+                  SELECT id FROM product_colors
+                  WHERE product_id = ${product.id} AND sort_order = ${colorIndex}
+                  ORDER BY id
+                  LIMIT 1
+                `;
+                if (existingColor) {
+                  await retryDb.sql`
+                    UPDATE product_colors
+                    SET name = ${color.name || `颜色 ${colorIndex + 1}`},
+                        swatch_key = ${swatchKey}
+                    WHERE id = ${existingColor.id}
+                  `;
+                } else {
+                  await retryDb.sql`
+                    INSERT INTO product_colors (product_id, name, swatch_key, sort_order)
+                    VALUES (${product.id}, ${color.name || `颜色 ${colorIndex + 1}`}, ${swatchKey}, ${colorIndex})
+                  `;
+                }
+              } else {
+                await retryDb.sql`
+                  INSERT INTO product_colors (product_id, name, swatch_key, sort_order)
+                  VALUES (${product.id}, ${color.name || `颜色 ${colorIndex + 1}`}, ${swatchKey}, ${colorIndex})
+                `;
+              }
             }
           }
         }
@@ -875,6 +938,36 @@ export default async function handler(request: Request) {
 
     if (endPage < pdf.numPages) {
       return continueFrom(endPage + 1, 0);
+    }
+
+    await retryDb.sql`
+      UPDATE review_issues
+      SET resolved = TRUE
+      WHERE job_id = ${job.id} AND field = 'product' AND resolved = FALSE
+    `;
+    const finalLooks = await retryDb.sql<FinalLookRow>`
+      SELECT page_number, product_codes
+      FROM looks
+      WHERE directory_id = ${directory.id} AND excluded = FALSE
+    `;
+    const finalProducts = await retryDb.sql<ProductCodeRow>`
+      SELECT code FROM products WHERE directory_id = ${directory.id}
+    `;
+    const missingLookProducts = collectMissingLookProducts(
+      finalLooks.map((look) => ({
+        pageNumber: look.page_number,
+        productCodes: look.product_codes ?? [],
+      })),
+      finalProducts.map((product) => product.code),
+    );
+    for (const missing of missingLookProducts) {
+      await recordIssue(
+        job.id,
+        missing.pageNumber,
+        `穿搭引用的货号 ${missing.code} 尚无商品详情`,
+        missing.code,
+        "product",
+      );
     }
 
     await retryDb.sql`

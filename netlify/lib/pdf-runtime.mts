@@ -1,8 +1,15 @@
+import { join } from "node:path";
+
 type PdfWorkerModule = {
   WorkerMessageHandler: unknown;
 };
 
 let runtimePromise: Promise<typeof import("pdfjs-dist/legacy/build/pdf.mjs")> | null = null;
+
+export function getPdfWasmUrl(baseUrl?: string | URL) {
+  if (baseUrl) return new URL("/pdfjs-wasm/", baseUrl).href;
+  return `${join(process.cwd(), "public", "pdfjs-wasm").replaceAll("\\", "/")}/`;
+}
 
 export function loadPdfRuntime() {
   if (!runtimePromise) {

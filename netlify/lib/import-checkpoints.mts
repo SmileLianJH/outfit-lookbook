@@ -1,4 +1,4 @@
-import { db } from "./db";
+import { retryDb } from "./db";
 import type { ImportCheckpoint } from "../../src/server/import-checkpoint";
 
 type CheckpointRow = {
@@ -8,7 +8,7 @@ type CheckpointRow = {
 };
 
 export async function getImportCheckpoint(documentId: string): Promise<ImportCheckpoint> {
-  const [existing] = await db.sql<CheckpointRow>`
+  const [existing] = await retryDb.sql<CheckpointRow>`
     SELECT next_page_number, next_look_index, last_checkpoint_label
     FROM import_checkpoints
     WHERE source_document_id = ${documentId}
@@ -21,7 +21,7 @@ export async function getImportCheckpoint(documentId: string): Promise<ImportChe
     };
   }
 
-  await db.sql`
+  await retryDb.sql`
     INSERT INTO import_checkpoints (source_document_id)
     VALUES (${documentId})
     ON CONFLICT (source_document_id) DO NOTHING
@@ -34,7 +34,7 @@ export async function saveImportCheckpoint(
   jobId: string,
   checkpoint: ImportCheckpoint,
 ) {
-  await db.sql`
+  await retryDb.sql`
     INSERT INTO import_checkpoints (
       source_document_id, last_job_id, next_page_number, next_look_index,
       last_checkpoint_label, updated_at
@@ -49,7 +49,7 @@ export async function saveImportCheckpoint(
       last_checkpoint_label = EXCLUDED.last_checkpoint_label,
       updated_at = NOW()
   `;
-  await db.sql`
+  await retryDb.sql`
     UPDATE import_jobs SET updated_at = NOW() WHERE id = ${jobId}
   `;
 }

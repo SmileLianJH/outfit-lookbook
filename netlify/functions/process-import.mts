@@ -2,7 +2,7 @@ import type { Config } from "@netlify/functions";
 import { createHash } from "node:crypto";
 import { getStore } from "@netlify/blobs";
 import { createCanvas, loadImage, type Canvas } from "@napi-rs/canvas";
-import { db } from "../lib/db";
+import { retryDb } from "../lib/db";
 import { error, json } from "../lib/http";
 import {
   getImportCheckpoint,
@@ -318,7 +318,7 @@ async function recordIssue(
   productCode?: string,
   field = "",
 ) {
-  await db.sql`
+  await retryDb.sql`
     INSERT INTO review_issues (job_id, page_number, product_code, field, message)
     SELECT ${jobId}, ${pageNumber}, ${productCode ?? null}, ${field}, ${message}
     WHERE NOT EXISTS (
@@ -340,7 +340,7 @@ async function getDefaultProvider(
   if (frozen?.encrypted_api_key && frozen.base_url) {
     return decryptProviderKey(frozen as StoredProvider);
   }
-  const [provider] = await db.sql<StoredProvider>`
+  const [provider] = await retryDb.sql<StoredProvider>`
     SELECT * FROM ai_providers WHERE enabled = true
     ORDER BY is_default DESC, created_at DESC LIMIT 1
   `;
@@ -363,22 +363,22 @@ export default async function handler(request: Request) {
   };
   if (!body.jobId) return error("缺少 jobId");
 
-  const [job] = await db.sql<JobRow>`SELECT * FROM import_jobs WHERE id = ${body.jobId}`;
+  const [job] = await retryDb.sql<JobRow>`SELECT * FROM import_jobs WHERE id = ${body.jobId}`;
   if (!job || !job.source_document_id) return error("导入任务不存在", 404);
-  const [document] = await db.sql<DocumentRow>`
+  const [document] = await retryDb.sql<DocumentRow>`
     SELECT id, file_name, blob_prefix, sha256 FROM source_documents WHERE id = ${job.source_document_id}
   `;
-  const [directory] = await db.sql<DirectoryRow>`
+  const [directory] = await retryDb.sql<DirectoryRow>`
     SELECT id, name, status, logo_key FROM directories WHERE id = ${job.directory_id}
   `;
   if (!document || !directory) return error("源文件或目录不存在", 404);
   const checkpoint = await getImportCheckpoint(document.id);
 
-  await db.sql`
+  await retryDb.sql`
     UPDATE import_jobs SET status = 'processing', started_at = COALESCE(started_at, NOW()),
       updated_at = NOW() WHERE id = ${job.id}
   `;
-  await db.sql`
+  await retryDb.sql`
     UPDATE review_issues AS issue
     SET resolved = TRUE
     FROM import_jobs AS old_job
@@ -399,7 +399,7 @@ export default async function handler(request: Request) {
     }
     const pdfBytes = Buffer.concat(buffers);
     const hash = createHash("sha256").update(pdfBytes).digest("hex");
-    await db.sql`UPDATE source_documents SET sha256 = ${hash} WHERE id = ${document.id}`;
+    await retryDb.sql`UPDATE source_documents SET sha256 = ${hash} WHERE id = ${document.id}`;
 
     // 保存一份完整 PDF 供管理员预览，分片仍保留用于失败后重新处理。
     await getStore("pdf-originals").set(
@@ -413,11 +413,11 @@ export default async function handler(request: Request) {
       data: new Uint8Array(pdfBytes),
       ...({ disableWorker: true } as object),
     } as never).promise;
-    await db.sql`
+    await retryDb.sql`
       UPDATE import_jobs SET total_pages = ${pdf.numPages}, updated_at = NOW()
       WHERE id = ${job.id}
     `;
-    await db.sql`
+    await retryDb.sql`
       UPDATE source_documents SET page_count = ${pdf.numPages} WHERE id = ${document.id}
     `;
 
@@ -534,7 +534,7 @@ export default async function handler(request: Request) {
               cropNormalized(logoCanvas, logoBox),
             );
             await storeAsset(logoKey, transparentLogo, "image/png");
-            await db.sql`
+            await retryDb.sql`
               UPDATE directories SET logo_key = ${logoKey}, updated_at = NOW()
               WHERE id = ${directory.id}
             `;
@@ -553,7 +553,7 @@ export default async function handler(request: Request) {
 
       if (kind !== "look" && kind !== "catalog") {
         processed = pageNumber;
-        await db.sql`UPDATE import_jobs SET processed_pages = ${processed} WHERE id = ${job.id}`;
+        await retryDb.sql`UPDATE import_jobs SET processed_pages = ${processed} WHERE id = ${job.id}`;
         await saveImportCheckpoint(
           document.id,
           job.id,
@@ -621,7 +621,7 @@ export default async function handler(request: Request) {
             panelKeys.push(imageKey);
           }
           const imageKey = panelKeys[0];
-          const [existing] = await db.sql<LookRow>`
+          const [existing] = await retryDb.sql<LookRow>`
             SELECT id FROM looks
             WHERE source_document_id = ${document.id} AND page_number = ${pageNumber}
               AND REGEXP_REPLACE(image_key, '^looks/[^/]+/', '') =
@@ -631,7 +631,7 @@ export default async function handler(request: Request) {
           `;
           let lookId = existing?.id;
           if (!lookId) {
-            const [look] = await db.sql<IdRow>`
+            const [look] = await retryDb.sql<IdRow>`
               INSERT INTO looks (
                 directory_id, source_document_id, collection_name, image_key, page_number,
                 product_codes, sort_order
@@ -647,7 +647,7 @@ export default async function handler(request: Request) {
             if (look) {
               lookId = look.id;
             } else {
-              const [existingLook] = await db.sql<LookRow>`
+              const [existingLook] = await retryDb.sql<LookRow>`
                 SELECT id FROM looks
                 WHERE source_document_id = ${document.id}
                   AND page_number = ${pageNumber}
@@ -656,7 +656,7 @@ export default async function handler(request: Request) {
               lookId = existingLook.id;
             }
           } else {
-            await db.sql`
+            await retryDb.sql`
               UPDATE looks SET
                 image_key = ${imageKey},
                 product_codes = ${JSON.stringify(panel.productCodes)}::jsonb,
@@ -665,18 +665,18 @@ export default async function handler(request: Request) {
             `;
           }
           for (const code of panel.productCodes) {
-            const [linked] = await db.sql<LookRow>`
+            const [linked] = await retryDb.sql<LookRow>`
               SELECT l.id FROM looks l
               JOIN look_products lp ON lp.look_id = l.id
               JOIN products p ON p.id = lp.product_id
               WHERE l.id = ${lookId} AND p.code = ${code}
             `;
             if (linked) continue;
-            const [product] = await db.sql<IdRow>`
+            const [product] = await retryDb.sql<IdRow>`
               SELECT id FROM products WHERE directory_id = ${directory.id} AND code = ${code}
             `;
             if (product) {
-              await db.sql`
+              await retryDb.sql`
                 INSERT INTO look_products (look_id, product_id, sort_order)
                 VALUES (${lookId}, ${product.id}, ${panel.productCodes.indexOf(code)})
                 ON CONFLICT DO NOTHING
@@ -785,7 +785,7 @@ export default async function handler(request: Request) {
               ? cropPageBox(canvas, extractedProduct.imageBox, pageWidth, pageHeight)
               : cropNormalized(canvas, ai.imageBox),
           );
-          const [row] = await db.sql<IdRow>`
+          const [row] = await retryDb.sql<IdRow>`
             INSERT INTO products (
               directory_id, code, name, price_cents, fabric, description, image_key,
               confidence, source_meta
@@ -801,7 +801,7 @@ export default async function handler(request: Request) {
           const [product] =
             row
               ? [row]
-              : await db.sql<IdRow>`
+              : await retryDb.sql<IdRow>`
                   SELECT id FROM products WHERE directory_id = ${directory.id} AND code = ${code}
                 `;
           if (!row) {
@@ -836,7 +836,7 @@ export default async function handler(request: Request) {
                   ? cropPageBox(canvas, color.box, pageWidth, pageHeight)
                   : solidSwatch(color.hex),
               );
-              await db.sql`
+              await retryDb.sql`
                 INSERT INTO product_colors (product_id, name, swatch_key, sort_order)
                 VALUES (${product.id}, ${color.name || `颜色 ${colorIndex + 1}`}, ${swatchKey}, ${colorIndex})
               `;
@@ -851,13 +851,13 @@ export default async function handler(request: Request) {
         job.id,
         nextPageCheckpoint(pageNumber),
       );
-      await db.sql`
+      await retryDb.sql`
         UPDATE import_jobs SET processed_pages = ${processed}, updated_at = NOW()
         WHERE id = ${job.id}
       `;
     }
 
-    await db.sql`
+    await retryDb.sql`
       INSERT INTO look_products (look_id, product_id, sort_order)
       SELECT l.id, p.id, item.ordinality::int - 1
       FROM looks l
@@ -871,22 +871,22 @@ export default async function handler(request: Request) {
       return continueFrom(endPage + 1, 0);
     }
 
-    await db.sql`
+    await retryDb.sql`
       UPDATE import_jobs SET status = 'review', completed_at = NOW(), updated_at = NOW()
       WHERE id = ${job.id}
     `;
-    await db.sql`
+    await retryDb.sql`
       UPDATE directories SET status = 'review', updated_at = NOW()
       WHERE id = ${directory.id}
     `;
     return json({ status: "review", processedPages: processed });
   } catch (cause) {
     const message = cause instanceof Error ? cause.message : "未知处理错误";
-    await db.sql`
+    await retryDb.sql`
       UPDATE import_jobs SET status = 'failed', error_message = ${message}, updated_at = NOW()
       WHERE id = ${job.id}
     `;
-    await db.sql`
+    await retryDb.sql`
       UPDATE directories SET status = 'failed', updated_at = NOW()
       WHERE id = ${directory.id}
     `;

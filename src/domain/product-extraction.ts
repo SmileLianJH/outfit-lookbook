@@ -4,6 +4,12 @@ export type PositionedText = {
   y: number;
 };
 
+export type PositionedCode = {
+  code: string;
+  x: number;
+  y: number;
+};
+
 export type ProductImageBox = {
   x: number;
   y: number;
@@ -22,13 +28,43 @@ export type ExtractedCatalogProduct = {
   swatchBoxes: ProductImageBox[];
 };
 
+/**
+ * Compute horizontal column boundaries for a product cell using same-row neighbor codes
+ * so candidate product images cannot cross into adjacent columns.
+ */
+function resolveProductColumnBounds(code: PositionedCode, codes?: PositionedCode[]) {
+  const sameRowNeighbors = (codes ?? []).filter(
+    (other) =>
+      !(other.code === code.code && Math.abs(other.x - code.x) < 1 && Math.abs(other.y - code.y) < 1) &&
+      Math.abs(other.y - code.y) < 80,
+  );
+  const leftNeighbor = sameRowNeighbors
+    .filter((other) => other.x < code.x - 20)
+    .sort((a, b) => b.x - a.x)[0];
+  const rightNeighbor = sameRowNeighbors
+    .filter((other) => other.x > code.x + 20)
+    .sort((a, b) => a.x - b.x)[0];
+
+  const columnLeft = leftNeighbor
+    ? Math.max(code.x - 10, leftNeighbor.x + Math.min(120, (code.x - leftNeighbor.x) * 0.5))
+    : code.x - 10;
+  const columnRight = rightNeighbor
+    ? Math.min(code.x + 132, rightNeighbor.x - 6)
+    : code.x + 132;
+  const columnCenterX = (columnLeft + columnRight) / 2;
+  const maxCenterOffset = Math.min(55, (columnRight - columnLeft) * 0.45);
+
+  return { columnLeft, columnRight, columnCenterX, maxCenterOffset };
+}
+
 export function extractProductFromCell(input: {
-  code: { code: string; x: number; y: number };
+  code: PositionedCode;
+  codes?: PositionedCode[];
   texts: PositionedText[];
   images: ProductImageBox[];
   category?: string;
 }): ExtractedCatalogProduct {
-  const { code, texts, images } = input;
+  const { code, codes, texts, images } = input;
   const cell = texts.filter(
     (item) =>
       item.x >= code.x - 10 &&
@@ -102,31 +138,34 @@ export function extractProductFromCell(input: {
     }
   }
 
+  const { columnLeft, columnRight, columnCenterX, maxCenterOffset } =
+    resolveProductColumnBounds(code, codes);
   const productImages = images
-    .filter(
-      (image) =>
-        image.width >= 80 &&
+    .filter((image) => {
+      const centerX = image.x + image.width / 2;
+      return (
+        image.width >= 55 &&
         image.width < 175 &&
-        image.height >= 90 &&
+        image.height >= 80 &&
         image.height < 190 &&
         image.y >= code.y - 4 &&
-        image.y < code.y + 32,
-    )
+        image.y < code.y + 72 &&
+        image.y + image.height <= code.y + 210 &&
+        centerX >= columnLeft &&
+        centerX <= columnRight &&
+        Math.abs(centerX - columnCenterX) <= maxCenterOffset &&
+        image.x >= columnLeft - 8 &&
+        image.x + image.width <= columnRight + 8
+      );
+    })
     .sort((a, b) => {
-      const distanceA = Math.abs(a.x + a.width / 2 - (code.x + 60));
-      const distanceB = Math.abs(b.x + b.width / 2 - (code.x + 60));
-      return distanceA - distanceB;
+      const scoreA =
+        Math.abs(a.x + a.width / 2 - columnCenterX) + Math.abs(a.y - (code.y + 15)) * 0.25;
+      const scoreB =
+        Math.abs(b.x + b.width / 2 - columnCenterX) + Math.abs(b.y - (code.y + 15)) * 0.25;
+      return scoreA - scoreB;
     });
-  const imageBox =
-    productImages[0] ??
-    (code.code
-      ? {
-          x: code.x + 2,
-          y: code.y + 6,
-          width: 118,
-          height: 133,
-        }
-      : null);
+  const imageBox = productImages[0] ?? null;
   const swatchBoxes = images
     .filter(
       (image) =>

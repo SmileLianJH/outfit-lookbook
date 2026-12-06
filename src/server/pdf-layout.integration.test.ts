@@ -42,7 +42,7 @@ describe("真实 PDF 穿搭与图片分组", () => {
       data: new Uint8Array(bytes),
       ...({ disableWorker: true } as object),
     } as never).promise;
-    const panels = await inspectPage(document, 35);
+    const panels = await inspectPage(document, 30);
 
     expect(panels).toHaveLength(4);
     expect(panels.every((panel) => panel.images.length === 1)).toBe(true);
@@ -54,7 +54,7 @@ describe("真实 PDF 穿搭与图片分组", () => {
       data: new Uint8Array(bytes),
       ...({ disableWorker: true } as object),
     } as never).promise;
-    const panels = await inspectPage(document, 10);
+    const panels = await inspectPage(document, 7);
 
     expect(panels).toHaveLength(1);
     expect(panels[0].images).toHaveLength(2);
@@ -66,13 +66,13 @@ describe("真实 PDF 穿搭与图片分组", () => {
     ]);
   }, 30_000);
 
-  it("四图八货号页面识别为穿搭页而不是商品目录", async () => {
+  it("四图多货号页面识别为穿搭页而不是商品目录", async () => {
     const bytes = await readFile(join(process.cwd(), "参考PDF", "𝗶-𝗻𝗹𝗶𝗳𝗲26秋穿搭手册.pdf"));
     const document = await pdfjs.getDocument({
       data: new Uint8Array(bytes),
       ...({ disableWorker: true } as object),
     } as never).promise;
-    const page = await document.getPage(35);
+    const page = await document.getPage(30);
     const items = (await page.getTextContent()).items.filter(
       (item) => "str" in item && Boolean(item.str.trim()),
     );
@@ -109,10 +109,10 @@ describe("真实 PDF 穿搭与图片分组", () => {
       ...({ disableWorker: true } as object),
     } as never).promise;
     const lookPages = [
-      ...Array.from({ length: 19 }, (_, index) => index + 3),
-      ...Array.from({ length: 23 }, (_, index) => index + 28),
-      ...Array.from({ length: 15 }, (_, index) => index + 57),
-      ...Array.from({ length: 5 }, (_, index) => index + 76),
+      ...Array.from({ length: 18 }, (_, index) => index + 1),
+      ...Array.from({ length: 23 }, (_, index) => index + 23),
+      ...Array.from({ length: 14 }, (_, index) => index + 50),
+      ...Array.from({ length: 5 }, (_, index) => index + 67),
     ];
     const panels = (
       await Promise.all(lookPages.map((pageNumber) => inspectPage(document, pageNumber)))

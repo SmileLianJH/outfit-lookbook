@@ -33,4 +33,75 @@ describe("商品单元格解析", () => {
     expect(product.imageBox).toEqual({ x: 38.8, y: 597.7, width: 112, height: 133 });
     expect(product.swatchBoxes).toHaveLength(2);
   });
+
+  it("两列商品图高度不一致时不跨列误匹配（Z66BQ8090 与 Z66BQ8181）", () => {
+    const codes = [
+      { code: "Z66BQ8090", x: 907.8, y: 222 },
+      { code: "Z66BQ8181", x: 1046.7, y: 222 },
+    ];
+    const images = [
+      { x: 909.8, y: 239.5, width: 118.1, height: 129.8 },
+      { x: 1048.8, y: 254.6, width: 118, height: 112.4 },
+    ];
+
+    const left = extractProductFromCell({ code: codes[0], codes, texts: [], images });
+    const right = extractProductFromCell({ code: codes[1], codes, texts: [], images });
+
+    expect(left.imageBox).toEqual(images[0]);
+    expect(right.imageBox).toEqual(images[1]);
+  });
+
+  it("窄版单品图在同列内命中，不跳向右列（V66BL8500 与 V66BL8501）", () => {
+    const codes = [
+      { code: "V66BL8500", x: 175.8, y: 222.1 },
+      { code: "V66BL8501", x: 314.7, y: 222.1 },
+    ];
+    const images = [
+      { x: 195.6, y: 237, width: 73.8, height: 130.1 },
+      { x: 329.5, y: 236.3, width: 80.1, height: 133.1 },
+    ];
+
+    const left = extractProductFromCell({ code: codes[0], codes, texts: [], images });
+    const right = extractProductFromCell({ code: codes[1], codes, texts: [], images });
+
+    expect(left.imageBox).toEqual(images[0]);
+    expect(right.imageBox).toEqual(images[1]);
+  });
+
+  it("单侧商品图缺失时返回 null，不借用相邻列图片", () => {
+    const codes = [
+      { code: "Z66BQ8090", x: 907.8, y: 222 },
+      { code: "Z66BQ8181", x: 1046.7, y: 222 },
+    ];
+    const images = [{ x: 909.8, y: 239.5, width: 118.1, height: 129.8 }];
+
+    const rightWithCodes = extractProductFromCell({
+      code: codes[1],
+      codes,
+      texts: [],
+      images,
+    });
+    const rightWithoutCodes = extractProductFromCell({
+      code: codes[1],
+      texts: [],
+      images,
+    });
+
+    expect(rightWithCodes.imageBox).toBeNull();
+    expect(rightWithoutCodes.imageBox).toBeNull();
+  });
+
+  it("紧密列排布时拒绝跨列偏移图片", () => {
+    const codes = [
+      { code: "A66BM8001", x: 100, y: 220 },
+      { code: "A66BM8002", x: 200, y: 220 },
+    ];
+    const images = [{ x: 205, y: 238, width: 85, height: 120 }];
+
+    const left = extractProductFromCell({ code: codes[0], codes, texts: [], images });
+    const right = extractProductFromCell({ code: codes[1], codes, texts: [], images });
+
+    expect(left.imageBox).toBeNull();
+    expect(right.imageBox).toEqual(images[0]);
+  });
 });

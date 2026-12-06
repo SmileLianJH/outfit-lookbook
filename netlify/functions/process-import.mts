@@ -271,6 +271,29 @@ function cropPageBox(
   return target.toBuffer("image/webp", 80);
 }
 
+function hasUsableNormalizedBox(box?: Box): box is Box {
+  return Boolean(
+    box &&
+      Number.isFinite(box.x) &&
+      Number.isFinite(box.y) &&
+      Number.isFinite(box.width) &&
+      Number.isFinite(box.height) &&
+      box.width >= 0.02 &&
+      box.height >= 0.02,
+  );
+}
+
+function placeholderProductImage() {
+  const canvas = createCanvas(480, 600);
+  const context = canvas.getContext("2d");
+  context.fillStyle = "#f4f1ec";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.strokeStyle = "#ded7cc";
+  context.lineWidth = 2;
+  context.strokeRect(24, 24, canvas.width - 48, canvas.height - 48);
+  return canvas.toBuffer("image/webp", 82);
+}
+
 function solidSwatch(hex: string) {
   const canvas = createCanvas(96, 96);
   const context = canvas.getContext("2d");
@@ -741,6 +764,7 @@ export default async function handler(request: Request) {
         const extracted = codePositions.map((position) =>
           extractProductFromCell({
             code: position,
+            codes: codePositions,
             texts: positionedTexts,
             images: allImagePlacements,
             category: categoryByCode.get(position.code),
@@ -751,6 +775,7 @@ export default async function handler(request: Request) {
             product.priceCents === 0 ||
             !product.fabric ||
             !product.description ||
+            !product.imageBox ||
             product.name === "本季单品",
         );
         const existingCatalogProducts =
@@ -826,12 +851,21 @@ export default async function handler(request: Request) {
           }
 
           const imageKey = `products/${job.id}/${code}-${pageNumber}.webp`;
-          await storeAsset(
-            imageKey,
-            extractedProduct.imageBox
-              ? cropPageBox(canvas, extractedProduct.imageBox, pageWidth, pageHeight)
-              : cropNormalized(canvas, ai.imageBox),
-          );
+          let productImageBytes: Buffer;
+          if (extractedProduct.imageBox) {
+            productImageBytes = cropPageBox(
+              canvas,
+              extractedProduct.imageBox,
+              pageWidth,
+              pageHeight,
+            );
+          } else if (hasUsableNormalizedBox(ai.imageBox)) {
+            productImageBytes = cropNormalized(canvas, ai.imageBox);
+          } else {
+            productImageBytes = placeholderProductImage();
+            await recordIssue(job.id, pageNumber, `${code} 的商品主图需要人工确认`, code, "image");
+          }
+          await storeAsset(imageKey, productImageBytes);
           const [existingProduct] = await retryDb.sql<ExistingProductRow>`
             SELECT product.id, job.source_document_id
             FROM products AS product

@@ -5,19 +5,19 @@
 - 检查时间：2026-12-06
 - 当前分支：`main`
 - GitHub 远程：`https://github.com/SmileLianJH/outfit-lookbook.git`
-- 拉取到的远程基线：`07402c7b134e12df401d6b435b95b1c39323188c`
+- 当前 `HEAD`：`8ff65f6`（`V1: release outfit lookbook platform [skip netlify]`，标签 `V1`，已与 `origin/main` 同步）
 - 线上 Netlify 基线：提交 `36c9e8b`、部署 `6b0d19bd855515507a73611b`
-- V1 状态：待提交并推送
-- 已知 Git 问题：上一次被中断的 `reset --mixed` 留下了 `.git/index.lock`；清理前无法完成暂存和提交
+- V1 状态：已提交并推送至 GitHub（`netlify.toml` 已配置 `ignore = "exit 0"`）
+- Git 环境：`.git/index.lock` 已不存在；已将当前仓库路径加入本机 `git config --global safe.directory`
 
-当前尚未提交的 V1 变更包括：
+当前工作区本地未提交的变更包括：
 
-- 参考 PDF 路径统一为 `参考PDF/𝗶-𝗻𝗹𝗶𝗳𝗲26秋穿搭手册.pdf`。
-- `netlify.toml` 增加 `ignore = "exit 0"`，禁止 GitHub 推送触发 Netlify 自动构建。
-- 项目复盘、问题记录和 `production-readiness-loop` Skill。
-- 原有未推送的代码更新，以及根目录 PDF 移动到 `参考PDF/`。
+- 修复商品图跨列串图（`src/domain/product-extraction.ts`、`netlify/functions/process-import.mts`）及单元测试回归用例（`src/domain/product-extraction.test.ts`）。
+- 按 72 页新基准样本 `参考PDF/𝗶-𝗻𝗹𝗶𝗳𝗲26秋穿搭手册.pdf` 对齐 3 个集成测试（`src/server/pdf.integration.test.ts`、`src/server/pdf-layout.integration.test.ts`、`src/server/product-extraction.integration.test.ts`）。
+- 同步更新 `HANDOFF.md` 与 `docs/问题与版本记录.md`。
+- 工作区另保留 5 项未跟踪条目（`.npm-cache/` 与 4 份其他品牌/季节参考 PDF），未动也未提交。
 
-不要执行 `git reset --hard`、`git clean` 或删除 `.git`。当前工作区包含尚未推送的完整版本。
+不要执行 `git reset --hard`、`git clean` 或删除 `.git`。未经用户明确同意，不提交、不推送 GitHub、不执行 Netlify 部署。
 
 ## 1. 原始目标和验收标准
 
@@ -65,14 +65,13 @@
 
 ### 商品图跨列错误
 
-- 已确认 `Z66BQ8181` 使用了相邻商品 `Z66BQ8090` 的图片。
-- 根因位于商品目录页图片候选匹配：没有强制图片属于当前货号所在列。
-- 尚未修改代码。
+- 已在本地代码修复并完成回归验证：
+  - 确认第 21 页 `Z66BQ8181`（图高偏移 `32.6pt`）与 `V66BL8500`（窄图宽 `73.8pt`）两例跨列串图均已修复，全本 12 个商品目录页共 169 件商品全部唯一命中同列主图。
+  - 同列缺失时返回 `null`，转由 AI 或占位图兜底并记录校对问题，不再借用相邻列图片。
 
 ### 历史商品图片重建
 
-- 修复图片匹配算法后，需要重新处理受影响 PDF 或重新生成商品图资产。
-- 尚未执行，避免在额度不足时触发 AI 和部署成本。
+- 代码已本地修复，但尚未触发线上重新处理或部署，避免在未获授权/额度不足时触发 AI 和部署成本。
 
 ### Netlify 徽标遮挡
 
@@ -144,18 +143,16 @@ Git 没有基线，因此不能列出 Git 意义上的“已修改文件”。�
 
 ## 6. 已运行的测试、构建命令和结果
 
-### `npm test`
+### `npm.cmd test`
 
-- 结果：失败
-- 测试文件：24 个通过，3 个失败，共 27 个
-- 测试用例：83 个通过，5 个失败，共 88 个
-- 参考 PDF 路径已修正，不再是文件缺失错误
-- 当前参考 PDF 实际为 72 页，而旧测试断言仍按 84 页样本编写
-- 失败集中在：
-  - `src/server/pdf-layout.integration.test.ts`：旧页数、旧版面样本断言
-  - `src/server/pdf.integration.test.ts`：期望 84 页，实际 72 页
-  - `src/server/product-extraction.integration.test.ts`：期望 16 件商品，实际 11 件
-- 另观察到 PDF.js OpenJPEG WASM 初始化警告
+- 结果：全部通过
+- 测试文件：27 个通过，0 个失败，共 27 个
+- 测试用例：94 个通过，0 个失败，共 94 个
+- 覆盖内容：
+  - `src/domain/product-extraction.test.ts`：含两列高度不一致、窄版单品图、单侧缺图不借图、紧密列防串图 5 个单元测试。
+  - `src/server/pdf.integration.test.ts`：已对齐 72 页参考 PDF，提取 169 个唯一货号。
+  - `src/server/pdf-layout.integration.test.ts`：已对齐 72 页参考 PDF（第 30 页、第 7 页及 60 个穿搭页共 105 套穿搭、158 个关联货号）。
+  - `src/server/product-extraction.integration.test.ts`：已配置本地 OpenJPEG WASM，覆盖第 19 页 16 件商品、第 21 页 `Z66BQ8181` 与 `V66BL8500` 防串图、全本 12 个商品目录页 169 件商品唯一命中同列主图。
 
 ### `npm run build`
 
@@ -175,25 +172,19 @@ Git 没有基线，因此不能列出 Git 意义上的“已修改文件”。�
 
 ## 7. 失败尝试和已知问题
 
-- `.git/index.lock` 因中断的 Git 操作残留，导致索引操作被锁定。
-- 集成测试路径已改为 `参考PDF/`，但测试断言仍针对旧的 84 页 PDF 样本。
-- 当前 PDF 为 72 页，产品页商品数量与旧断言不一致。
-- 商品图匹配可能跨到相邻商品列，已确认 `Z66BQ8181` 案例。
-- 修复图片匹配后，线上历史资产仍需重建。
+- Windows PowerShell 执行策略禁止直接运行 `npm.ps1`，本地需使用 `npm.cmd test` / `npm.cmd run build`。
+- 修复商品图跨列匹配后，线上历史资产仍需在确认额度与授权后重建。
 - Netlify Free 额度曾耗尽，生产部署和 Agent 运行暂停；当前不要推送或部署。
 - Netlify Free 注入的右下角徽标会遮挡手机端购物车或金额。
 - 管理员使用应用 Identity 账号，不是 Netlify 控制台账号；密码重置后旧密码失效，邀请/恢复链接一次性使用。
-- `.npm-cache/` 当前未跟踪，且未被 `.gitignore` 排除；它不应提交。
+- `.npm-cache/` 和 4 份非基准参考 PDF 当前未跟踪，不应随意提交。
 - `dist/` 已重新生成，但被 `.gitignore` 排除。
 
 ## 8. 下一步具体任务
 
-1. 删除残留的 `.git/index.lock`。
-2. 暂存 V1 变更并提交为 V1。
-3. 推送 `main` 和 V1 标签到 GitHub。
-4. 确认 Netlify 未产生已发布部署。
-5. 后续再按新参考 PDF 更新版面断言，并修复商品图跨列问题。
-6. 未获用户明确同意前不部署 Netlify。
+1. 用户确认本地改动后，按需选择是否提交并推送本次修复，以及是否确认 Netlify 未产生自动部署。
+2. 在用户明确同意并确认额度后，决定是否执行手动部署及线上历史商品图资产重建。
+3. 决定 `.npm-cache/` 是否写入 `.gitignore` 或清理，以及 Netlify Free 徽标处理方案。
 
 ## 9. 环境变量名称和启动命令
 

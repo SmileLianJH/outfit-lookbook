@@ -38,3 +38,12 @@ export function shouldRefreshProductAsset(
 ) {
   return existingSourceDocumentId === currentSourceDocumentId;
 }
+
+export function shouldUseCatalogAi(
+  refreshAssetsOnly: boolean,
+  allProductsExist: boolean,
+  extractedFieldsIncomplete: boolean,
+) {
+  if (!extractedFieldsIncomplete) return false;
+  return !(refreshAssetsOnly && allProductsExist);
+}

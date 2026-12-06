@@ -69,7 +69,7 @@ describe("PDF.js 运行时", () => {
     if (!address || typeof address === "string") throw new Error("WASM 测试服务启动失败");
     const wasmUrl = `http://127.0.0.1:${address.port}/`;
 
-    const sourcePath = path.join(process.cwd(), "𝗶-𝗻𝗹𝗶𝗳𝗲26秋穿搭手册.pdf");
+    const sourcePath = path.join(process.cwd(), "参考PDF", "𝗶-𝗻𝗹𝗶𝗳𝗲26秋穿搭手册.pdf");
     const bytes = new Uint8Array(fs.readFileSync(sourcePath));
     const pdfjs = await loadPdfRuntime();
     const pdf = await pdfjs.getDocument({

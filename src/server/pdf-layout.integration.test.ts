@@ -37,7 +37,7 @@ async function inspectPage(document: Awaited<ReturnType<typeof pdfjs.getDocument
 
 describe("真实 PDF 穿搭与图片分组", () => {
   it("四图四货号页面生成四个 Look，每套货号不串位", async () => {
-    const bytes = await readFile(join(process.cwd(), "𝗶-𝗻𝗹𝗶𝗳𝗲26秋穿搭手册.pdf"));
+    const bytes = await readFile(join(process.cwd(), "参考PDF", "𝗶-𝗻𝗹𝗶𝗳𝗲26秋穿搭手册.pdf"));
     const document = await pdfjs.getDocument({
       data: new Uint8Array(bytes),
       ...({ disableWorker: true } as object),
@@ -49,7 +49,7 @@ describe("真实 PDF 穿搭与图片分组", () => {
   }, 30_000);
 
   it("同一穿搭的两张图片合并在一个 Look 内", async () => {
-    const bytes = await readFile(join(process.cwd(), "𝗶-𝗻𝗹𝗶𝗳𝗲26秋穿搭手册.pdf"));
+    const bytes = await readFile(join(process.cwd(), "参考PDF", "𝗶-𝗻𝗹𝗶𝗳𝗲26秋穿搭手册.pdf"));
     const document = await pdfjs.getDocument({
       data: new Uint8Array(bytes),
       ...({ disableWorker: true } as object),
@@ -67,7 +67,7 @@ describe("真实 PDF 穿搭与图片分组", () => {
   }, 30_000);
 
   it("四图八货号页面识别为穿搭页而不是商品目录", async () => {
-    const bytes = await readFile(join(process.cwd(), "𝗶-𝗻𝗹𝗶𝗳𝗲26秋穿搭手册.pdf"));
+    const bytes = await readFile(join(process.cwd(), "参考PDF", "𝗶-𝗻𝗹𝗶𝗳𝗲26秋穿搭手册.pdf"));
     const document = await pdfjs.getDocument({
       data: new Uint8Array(bytes),
       ...({ disableWorker: true } as object),
@@ -103,7 +103,7 @@ describe("真实 PDF 穿搭与图片分组", () => {
   }, 30_000);
 
   it("整本手册解析出 105 套穿搭和 158 个关联货号", async () => {
-    const bytes = await readFile(join(process.cwd(), "𝗶-𝗻𝗹𝗶𝗳𝗲26秋穿搭手册.pdf"));
+    const bytes = await readFile(join(process.cwd(), "参考PDF", "𝗶-𝗻𝗹𝗶𝗳𝗲26秋穿搭手册.pdf"));
     const document = await pdfjs.getDocument({
       data: new Uint8Array(bytes),
       ...({ disableWorker: true } as object),

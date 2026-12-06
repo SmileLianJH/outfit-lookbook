@@ -7,7 +7,7 @@ import { extractImagePlacements } from "../domain/pdf-layout";
 import { extractProductFromCell } from "../domain/product-extraction";
 
 async function loadPdf() {
-  const bytes = await readFile(join(process.cwd(), "𝗶-𝗻𝗹𝗶𝗳𝗲26秋穿搭手册.pdf"));
+  const bytes = await readFile(join(process.cwd(), "参考PDF", "𝗶-𝗻𝗹𝗶𝗳𝗲26秋穿搭手册.pdf"));
   return pdfjs.getDocument({
     data: new Uint8Array(bytes),
     ...({ disableWorker: true } as object),

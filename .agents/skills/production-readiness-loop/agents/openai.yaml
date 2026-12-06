@@ -1,0 +1,5 @@
+interface:
+  display_name: "Production Readiness Loop"
+  short_description: "Gate planning, releases, and feedback against production reality"
+  default_prompt: "Use $production-readiness-loop to turn production conditions into acceptance gates and batch feedback into evidence-backed releases."
+

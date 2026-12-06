@@ -35,6 +35,7 @@ import {
 import {
   collectMissingLookProducts,
   shouldRefreshProductAsset,
+  shouldUseCatalogAi,
 } from "../../src/server/import-review";
 import { assertSafeResolvedProviderUrl, secretsEqual } from "../../src/server/security";
 
@@ -380,6 +381,7 @@ export default async function handler(request: Request) {
     startPage?: number;
     startLookIndex?: number;
     blobRestartAttempt?: number;
+    refreshAssetsOnly?: boolean;
   };
   if (!body.jobId) return error("缺少 jobId");
 
@@ -416,6 +418,7 @@ export default async function handler(request: Request) {
         startPage: nextPage,
         startLookIndex: nextLookIndex,
         blobRestartAttempt,
+        refreshAssetsOnly: body.refreshAssetsOnly === true,
       }),
     });
     return json({ status: "continuing", processedPages: processed });
@@ -743,15 +746,38 @@ export default async function handler(request: Request) {
             category: categoryByCode.get(position.code),
           }),
         );
+        const extractedFieldsIncomplete = extracted.some(
+          (product) =>
+            product.priceCents === 0 ||
+            !product.fabric ||
+            !product.description ||
+            product.name === "本季单品",
+        );
+        const existingCatalogProducts =
+          body.refreshAssetsOnly === true
+            ? await retryDb.sql<ProductCodeRow>`
+                SELECT code FROM products
+                WHERE directory_id = ${directory.id}
+                  AND code IN (
+                    SELECT jsonb_array_elements_text(${JSON.stringify(codes)}::jsonb)
+                  )
+              `
+            : [];
+        const existingCatalogCodes = new Set(
+          existingCatalogProducts.map((product) => product.code),
+        );
+        const allCatalogProductsExist = codes.every((code) =>
+          existingCatalogCodes.has(code),
+        );
+        const preserveExistingMetadata =
+          body.refreshAssetsOnly === true && allCatalogProductsExist;
         let aiProducts: AiProduct[] = [];
         if (
           provider &&
-          extracted.some(
-            (product) =>
-              product.priceCents === 0 ||
-              !product.fabric ||
-              !product.description ||
-              product.name === "本季单品",
+          shouldUseCatalogAi(
+            body.refreshAssetsOnly === true,
+            allCatalogProductsExist,
+            extractedFieldsIncomplete,
           )
         ) {
           try {
@@ -792,7 +818,10 @@ export default async function handler(request: Request) {
             extractedProduct.name !== "本季单品"
               ? extractedProduct.name
               : ai.name || "本季单品";
-          if (!resolvedName || !resolvedPriceCents || !resolvedFabric) {
+          if (
+            !preserveExistingMetadata &&
+            (!resolvedName || !resolvedPriceCents || !resolvedFabric)
+          ) {
             await recordIssue(job.id, pageNumber, `${code} 的字段需要人工确认`, code, "metadata");
           }
 

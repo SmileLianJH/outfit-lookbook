@@ -136,6 +136,7 @@ export default async function handler(request: Request, context: Context) {
         jobId: job.id,
         startPage: resume.startPage,
         startLookIndex: resume.startLookIndex,
+        refreshAssetsOnly: resume.restartFromBeginning,
       }),
     }).then(() => undefined),
   );

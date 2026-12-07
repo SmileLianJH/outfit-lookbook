@@ -2,22 +2,14 @@
 
 ## 0. 当前 Git 快照
 
-- 检查时间：2026-12-06
+- 检查时间：2026-12-07
 - 当前分支：`main`
 - GitHub 远程：`https://github.com/SmileLianJH/outfit-lookbook.git`
-- 当前 `HEAD`：`8ff65f6`（`V1: release outfit lookbook platform [skip netlify]`，标签 `V1`，已与 `origin/main` 同步）
-- 线上 Netlify 基线：提交 `36c9e8b`、部署 `6b0d19bd855515507a73611b`
-- V1 状态：已提交并推送至 GitHub（`netlify.toml` 已配置 `ignore = "exit 0"`）
-- Git 环境：`.git/index.lock` 已不存在；已将当前仓库路径加入本机 `git config --global safe.directory`
+- V1 封存基线：`1aeb5de`（标签 `v1.0.1`，已推送 GitHub；`netlify.toml` 已配 `ignore = "exit 0"`）
+- 当前阶段：**V2 开发、移动端体验打磨及上线前 P0/P1/P2 审查修复全部完成**（已提交本地 Git，尚未 `git push` 或执行 `wrangler deploy`，等待用户创建 Cloudflare D1/R2 后部署）。
+- 未跟踪的本地大样本：`参考PDF/` 下其余 4 份品牌/季节 PDF（合计约 93 MB）以及 `.npm-cache/`、`.wrangler/` 均已被 `.gitignore` 排除或保留未入库。
 
-当前工作区本地未提交的变更包括：
-
-- 修复商品图跨列串图（`src/domain/product-extraction.ts`、`netlify/functions/process-import.mts`）及单元测试回归用例（`src/domain/product-extraction.test.ts`）。
-- 按 72 页新基准样本 `参考PDF/𝗶-𝗻𝗹𝗶𝗳𝗲26秋穿搭手册.pdf` 对齐 3 个集成测试（`src/server/pdf.integration.test.ts`、`src/server/pdf-layout.integration.test.ts`、`src/server/product-extraction.integration.test.ts`）。
-- 同步更新 `HANDOFF.md` 与 `docs/问题与版本记录.md`。
-- 工作区另保留 5 项未跟踪条目（`.npm-cache/` 与 4 份其他品牌/季节参考 PDF），未动也未提交。
-
-不要执行 `git reset --hard`、`git clean` 或删除 `.git`。未经用户明确同意，不提交、不推送 GitHub、不执行 Netlify 部署。
+不要执行 `git reset --hard`、`git clean` 或删除 `.git`。未经用户明确同意，不主动推送 GitHub 或执行 `wrangler deploy`。
 
 ## 1. 原始目标和验收标准
 
@@ -44,45 +36,28 @@
 - 手机端可完成浏览、选品、购物车和复制清单。
 - 代码构建通过，核心单元与集成测试通过。
 
-## 2. 已完成内容
+## 2. 已完成内容（V2）
 
-- React + Vite + TypeScript 移动优先公开站和管理员后台。
-- 穿搭卡册、滑动切换、阅读页、商品卡、颜色/尺码/数量选择和购物车。
-- 本地购物车持久化、合并统计和一键复制清单。
-- Netlify Functions 管理员 API、公开快照 API 和媒体读取 API。
-- PDF 分片上传、Netlify Blobs 存储和 Background Function 处理。
-- PDF 页型分类、穿搭分组、商品字段、商品图和色卡提取。
-- DeepSeek/OpenAI 兼容模型配置、Key 加密存储和连接测试。
-- Netlify DB 数据模型、迁移、目录、商品、穿搭、任务和校对数据。
-- Netlify Identity 管理员登录、邀请和密码恢复流程。
-- 发布快照、分享令牌轮换和公开站免登录访问。
-- 处理任务页级/套级检查点、重试、续跑和重复处理去重。
-- 项目问题记录、完整复盘和 `production-readiness-loop` Skill。
-- 当前构建成功；线上历史基线记录为提交 `36c9e8b`、部署 `6b0d19bd855515507a73611b`。
-- GitHub 远程历史已恢复到 `07402c7`。
+- **V1 封存**：已将跨列修复与 72 页测试基线提交并推送至 GitHub（`1aeb5de`，标签 `v1.0.1`）。
+- **Cloudflare 全栈迁移**：
+  - 删除 `netlify/`、`netlify.toml` 及 Netlify 依赖；新增 `wrangler.jsonc`、`migrations/0001_v2_initial.sql`、`worker/`（Hono 路由、D1、R2、Workers Static Assets、`@cf/meta/llama-3.2-11b-vision-instruct` 免费视觉兜底）。
+  - 通过 `npm.cmd run cf:types` 生成 `worker-configuration.d.ts`，并通过 `npm.cmd run db:migrate:local` 完成本地 D1 建表。
+- **多品牌通用 PDF 穿搭↔单品匹配引擎**：
+  - `src/domain/sku.ts`：上下文锚定 + 广义 7~14 位货号 + 整本自学习模板，覆盖 `i-nlife`（25冬/26春/26秋 9~10位）、`拉素`（`1LCJ...`）、`GURUI古芮`（`G61...R`）。
+  - `src/domain/universal-layout.ts` & `src/domain/hybrid-extraction.ts`：自适应比例 4 模式分类器（`separate_look` / `separate_catalog` / `hybrid_spread` / `vision_required`）与同页混排空间归属。
+  - `src/domain/product-extraction.ts`：支持 `款号`/`说明` 布局及视觉 AI 框与 PDF 实图框 IoU 吸附（`snapNormalizedBoxToPlacement`）。
+  - `src/lib/pdfIngest.ts`：浏览器端 3 秒预检与逐页渲染裁图上传，彻底绕开 Workers Free CPU/内存与 `@napi-rs/canvas` 限制。
+- **多设备原生管理员登录**：移除 `@netlify/identity`，改用 D1 会话 + PBKDF2-SHA256 + 30 天 HttpOnly Cookie，支持电脑与手机同时在线、后台改密与下线设备。
+- **访客购物车会话隔离**：`src/hooks/useCart.ts` 改用 `sessionStorage`（按 `slug + snapshotVersion` 隔离），自动清理旧版 `localStorage` 残留，并新增「清空清单」按钮。
+- **校对台与公开站补强**：
+  - 后台管理：支持目录点击切换联动、自定义品牌图标上传/删除、独立「进入分享站 / 复制链接」按钮、AI 与账号合并为「设置」（默认折叠已登录会话）、穿搭关联单品编辑、单品主图替换、JSON 导出备份与大 PDF 流式下载。
+  - 公开分享站：首页居中滑卡（整卡跟手拖拽、无重影切页）+ 点击大图直达选购 + 左右并排对齐底栏（含常驻空态购物车气泡）+ 加购轻提示 Toast；单套详情页支持大图/商品图全屏放大预览、上一套/下一套切换与 Canvas 穿搭分享海报（支持显示/隐藏价格）；全部商品页 `/s/:slug/products` 支持货号/面料/颜色搜索；全公开页面隐藏右侧滚动条并收窄移动端边距。
+  - 生产就绪修复：关闭生产 SourceMap 并自动剥离 `dist/demo/`、全入口补齐 `import.meta.env.DEV` 演示守卫、修复 Worker 静态资源不可变响应头克隆与登录限流时间戳一致性。
 
-## 3. 正在进行、尚未完成的内容
+## 3. 待用户手动确认或部署的事项
 
-### 商品图跨列错误
-
-- 已在本地代码修复并完成回归验证：
-  - 确认第 21 页 `Z66BQ8181`（图高偏移 `32.6pt`）与 `V66BL8500`（窄图宽 `73.8pt`）两例跨列串图均已修复，全本 12 个商品目录页共 169 件商品全部唯一命中同列主图。
-  - 同列缺失时返回 `null`，转由 AI 或占位图兜底并记录校对问题，不再借用相邻列图片。
-
-### 历史商品图片重建
-
-- 代码已本地修复，但尚未触发线上重新处理或部署，避免在未获授权/额度不足时触发 AI 和部署成本。
-
-### Netlify 徽标遮挡
-
-- Free 项目右下角自动注入 `Powered by Netlify`。
-- 当前套餐无法永久关闭，尚未迁移或升级。
-
-### V1 发布
-
-- 最新代码将作为 V1 提交到 GitHub。
-- 已通过 `netlify.toml` 关闭 Git 自动构建。
-- 不部署 Netlify；必须在用户明确同意后才允许手动部署。
+- 在本机终端执行 `npx.cmd wrangler login`、创建远程 D1/R2 并配置 Secrets 后执行首次 `npm.cmd run deploy`（详见 `README.md`）。
+- 部署后在后台直接用 72 页 `参考PDF/𝗶-𝗻𝗹𝗶𝗳𝗲26秋穿搭手册.pdf` 重新导入并发布，取代旧 Netlify 站点数据。
 
 ## 4. 已做出的关键决策及原因
 

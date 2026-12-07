@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { extractProductFromCell } from "./product-extraction";
+import { extractProductFromCell, snapNormalizedBoxToPlacement } from "./product-extraction";
 
 describe("商品单元格解析", () => {
   it("从货号附近颜色、面料、价格与说明生成商品字段", () => {
@@ -103,5 +103,33 @@ describe("商品单元格解析", () => {
 
     expect(left.imageBox).toBeNull();
     expect(right.imageBox).toEqual(images[0]);
+  });
+
+  it("支持款号/说明式目录页垂直窗口提取与 AI 框 IoU 吸附", () => {
+    const product = extractProductFromCell({
+      code: { code: "G61XM0077R", x: 62, y: 496 },
+      texts: [
+        { text: "款号：", x: 42, y: 496 },
+        { text: "说明：马甲面料表面的特殊涂层处理赋予了面料挺括感。", x: 36, y: 460 },
+      ],
+      images: [
+        { x: 54, y: 611, width: 84, height: 121 },
+        { x: 182, y: 607, width: 101, height: 126 },
+      ],
+    });
+
+    expect(product.imageBox).toEqual({ x: 54, y: 611, width: 84, height: 121 });
+    expect(product.description).toContain("马甲面料表面的特殊涂层处理");
+
+    const snapped = snapNormalizedBoxToPlacement(
+      { x: 0.044, y: 0.09, width: 0.072, height: 0.15 },
+      [
+        { x: 54, y: 611, width: 84, height: 121 },
+        { x: 182, y: 607, width: 101, height: 126 },
+      ],
+      1191,
+      808,
+    );
+    expect(snapped).toEqual({ x: 54, y: 611, width: 84, height: 121 });
   });
 });

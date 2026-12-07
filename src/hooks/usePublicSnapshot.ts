@@ -11,7 +11,9 @@ type SnapshotState = {
 
 export function usePublicSnapshot(slug: string): SnapshotState {
   const demoMode =
-    slug === demoSnapshot.slug && import.meta.env.VITE_DEMO_MODE !== "false";
+    import.meta.env.DEV &&
+    slug === demoSnapshot.slug &&
+    import.meta.env.VITE_DEMO_MODE !== "false";
   const [state, setState] = useState<SnapshotState>({
     snapshot: null,
     loading: true,

@@ -1,2 +1,0 @@
-ALTER TABLE directories
-  ADD COLUMN IF NOT EXISTS logo_key TEXT;

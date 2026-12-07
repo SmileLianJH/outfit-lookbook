@@ -8,11 +8,27 @@ import {
 } from "../domain/cart";
 import type { CartProductInput } from "../domain/types";
 
-const CART_PREFIX = "lookbook-cart:v2:";
+const CART_PREFIX = "lookbook-cart:v3:";
+const LEGACY_CART_PREFIX = "lookbook-cart:v2:";
+
+function purgeLegacyLocalStorageCarts() {
+  try {
+    const keysToRemove: string[] = [];
+    for (let index = 0; index < window.localStorage.length; index += 1) {
+      const key = window.localStorage.key(index);
+      if (key?.startsWith(LEGACY_CART_PREFIX)) keysToRemove.push(key);
+    }
+    for (const key of keysToRemove) {
+      window.localStorage.removeItem(key);
+    }
+  } catch {
+    // Ignore storage access errors in restricted environments.
+  }
+}
 
 function readStoredCart(storageKey: string): CartState {
   try {
-    const raw = window.localStorage.getItem(storageKey);
+    const raw = window.sessionStorage.getItem(storageKey);
     if (!raw) return createCartState();
     const value = JSON.parse(raw) as CartState;
     return value.version === 1 && Array.isArray(value.items) ? value : createCartState();
@@ -21,16 +37,21 @@ function readStoredCart(storageKey: string): CartState {
   }
 }
 
-export function useCart(slug: string) {
-  const storageKey = `${CART_PREFIX}${slug}`;
+export function useCart(slug: string, snapshotVersion = 0) {
+  const storageKey = `${CART_PREFIX}${slug}:v${snapshotVersion}`;
   const [cart, setCart] = useState<CartState>(() => readStoredCart(storageKey));
 
   useEffect(() => {
+    purgeLegacyLocalStorageCarts();
     setCart(readStoredCart(storageKey));
   }, [storageKey]);
 
   useEffect(() => {
-    window.localStorage.setItem(storageKey, JSON.stringify(cart));
+    try {
+      window.sessionStorage.setItem(storageKey, JSON.stringify(cart));
+    } catch {
+      // Ignore storage quota/privacy mode errors.
+    }
   }, [cart, storageKey]);
 
   const add = useCallback((product: CartProductInput, quantity: number) => {
@@ -45,5 +66,9 @@ export function useCart(slug: string) {
     setCart((current) => removeCartItem(current, itemId));
   }, []);
 
-  return { cart, add, updateQuantity, remove };
+  const clear = useCallback(() => {
+    setCart(createCartState());
+  }, []);
+
+  return { cart, add, updateQuantity, remove, clear };
 }

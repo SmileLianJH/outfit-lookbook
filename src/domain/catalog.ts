@@ -1,4 +1,4 @@
-const PRODUCT_CODE_PATTERN = /[A-Z]\d{2}[A-Z]{2}\d{4}/g;
+import { extractUniversalProductCodes, type DocumentSkuProfile } from "./sku";
 
 export type PositionedCode = {
   code: string;
@@ -26,8 +26,11 @@ export type LinkableLook = {
   productCodes: string[];
 };
 
-export function extractProductCodes(text: string): string[] {
-  return [...new Set(text.match(PRODUCT_CODE_PATTERN) ?? [])];
+export function extractProductCodes(
+  text: string,
+  profile?: DocumentSkuProfile,
+): string[] {
+  return extractUniversalProductCodes(text, profile);
 }
 
 export function groupCodesByPageHalf(

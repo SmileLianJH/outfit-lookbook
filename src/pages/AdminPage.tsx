@@ -7,7 +7,9 @@ import {
   ChevronUp,
   CircleAlert,
   CloudUpload,
+  Copy,
   Database,
+  ExternalLink,
   FileText,
   KeyRound,
   LayoutDashboard,
@@ -21,7 +23,7 @@ import {
   X,
 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { demoSnapshot, demoStats } from "../data/demo";
 import { formatCurrency } from "../domain/cart";
@@ -39,10 +41,22 @@ import {
   reprocessSourceDocument,
   sourceDocumentFileUrl,
   updateDirectory,
+  uploadDirectoryLogo,
+  deleteDirectoryLogo,
   getDirectoryReview,
   updateProduct,
+  updateLook,
+  replaceProductImage,
+  exportDirectoryUrl,
   publishDirectory,
   resolveReviewIssue,
+  getAdminSession,
+  adminLogout,
+  changeAdminPassword,
+  listAdminSessions,
+  revokeAdminSession,
+  type AdminSessionItem,
+  type AdminUser,
   type AiProviderInput,
   type DirectorySummary,
   type SourceDocumentSummary,
@@ -54,10 +68,15 @@ import {
   pollImportJob,
   type ImportJobStatus,
 } from "../lib/importPolling";
+import {
+  ingestPdfInBrowser,
+  inspectPdfPreflight,
+  type PdfPreflightSummary,
+} from "../lib/pdfIngest";
 
-type Tab = "overview" | "import" | "review" | "models";
+type Tab = "overview" | "import" | "review" | "settings";
 type ReviewSection = "looks" | "products" | "documents" | "issues";
-const DEMO_MODE = import.meta.env.VITE_DEMO_MODE !== "false";
+const DEMO_MODE = import.meta.env.DEV && import.meta.env.VITE_DEMO_MODE !== "false";
 const DEMO_REVIEW_PUBLISHED_KEY = "lookbook-admin:demo-review-published:v1";
 const DEMO_AI_PROVIDER_KEY = "lookbook-admin:demo-ai-provider:v1";
 
@@ -128,7 +147,7 @@ const tabs: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "overview", label: "概览", icon: LayoutDashboard },
   { id: "import", label: "导入 PDF", icon: CloudUpload },
   { id: "review", label: "校对内容", icon: PencilLine },
-  { id: "models", label: "模型设置", icon: Settings2 },
+  { id: "settings", label: "设置", icon: Settings2 },
 ];
 
 export function AdminPage() {
@@ -136,6 +155,9 @@ export function AdminPage() {
   const [reviewSection, setReviewSection] = useState<ReviewSection>("looks");
   const [reviewIssueCount, setReviewIssueCount] = useState(() =>
     DEMO_MODE && !hasPublishedDemoReview() ? demoStats.reviewIssues : 0,
+  );
+  const [selectedDirectoryId, setSelectedDirectoryId] = useState<string>(
+    DEMO_MODE ? "demo-directory" : "",
   );
   const [directories, setDirectories] = useState<DirectorySummary[]>(
     DEMO_MODE
@@ -145,9 +167,11 @@ export function AdminPage() {
             name: demoSnapshot.title,
             brand: demoSnapshot.brand,
             logoUrl: demoSnapshot.logoUrl,
+            coverImageUrl: demoSnapshot.looks[0]?.imageUrl,
             season: demoSnapshot.season,
             lookCount: 105,
             productCount: 169,
+            reviewIssueCount: !hasPublishedDemoReview() ? demoStats.reviewIssues : 0,
             status: "published",
             shareSlug: demoSnapshot.slug,
             documentCount: 1,
@@ -157,15 +181,44 @@ export function AdminPage() {
       : [],
   );
 
+  const activeDirectory =
+    directories.find((item) => item.id === selectedDirectoryId) ?? directories[0];
+  const activeDirectoryId = activeDirectory?.id;
+  const activeIssueCount = activeDirectory
+    ? activeDirectory.id === "demo-directory"
+      ? reviewIssueCount
+      : (activeDirectory.reviewIssueCount ?? 0)
+    : 0;
+
+  const handleIssueCountChange = useCallback(
+    (count: number) => {
+      setReviewIssueCount((prev) => (prev === count ? prev : count));
+      if (!activeDirectoryId) return;
+      setDirectories((current) => {
+        const target = current.find((item) => item.id === activeDirectoryId);
+        if (!target || target.reviewIssueCount === count) return current;
+        return current.map((item) =>
+          item.id === activeDirectoryId ? { ...item, reviewIssueCount: count } : item,
+        );
+      });
+    },
+    [activeDirectoryId],
+  );
+
   async function refreshDirectories() {
     try {
-      setDirectories(await listDirectories());
+      const next = await listDirectories();
+      setDirectories(next);
+      setSelectedDirectoryId((current) =>
+        next.some((item) => item.id === current) ? current : (next[0]?.id ?? ""),
+      );
     } catch {
       if (!DEMO_MODE) setDirectories([]);
     }
   }
 
   useEffect(() => {
+    document.title = "穿搭手册管理工作台";
     void refreshDirectories();
   }, []);
 
@@ -174,39 +227,61 @@ export function AdminPage() {
     brand: string;
     season: string;
     description: string;
+    logoFile?: File | null;
   }) {
+    const { logoFile, ...payload } = input;
     try {
-      const created = await createDirectory(input);
+      let created = await createDirectory(payload);
+      if (logoFile) {
+        created = await uploadDirectoryLogo(created.id, logoFile);
+      }
       setDirectories((current) => [created, ...current]);
+      setSelectedDirectoryId(created.id);
       return created;
     } catch {
       const created: DirectorySummary = {
         id: `local-${Date.now()}`,
-        ...input,
+        ...payload,
         status: "draft",
         shareSlug: `draft-${Date.now().toString(36)}`,
         documentCount: 0,
         lookCount: 0,
         productCount: 0,
+        reviewIssueCount: 0,
         updatedAt: new Date().toISOString(),
       };
       setDirectories((current) => [created, ...current]);
+      setSelectedDirectoryId(created.id);
       return created;
     }
   }
 
   async function handleUpdateDirectory(
     id: string,
-    input: { name: string; brand: string; season: string; description: string },
+    input: {
+      name: string;
+      brand: string;
+      season: string;
+      description: string;
+      logoFile?: File | null;
+      removeLogo?: boolean;
+    },
   ) {
+    const { logoFile, removeLogo, ...payload } = input;
     try {
-      const updated = await updateDirectory(id, input);
+      let updated = await updateDirectory(id, payload);
+      if (logoFile) {
+        updated = await uploadDirectoryLogo(id, logoFile);
+      } else if (removeLogo) {
+        updated = await deleteDirectoryLogo(id);
+      }
       setDirectories((current) => current.map((item) => (item.id === id ? updated : item)));
       return updated;
     } catch {
       const updated = {
         ...directories.find((item) => item.id === id)!,
-        ...input,
+        ...payload,
+        ...(removeLogo ? { logoUrl: undefined } : {}),
         updatedAt: new Date().toISOString(),
       };
       setDirectories((current) => current.map((item) => (item.id === id ? updated : item)));
@@ -215,7 +290,7 @@ export function AdminPage() {
   }
 
   function tabLabel(item: (typeof tabs)[number]) {
-    return item.id === "review" && reviewIssueCount === 0 ? "内容查看" : item.label;
+    return item.id === "review" && activeIssueCount === 0 ? "内容查看" : item.label;
   }
 
   return (
@@ -243,8 +318,8 @@ export function AdminPage() {
         </nav>
         <div className="admin-sidebar__foot">
           <span className="status-dot" />
-          Netlify 免费版
-          <small>用量 18 / 300 credits</small>
+          Cloudflare 免费版
+          <small>Workers · D1 · R2 · AI</small>
         </div>
       </aside>
 
@@ -253,26 +328,32 @@ export function AdminPage() {
           <div>
             <p className="eyebrow">内容工作台</p>
             <h1>
-              {tab === "review" && reviewIssueCount === 0
+              {tab === "review" && activeIssueCount === 0
                 ? "内容查看"
                 : tabs.find((item) => item.id === tab)?.label}
             </h1>
           </div>
           <div className="admin-topbar__actions">
-            <button className="icon-button" aria-label="刷新">
+            <button
+              className="icon-button"
+              aria-label="刷新"
+              onClick={() => void refreshDirectories()}
+            >
               <RefreshCw size={18} />
             </button>
-            <span className="admin-avatar">L</span>
+            <span className="admin-avatar">管</span>
           </div>
         </header>
 
         {tab === "overview" && (
           <AdminOverview
             directories={directories}
+            selectedDirectoryId={activeDirectory?.id ?? ""}
+            onSelectDirectory={setSelectedDirectoryId}
             onNewImport={() => setTab("import")}
             onCreateDirectory={handleCreateDirectory}
             onUpdateDirectory={handleUpdateDirectory}
-            reviewIssueCount={reviewIssueCount}
+            reviewIssueCount={activeIssueCount}
             onOpenReview={(section) => {
               setReviewSection(section);
               setTab("review");
@@ -280,19 +361,24 @@ export function AdminPage() {
           />
         )}
         {tab === "import" && (
-          <AdminImport directories={directories} onDirectoriesChanged={refreshDirectories} />
-        )}
-        {tab === "review" && (
-          <AdminReview
-            directoryId={directories[0]?.id ?? "demo-directory"}
-            documentCount={directories[0]?.documentCount ?? 0}
-            section={reviewSection}
-            onSectionChange={setReviewSection}
-            onIssueCountChange={setReviewIssueCount}
+          <AdminImport
+            directories={directories}
+            selectedDirectoryId={activeDirectory?.id}
+            onSelectDirectory={setSelectedDirectoryId}
             onDirectoriesChanged={refreshDirectories}
           />
         )}
-        {tab === "models" && <AdminModels />}
+        {tab === "review" && (
+          <AdminReview
+            directoryId={activeDirectory?.id ?? "demo-directory"}
+            documentCount={activeDirectory?.documentCount ?? 0}
+            section={reviewSection}
+            onSectionChange={setReviewSection}
+            onIssueCountChange={handleIssueCountChange}
+            onDirectoriesChanged={refreshDirectories}
+          />
+        )}
+        {tab === "settings" && <AdminSettings />}
       </main>
 
       <nav className="admin-mobile-nav">
@@ -317,6 +403,8 @@ export function AdminPage() {
 
 function AdminOverview({
   directories,
+  selectedDirectoryId,
+  onSelectDirectory,
   onNewImport,
   onCreateDirectory,
   onUpdateDirectory,
@@ -324,16 +412,26 @@ function AdminOverview({
   onOpenReview,
 }: {
   directories: DirectorySummary[];
+  selectedDirectoryId: string;
+  onSelectDirectory: (id: string) => void;
   onNewImport: () => void;
   onCreateDirectory: (input: {
     name: string;
     brand: string;
     season: string;
     description: string;
+    logoFile?: File | null;
   }) => Promise<DirectorySummary>;
   onUpdateDirectory: (
     id: string,
-    input: { name: string; brand: string; season: string; description: string },
+    input: {
+      name: string;
+      brand: string;
+      season: string;
+      description: string;
+      logoFile?: File | null;
+      removeLogo?: boolean;
+    },
   ) => Promise<DirectorySummary>;
   reviewIssueCount: number;
   onOpenReview: (section: ReviewSection) => void;
@@ -341,28 +439,55 @@ function AdminOverview({
   const [creating, setCreating] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [timelineOpen, setTimelineOpen] = useState(false);
+  const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [removeLogo, setRemoveLogo] = useState(false);
   const [newDirectory, setNewDirectory] = useState({
     name: "",
     brand: "",
     season: "",
     description: "",
   });
-  const primary = directories[0];
+  const primary = directories.find((item) => item.id === selectedDirectoryId) ?? directories[0];
   const showDemoStats = DEMO_MODE && primary?.id === "demo-directory";
+
+  async function handleCopyShareLink(slug: string) {
+    const shareUrl = `${window.location.origin}/s/${slug}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+    } catch {
+      const textarea = document.createElement("textarea");
+      textarea.value = shareUrl;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+    }
+    setCopiedSlug(slug);
+    window.setTimeout(() => {
+      setCopiedSlug((current) => (current === slug ? null : current));
+    }, 2000);
+  }
 
   async function submitDirectory(event: React.FormEvent) {
     event.preventDefault();
     if (!newDirectory.name.trim()) return;
-    await onCreateDirectory(newDirectory);
+    await onCreateDirectory({ ...newDirectory, logoFile });
     setNewDirectory({ name: "", brand: "", season: "", description: "" });
+    setLogoFile(null);
+    setRemoveLogo(false);
     setCreating(false);
   }
 
   async function submitEdit(event: React.FormEvent) {
     event.preventDefault();
     if (!editingId || !newDirectory.name.trim()) return;
-    await onUpdateDirectory(editingId, newDirectory);
+    await onUpdateDirectory(editingId, { ...newDirectory, logoFile, removeLogo });
     setNewDirectory({ name: "", brand: "", season: "", description: "" });
+    setLogoFile(null);
+    setRemoveLogo(false);
     setEditingId(null);
   }
 
@@ -374,13 +499,9 @@ function AdminOverview({
           <h2 className="admin-hero__title">
             {primary ? (
               <>
-                {primary.logoUrl && (
-                  <img
-                    className="admin-hero__brand-logo"
-                    src={primary.logoUrl}
-                    alt={`${primary.brand} 品牌 Logo`}
-                  />
-                )}
+                {primary.brand ? (
+                  <span className="admin-hero__brand-pill">{primary.brand}</span>
+                ) : null}
                 <span>{primary.name}</span>
               </>
             ) : (
@@ -395,14 +516,36 @@ function AdminOverview({
         </div>
         <div className="admin-hero__actions">
           {primary && (
-            <Link
-              className="secondary-button"
-              to={`/s/${primary.shareSlug}`}
-              target="_blank"
-            >
-              <BookOpen size={16} />
-              查看分享站
-            </Link>
+            <>
+              {primary.status === "published" ? (
+                <Link
+                  className="secondary-button"
+                  to={`/s/${primary.shareSlug}`}
+                  target="_blank"
+                >
+                  <ExternalLink size={16} />
+                  进入分享站
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  className="secondary-button"
+                  disabled
+                  title="目录发布后可进入分享站"
+                >
+                  <ExternalLink size={16} />
+                  进入分享站
+                </button>
+              )}
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => void handleCopyShareLink(primary.shareSlug)}
+              >
+                {copiedSlug === primary.shareSlug ? <Check size={16} /> : <Copy size={16} />}
+                {copiedSlug === primary.shareSlug ? "已复制链接" : "复制链接"}
+              </button>
+            </>
           )}
           <button className="primary-button" onClick={onNewImport}>
             <Plus size={16} />
@@ -421,7 +564,7 @@ function AdminOverview({
                 ? String(demoStats.looks)
                 : "—"
           }
-          note={showDemoStats ? "已关联" : "等待导入"}
+          note={showDemoStats || (primary?.lookCount ?? 0) > 0 ? "已关联" : "等待导入"}
           icon={BookOpen}
           onClick={() => onOpenReview("looks")}
           actionLabel="查看穿搭"
@@ -435,7 +578,7 @@ function AdminOverview({
                 ? String(demoStats.products)
                 : "—"
           }
-          note={showDemoStats ? "唯一货号" : "等待导入"}
+          note={showDemoStats || (primary?.productCount ?? 0) > 0 ? "唯一货号" : "等待导入"}
           icon={Database}
           onClick={() => onOpenReview("products")}
           actionLabel="查看商品"
@@ -451,7 +594,13 @@ function AdminOverview({
         <Stat
           label="待校对"
           value={String(reviewIssueCount)}
-          note={showDemoStats ? "均可处理" : "导入后生成"}
+          note={
+            showDemoStats || (primary?.documentCount ?? 0) > 0
+              ? reviewIssueCount > 0
+                ? "均可处理"
+                : "已全部清零"
+              : "导入后生成"
+          }
           icon={CircleAlert}
           onClick={() => onOpenReview("issues")}
           actionLabel="查看待校对"
@@ -464,7 +613,16 @@ function AdminOverview({
             <p className="eyebrow">目录管理</p>
             <h3>品牌与季节</h3>
           </div>
-          <button className="text-button" onClick={() => setCreating((value) => !value)}>
+          <button
+            className="text-button"
+            onClick={() => {
+              setEditingId(null);
+              setLogoFile(null);
+              setRemoveLogo(false);
+              setNewDirectory({ name: "", brand: "", season: "", description: "" });
+              setCreating((value) => !value);
+            }}
+          >
             <Plus size={15} /> 新建目录
           </button>
         </div>
@@ -503,6 +661,30 @@ function AdminOverview({
                 }
               />
             </label>
+            <label>
+              分享页品牌图标
+              <input
+                type="file"
+                accept="image/png,image/webp,image/jpeg,image/svg+xml"
+                onChange={(event) => {
+                  setLogoFile(event.target.files?.[0] ?? null);
+                  setRemoveLogo(false);
+                }}
+              />
+            </label>
+            {editingId && directories.find((item) => item.id === editingId)?.logoUrl && (
+              <label style={{ flexDirection: "row", alignItems: "center", gap: "6px" }}>
+                <input
+                  type="checkbox"
+                  checked={removeLogo}
+                  onChange={(event) => {
+                    setRemoveLogo(event.target.checked);
+                    if (event.target.checked) setLogoFile(null);
+                  }}
+                />
+                清除当前图标
+              </label>
+            )}
             <button className="primary-button" type="submit">
               {editingId ? "保存" : "创建"}
             </button>
@@ -514,62 +696,93 @@ function AdminOverview({
               <p>还没有目录。点击“新建目录”开始。</p>
             </div>
           )}
-          {directories.map((directory, index) => (
-            <div className="directory-row" key={directory.id}>
-              <div className="directory-cover">
-                <img src={`/demo/look-${11 + (index % 2)}.webp`} alt="" />
-              </div>
-              <div className="directory-copy">
-                <div className="directory-copy__title">
-                  {directory.logoUrl && (
-                    <img
-                      className="directory-brand-logo"
-                      src={directory.logoUrl}
-                      alt=""
-                    />
-                  )}
-                  <h4>{directory.name}</h4>
-                  <span
-                    className={
-                      directory.status === "published"
-                        ? "status-pill status-pill--published"
-                        : "status-pill status-pill--review"
-                    }
-                  >
-                    {directory.status === "published"
-                      ? "已发布"
-                      : directory.status === "failed"
-                        ? "处理失败"
-                        : directory.status === "processing"
-                          ? "处理中"
-                          : "草稿"}
-                  </span>
-                </div>
-                {directory.description?.trim() && <p>{directory.description}</p>}
-                <div className="directory-meta">
-                  <span>{directory.documentCount} 份 PDF</span>
-                  {!directory.logoUrl && <span>{directory.brand || "未设置品牌"}</span>}
-                  <span>{directory.season || "未设置季节"}</span>
-                </div>
-              </div>
-              <button
-                className="round-control"
-                aria-label="编辑目录"
-                onClick={() => {
-                  setEditingId(directory.id);
-                  setCreating(false);
-                  setNewDirectory({
-                    name: directory.name,
-                    brand: directory.brand,
-                    season: directory.season,
-                    description: directory.description ?? "",
-                  });
+          {directories.map((directory) => {
+            const isSelected = primary?.id === directory.id;
+            const coverUrl =
+              directory.coverImageUrl ||
+              (DEMO_MODE && directory.id === "demo-directory"
+                ? demoSnapshot.looks[0]?.imageUrl
+                : undefined);
+            return (
+              <div
+                className={`directory-row ${isSelected ? "is-selected" : ""}`}
+                key={directory.id}
+                role="button"
+                tabIndex={0}
+                aria-pressed={isSelected}
+                onClick={() => onSelectDirectory(directory.id)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    onSelectDirectory(directory.id);
+                  }
                 }}
               >
-                <PencilLine size={16} />
-              </button>
-            </div>
-          ))}
+                <div className="directory-cover">
+                  {coverUrl ? (
+                    <img src={coverUrl} alt={`${directory.name} 封面`} />
+                  ) : (
+                    <div className="directory-cover__empty">{directory.brand || "暂无封面"}</div>
+                  )}
+                </div>
+                <div className="directory-copy">
+                  <div className="directory-copy__title">
+                    {directory.logoUrl && (
+                      <img
+                        className="directory-brand-logo"
+                        src={directory.logoUrl}
+                        alt={`${directory.brand} 品牌 Logo`}
+                      />
+                    )}
+                    <h4>{directory.name}</h4>
+                    {isSelected && <span className="status-pill">当前选中</span>}
+                    <span
+                      className={
+                        directory.status === "published"
+                          ? "status-pill status-pill--published"
+                          : "status-pill status-pill--review"
+                      }
+                    >
+                      {directory.status === "published"
+                        ? "已发布"
+                        : directory.status === "failed"
+                          ? "处理失败"
+                          : directory.status === "processing"
+                            ? "处理中"
+                            : "草稿"}
+                    </span>
+                  </div>
+                  <div className="directory-meta">
+                    <span>{directory.documentCount} 份 PDF</span>
+                    <span>{directory.lookCount ?? 0} 套穿搭</span>
+                    <span>{directory.productCount ?? 0} 件商品</span>
+                    {!directory.logoUrl && <span>{directory.brand || "未设置品牌"}</span>}
+                    <span>{directory.season || "未设置季节"}</span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="round-control"
+                  aria-label="编辑目录"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    setEditingId(directory.id);
+                    setCreating(false);
+                    setLogoFile(null);
+                    setRemoveLogo(false);
+                    setNewDirectory({
+                      name: directory.name,
+                      brand: directory.brand,
+                      season: directory.season,
+                      description: directory.description ?? "",
+                    });
+                  }}
+                >
+                  <PencilLine size={16} />
+                </button>
+              </div>
+            );
+          })}
         </div>
       </section>
 
@@ -656,14 +869,21 @@ function TimelineItem({ title, meta, done }: { title: string; meta: string; done
 
 export function AdminImport({
   directories,
+  selectedDirectoryId,
+  onSelectDirectory,
   onDirectoriesChanged,
 }: {
   directories: DirectorySummary[];
+  selectedDirectoryId?: string;
+  onSelectDirectory?: (id: string) => void;
   onDirectoriesChanged: () => Promise<void>;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
-  const [directoryId, setDirectoryId] = useState(directories[0]?.id ?? "");
+  const [preflight, setPreflight] = useState<PdfPreflightSummary | null>(null);
+  const [directoryId, setDirectoryId] = useState(
+    selectedDirectoryId || directories[0]?.id || "",
+  );
   const [documents, setDocuments] = useState<SourceDocumentSummary[]>([]);
   const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState<"idle" | "uploading" | "processing" | "error">("idle");
@@ -797,8 +1017,12 @@ export function AdminImport({
   }
 
   useEffect(() => {
+    if (selectedDirectoryId && directories.some((item) => item.id === selectedDirectoryId)) {
+      setDirectoryId(selectedDirectoryId);
+      return;
+    }
     if (!directoryId && directories[0]?.id) setDirectoryId(directories[0].id);
-  }, [directories, directoryId]);
+  }, [directories, directoryId, selectedDirectoryId]);
 
   useEffect(() => {
     void refreshDocuments();
@@ -823,24 +1047,49 @@ export function AdminImport({
     }
   }, [documents]);
 
+  function selectPdfFile(nextFile: File | null) {
+    setFile(nextFile);
+    setPreflight(null);
+    if (!nextFile) return;
+    void inspectPdfPreflight(nextFile)
+      .then((summary) => setPreflight(summary))
+      .catch(() => setPreflight(null));
+  }
+
   async function startUpload() {
     if (!file) return;
     setStatus("uploading");
     setProgress(1);
     setMessage("");
     try {
-      const result = await uploadPdfInChunks(file, directoryId, setProgress);
-      setProgress(92);
-      await refreshDocuments();
-      await onDirectoriesChanged();
-      startJobPolling(result.jobId);
+      const result = await ingestPdfInBrowser({
+        file,
+        directoryId,
+        onProgress: (info) => {
+          setProgress(info.percent);
+          setMessage(info.message);
+          setStatus(info.percent < 30 ? "uploading" : "processing");
+        },
+      });
+      setPreflight(result.preflight);
+      setStatus("idle");
+      setProgress(100);
+      await Promise.all([refreshDocuments(), onDirectoriesChanged()]);
     } catch (error) {
-      setStatus("error");
-      setMessage(
-        error instanceof Error
-          ? `${error.message}。本地演示模式不会上传文件。`
-          : "上传失败",
-      );
+      try {
+        const fallback = await uploadPdfInChunks(file, directoryId, setProgress);
+        setProgress(92);
+        await refreshDocuments();
+        await onDirectoriesChanged();
+        startJobPolling(fallback.jobId);
+      } catch {
+        setStatus("error");
+        setMessage(
+          error instanceof Error
+            ? `${error.message}。本地演示模式不会上传文件。`
+            : "上传失败",
+        );
+      }
     }
   }
 
@@ -860,7 +1109,7 @@ export function AdminImport({
         onDrop={(event) => {
           event.preventDefault();
           const nextFile = event.dataTransfer.files[0];
-          if (nextFile?.type === "application/pdf") setFile(nextFile);
+          if (nextFile?.type === "application/pdf") selectPdfFile(nextFile);
         }}
       >
         <input
@@ -868,7 +1117,7 @@ export function AdminImport({
           type="file"
           accept="application/pdf"
           hidden
-          onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+          onChange={(event) => selectPdfFile(event.target.files?.[0] ?? null)}
         />
         {file ? (
           <>
@@ -897,7 +1146,10 @@ export function AdminImport({
             <span>目标目录</span>
             <select
               value={directoryId}
-              onChange={(event) => setDirectoryId(event.target.value)}
+              onChange={(event) => {
+                setDirectoryId(event.target.value);
+                onSelectDirectory?.(event.target.value);
+              }}
               aria-label="目标目录"
             >
               {directories.map((directory) => (
@@ -913,8 +1165,21 @@ export function AdminImport({
           </div>
           <div>
             <span>当前模型配置</span>
-            <strong>DeepSeek / deepseek-flash</strong>
+            <strong>Cloudflare Workers AI 免费视觉兜底 · 可接外部模型</strong>
           </div>
+          {preflight && (
+            <div>
+              <span>3秒本地预检</span>
+              <strong>
+                共 {preflight.totalPages} 页 · 独立穿搭 {preflight.counts.separate_look} / 目录{" "}
+                {preflight.counts.separate_catalog} / 混排 {preflight.counts.hybrid_spread} / 需视觉{" "}
+                {preflight.estimatedAiPages} 页
+                {preflight.sampleCodes.length > 0
+                  ? ` · 样例货号: ${preflight.sampleCodes.slice(0, 4).join("、")}`
+                  : ""}
+              </strong>
+            </div>
+          )}
         </section>
       )}
 
@@ -1113,22 +1378,26 @@ function AdminReview({
     if (!directoryId || directoryId === "demo-directory") return;
     void getDirectoryReview(directoryId)
       .then((data) => {
-        if (data.looks.length) {
-          setLooks(data.looks);
-          setSelectedId(data.looks[0].id);
-        }
+        setLooks(data.looks);
+        setSelectedId(data.looks[0]?.id ?? "");
         setProducts(data.products);
         setDraft(data.products[0] ?? null);
         setIssues(data.issues);
       })
-      .catch(() => undefined);
+      .catch(() => {
+        setLooks([]);
+        setSelectedId("");
+        setProducts([]);
+        setDraft(null);
+        setIssues([]);
+      });
     void listSourceDocuments(directoryId)
       .then(setDocuments)
       .catch(() => setDocuments([]));
   }, [directoryId]);
 
   useEffect(() => {
-    if (!DEMO_MODE) return;
+    if (!DEMO_MODE || directoryId !== "demo-directory") return;
     const controller = new AbortController();
     void fetch("/demo/generated/catalog.json", { signal: controller.signal })
       .then(async (response) => {
@@ -1373,6 +1642,30 @@ function AdminReview({
             onChange={(event) => setDraft({ ...draft, description: event.target.value })}
           />
         </label>
+        <label>
+          替换主图
+          <input
+            type="file"
+            accept="image/*"
+            onChange={(event) => {
+              const nextImage = event.target.files?.[0];
+              if (!nextImage || !draft.id) return;
+              void replaceProductImage(draft.id, nextImage)
+                .then((res) => {
+                  setProducts((current) =>
+                    current.map((item) =>
+                      item.id === draft.id ? { ...item, imageUrl: res.imageUrl } : item,
+                    ),
+                  );
+                  setDraft((current) =>
+                    current ? { ...current, imageUrl: res.imageUrl } : current,
+                  );
+                  setMessage("商品主图已替换。");
+                })
+                .catch(() => setMessage("主图替换仅在连接 Worker 后台时可用。"));
+            }}
+          />
+        </label>
       </div>
 
       {section === "looks" && currentLookIssues.length > 0 && (
@@ -1404,6 +1697,14 @@ function AdminReview({
           <span className="status-pill status-pill--review">
             {unresolvedIssues.length} 个提示
           </span>
+          <a
+            className="secondary-button"
+            href={exportDirectoryUrl(directoryId)}
+            target="_blank"
+            rel="noreferrer"
+          >
+            导出备份
+          </a>
           <button
             className="primary-button"
             onClick={publish}
@@ -1515,6 +1816,7 @@ function AdminReview({
                 <article className="issue-review-card" key={issue.id}>
                   <CircleAlert size={18} />
                   <div>
+                    <em>{issue.severity === "blocker" ? "阻断" : "警告"}</em>{" "}
                     <span>
                       第 {issue.pageNumber} 页 · {issue.productCode ?? "整页"}
                     </span>
@@ -1681,7 +1983,36 @@ function AdminReview({
           <section className="look-product-strip">
             <div className="look-product-strip__heading">
               <p className="eyebrow">本套关联商品</p>
-              <span>{linked.length} 件</span>
+              <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
+                <span>{linked.length} 件</span>
+                <button
+                  type="button"
+                  className="text-button"
+                  onClick={() => {
+                    const input = window.prompt(
+                      "输入本套关联的货号列表（用逗号或空格分隔）",
+                      selectedLook.productCodes.join(", "),
+                    );
+                    if (input === null) return;
+                    const codes = input
+                      .split(/[\s,，、]+/)
+                      .map((c) => c.trim().toUpperCase())
+                      .filter(Boolean);
+                    void updateLook(selectedLook.id, { productCodes: codes })
+                      .then(() => {
+                        setLooks((current) =>
+                          current.map((item) =>
+                            item.id === selectedLook.id ? { ...item, productCodes: codes } : item,
+                          ),
+                        );
+                        setMessage("已更新本套穿搭关联单品。");
+                      })
+                      .catch(() => setMessage("关联更新仅在连接 Worker 后台时可用。"));
+                  }}
+                >
+                  调整关联
+                </button>
+              </div>
             </div>
             <div className="look-product-strip__items">
               {linked.map((product) => (
@@ -1727,7 +2058,16 @@ const defaultProvider: AiProviderInput = {
   apiKey: "",
 };
 
-function AdminModels() {
+function AdminSettings() {
+  return (
+    <div className="admin-content admin-content--narrow admin-settings-stack">
+      <AdminModels embedded />
+      <AdminAccount embedded />
+    </div>
+  );
+}
+
+function AdminModels({ embedded = false }: { embedded?: boolean }) {
   const [provider, setProvider] = useState<AiProviderInput>(() => {
     return (DEMO_MODE ? readDemoAiProvider() : null) ?? defaultProvider;
   });
@@ -1772,7 +2112,7 @@ function AdminModels() {
     } catch (error) {
       setMessage(
         DEMO_MODE
-          ? "配置已保存；本地预览需通过 Netlify Dev 才能连接模型。"
+          ? "配置已保存；本地预览需通过 Wrangler Dev 才能连接模型。纯图 PDF 默认自动使用 Cloudflare Workers AI 免费视觉兜底。"
           : error instanceof Error
             ? error.message
             : "连接测试失败，请检查配置。",
@@ -1809,7 +2149,7 @@ function AdminModels() {
   }
 
   return (
-    <div className="admin-content admin-content--narrow">
+    <div className={embedded ? undefined : "admin-content admin-content--narrow"}>
       <section className="settings-intro">
         <div>
           <p className="eyebrow">自动识别</p>
@@ -1945,6 +2285,160 @@ function AdminModels() {
           </button>
         </div>
       </form>
+    </div>
+  );
+}
+
+function AdminAccount({ embedded = false }: { embedded?: boolean }) {
+  const [user, setUser] = useState<AdminUser | null>(null);
+  const [sessions, setSessions] = useState<AdminSessionItem[]>([]);
+  const [sessionsOpen, setSessionsOpen] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [revokeOthers, setRevokeOthers] = useState(false);
+  const [message, setMessage] = useState("");
+
+  async function refreshAccount() {
+    try {
+      const [me, list] = await Promise.all([getAdminSession(), listAdminSessions()]);
+      setUser(me.user);
+      setSessions(list);
+    } catch {
+      setUser(null);
+      setSessions([]);
+    }
+  }
+
+  useEffect(() => {
+    void refreshAccount();
+  }, []);
+
+  async function handleChangePassword(event: React.FormEvent) {
+    event.preventDefault();
+    setMessage("");
+    try {
+      await changeAdminPassword({
+        currentPassword,
+        newPassword,
+        revokeOtherSessions: revokeOthers,
+      });
+      setCurrentPassword("");
+      setNewPassword("");
+      setMessage("管理员密码已更新。");
+      await refreshAccount();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "修改密码失败");
+    }
+  }
+
+  async function handleLogout() {
+    await adminLogout().catch(() => undefined);
+    window.location.href = "/admin/login";
+  }
+
+  return (
+    <div className={embedded ? "admin-settings-stack" : "admin-content admin-content--narrow admin-settings-stack"}>
+      <section className="settings-intro">
+        <div>
+          <p className="eyebrow">账号与安全</p>
+          <h2>{user ? user.email : "本地演示管理员"}</h2>
+          <p>支持电脑与手机同时登录，登录状态保持 30 天，可随时修改密码或管理设备。</p>
+        </div>
+        <button className="secondary-button" type="button" onClick={() => void handleLogout()}>
+          退出当前设备
+        </button>
+      </section>
+
+      <form className="settings-form" onSubmit={handleChangePassword}>
+        <div className="form-section">
+          <h3>修改密码</h3>
+          <label>
+            当前密码
+            <input
+              type="password"
+              autoComplete="current-password"
+              placeholder="输入当前密码"
+              required
+              value={currentPassword}
+              onChange={(event) => setCurrentPassword(event.target.value)}
+            />
+          </label>
+          <label>
+            新密码（至少 8 位）
+            <input
+              type="password"
+              autoComplete="new-password"
+              placeholder="至少 8 位新密码"
+              required
+              minLength={8}
+              value={newPassword}
+              onChange={(event) => setNewPassword(event.target.value)}
+            />
+          </label>
+          <label className="account-checkbox">
+            <input
+              type="checkbox"
+              checked={revokeOthers}
+              onChange={(event) => setRevokeOthers(event.target.checked)}
+            />
+            <span>同时下线其他已登录设备</span>
+          </label>
+        </div>
+
+        {message && <p className="inline-message">{message}</p>}
+
+        <div className="settings-actions">
+          <button className="primary-button" type="submit">
+            <Check size={16} /> 更新管理员密码
+          </button>
+        </div>
+      </form>
+
+      <section className="admin-panel">
+        <div className="panel-heading">
+          <div>
+            <p className="eyebrow">在线设备</p>
+            <h3>已登录会话（{sessions.length}）</h3>
+          </div>
+          <button
+            type="button"
+            className="text-button panel-toggle"
+            aria-expanded={sessionsOpen}
+            onClick={() => setSessionsOpen((current) => !current)}
+          >
+            {sessionsOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+            {sessionsOpen ? "收起会话" : "展开会话"}
+          </button>
+        </div>
+        {sessionsOpen &&
+          (sessions.length === 0 ? (
+            <p className="session-empty">当前未连接 Worker 会话接口，或仅处于本地演示模式。</p>
+          ) : (
+            <div className="session-list">
+              {sessions.map((session) => (
+                <div className="session-row" key={session.id}>
+                  <div>
+                    <strong>{session.current ? "当前设备" : "其他设备"}</strong>
+                    <div className="session-row__meta">
+                      {session.userAgent || "未知浏览器"} · 最近活跃 {session.lastSeenAt}
+                    </div>
+                  </div>
+                  {!session.current && (
+                    <button
+                      type="button"
+                      className="text-button text-button--muted"
+                      onClick={() =>
+                        void revokeAdminSession(session.id).then(() => refreshAccount())
+                      }
+                    >
+                      下线
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          ))}
+      </section>
     </div>
   );
 }

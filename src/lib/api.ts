@@ -6,9 +6,11 @@ export type DirectorySummary = {
   name: string;
   brand: string;
   logoUrl?: string;
+  coverImageUrl?: string;
   season: string;
   lookCount?: number;
   productCount?: number;
+  reviewIssueCount?: number;
   description?: string;
   status: "draft" | "processing" | "review" | "published" | "failed";
   shareSlug: string;
@@ -133,6 +135,20 @@ export function updateDirectory(id: string, input: Partial<DirectorySummary>) {
   });
 }
 
+export function uploadDirectoryLogo(directoryId: string, file: File) {
+  return apiFetch<DirectorySummary>(`/api/admin/directories/${directoryId}/logo`, {
+    method: "POST",
+    headers: { "Content-Type": file.type || "image/png" },
+    body: file,
+  });
+}
+
+export function deleteDirectoryLogo(directoryId: string) {
+  return apiFetch<DirectorySummary>(`/api/admin/directories/${directoryId}/logo`, {
+    method: "DELETE",
+  });
+}
+
 export function publishDirectory(id: string) {
   return apiFetch<{ slug: string; version: number }>(`/api/admin/directories/${id}/publish`, {
     method: "POST",
@@ -218,11 +234,204 @@ export function testAiProvider(id: string) {
   );
 }
 
+export type AdminUser = {
+  id: string;
+  email: string;
+  displayName: string;
+  role: string;
+  sessionId: string;
+};
+
+export type AdminSessionItem = {
+  id: string;
+  userAgent: string;
+  ipHint: string;
+  expiresAt: string;
+  lastSeenAt: string;
+  createdAt: string;
+  current: boolean;
+};
+
+export function adminLogin(email: string, password: string) {
+  return apiFetch<{ authenticated: boolean; user: AdminUser }>("/api/admin/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+}
+
+export function adminLogout() {
+  return apiFetch<{ ok: boolean }>("/api/admin/auth/logout", {
+    method: "POST",
+  });
+}
+
+export function getAdminSession() {
+  return apiFetch<{ authenticated: boolean; user: AdminUser }>("/api/admin/auth/me");
+}
+
+export function changeAdminPassword(input: {
+  currentPassword: string;
+  newPassword: string;
+  revokeOtherSessions?: boolean;
+}) {
+  return apiFetch<{ ok: boolean }>("/api/admin/auth/change-password", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+}
+
+export function listAdminSessions() {
+  return apiFetch<AdminSessionItem[]>("/api/admin/auth/sessions");
+}
+
+export function revokeAdminSession(id: string) {
+  return apiFetch<{ ok: boolean }>(`/api/admin/auth/sessions/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
+}
+
+export function createAdminUser(input: {
+  email: string;
+  displayName?: string;
+  password: string;
+}) {
+  return apiFetch<{ id: string; email: string; displayName: string; role: string }>(
+    "/api/admin/auth/users",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    },
+  );
+}
+
+export function exportDirectoryUrl(id: string) {
+  return `/api/admin/directories/${encodeURIComponent(id)}/export`;
+}
+
+export function updateLook(
+  id: string,
+  input: {
+    collectionName?: string;
+    productCodes?: string[];
+    excluded?: boolean;
+    sortOrder?: number;
+  },
+) {
+  return apiFetch<{ id: string; productCodes: string[] }>(
+    `/api/admin/looks/${encodeURIComponent(id)}`,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    },
+  );
+}
+
+export function replaceProductImage(id: string, file: Blob) {
+  return apiFetch<{ id: string; imageKey: string; imageUrl: string }>(
+    `/api/admin/products/${encodeURIComponent(id)}/image`,
+    {
+      method: "POST",
+      headers: { "Content-Type": file.type || "image/webp" },
+      body: file,
+    },
+  );
+}
+
+export function uploadAsset(key: string, blob: Blob, contentType = "image/webp") {
+  return apiFetch<{ key: string; url: string }>(
+    `/api/admin/assets/${key.split("/").map(encodeURIComponent).join("/")}`,
+    {
+      method: "PUT",
+      headers: { "Content-Type": contentType },
+      body: blob,
+    },
+  );
+}
+
+export function startImportJob(input: {
+  directoryId: string;
+  sourceDocumentId: string;
+  totalPages: number;
+  brandProfile?: Record<string, unknown>;
+}) {
+  return apiFetch<{ jobId: string; resumePage: number; totalPages: number }>(
+    "/api/admin/imports/start",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    },
+  );
+}
+
+export function submitImportPage(jobId: string, pageNumber: number, payload: unknown) {
+  return apiFetch<{ ok: boolean; pageNumber: number; nextPage: number }>(
+    `/api/admin/imports/${encodeURIComponent(jobId)}/pages/${pageNumber}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    },
+  );
+}
+
+export function finalizeImportJob(jobId: string) {
+  return apiFetch<{
+    ok: boolean;
+    status: string;
+    looksCount: number;
+    productsCount: number;
+    missingCodes: string[];
+  }>(`/api/admin/imports/${encodeURIComponent(jobId)}/finalize`, {
+    method: "POST",
+  });
+}
+
+export function analyzePageWithAi(input: {
+  imageBase64: string;
+  mimeType?: string;
+  pageNumber: number;
+  knownCodes?: string[];
+  pageHint?: string;
+}) {
+  return apiFetch<{
+    ok: boolean;
+    provider: "external" | "workers-ai" | "none";
+    pageKind?: "look" | "catalog" | "hybrid" | "other";
+    looks: Array<{
+      productCodes: string[];
+      box?: { x: number; y: number; width: number; height: number };
+    }>;
+    products: Array<{
+      code: string;
+      name?: string;
+      price?: number;
+      fabric?: string;
+      description?: string;
+      colors?: Array<{
+        name: string;
+        hex?: string;
+        swatchBox?: { x: number; y: number; width: number; height: number };
+      }>;
+      imageBox?: { x: number; y: number; width: number; height: number };
+    }>;
+    error?: string;
+  }>("/api/admin/ai/analyze-page", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+}
+
 export async function uploadPdfInChunks(
   file: File,
   directoryId: string,
   onProgress: (progress: number) => void,
-): Promise<{ uploadId: string; jobId: string }> {
+): Promise<{ uploadId: string; sourceDocumentId: string; jobId: string }> {
   const chunkSize = 4 * 1024 * 1024;
   const totalChunks = Math.ceil(file.size / chunkSize);
   const init = await apiFetch<{ uploadId: string }>("/api/admin/uploads/init", {
@@ -250,10 +459,14 @@ export async function uploadPdfInChunks(
     onProgress(Math.round(((index + 1) / totalChunks) * 82));
   }
 
-  const completed = await apiFetch<{ jobId: string }>(
+  const completed = await apiFetch<{ sourceDocumentId: string; jobId: string }>(
     `/api/admin/uploads/${init.uploadId}/complete`,
     { method: "POST" },
   );
   onProgress(88);
-  return { uploadId: init.uploadId, jobId: completed.jobId };
+  return {
+    uploadId: init.uploadId,
+    sourceDocumentId: completed.sourceDocumentId,
+    jobId: completed.jobId,
+  };
 }

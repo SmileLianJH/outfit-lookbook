@@ -65,10 +65,14 @@ export function extractProductFromCell(input: {
   category?: string;
 }): ExtractedCatalogProduct {
   const { code, codes, texts, images } = input;
+  const { columnLeft, columnRight, columnCenterX, maxCenterOffset } =
+    resolveProductColumnBounds(code, codes);
+  const cellLeft = Math.max(code.x - 32, columnLeft - 24);
+  const cellRight = Math.min(code.x + 125, columnRight);
   const cell = texts.filter(
     (item) =>
-      item.x >= code.x - 10 &&
-      item.x < code.x + 125 &&
+      item.x >= cellLeft &&
+      item.x < cellRight &&
       item.y < code.y - 2 &&
       item.y > code.y - 205,
   );
@@ -96,6 +100,9 @@ export function extractProductFromCell(input: {
   const fabricLine = findLine("面料");
   const priceLine = findLine("价格");
   const fabLine = findLine("FAB");
+  const descLine = ordered.find((line) =>
+    line.values.some((item) => /^说明[：:]?/.test(item.text)),
+  );
   const colorNames = (valueAfter(colorLine, "颜色") || "待确认颜色")
     .split(/\s*\/\s*/)
     .map((name) => name.trim())
@@ -117,7 +124,17 @@ export function extractProductFromCell(input: {
         .map((line) => valueAfter(line, "FAB"))
         .join("")
         .trim()
-    : "";
+    : descLine
+      ? ordered
+          .filter((line) => line.y <= descLine.y && line.y > code.y - 140)
+          .map((line) =>
+            line.values
+              .map((item) => item.text.replace(/^说明[：:]\s*/, ""))
+              .join(""),
+          )
+          .join("")
+          .trim()
+      : "";
 
   let priceText = valueAfter(priceLine, "价格");
   let priceMatch = priceText.match(/\d+(?:\.\d+)?/);
@@ -138,34 +155,44 @@ export function extractProductFromCell(input: {
     }
   }
 
-  const { columnLeft, columnRight, columnCenterX, maxCenterOffset } =
-    resolveProductColumnBounds(code, codes);
-  const productImages = images
-    .filter((image) => {
-      const centerX = image.x + image.width / 2;
-      return (
-        image.width >= 55 &&
-        image.width < 175 &&
-        image.height >= 80 &&
-        image.height < 190 &&
-        image.y >= code.y - 4 &&
-        image.y < code.y + 72 &&
-        image.y + image.height <= code.y + 210 &&
-        centerX >= columnLeft &&
-        centerX <= columnRight &&
-        Math.abs(centerX - columnCenterX) <= maxCenterOffset &&
-        image.x >= columnLeft - 8 &&
-        image.x + image.width <= columnRight + 8
-      );
-    })
-    .sort((a, b) => {
-      const scoreA =
-        Math.abs(a.x + a.width / 2 - columnCenterX) + Math.abs(a.y - (code.y + 15)) * 0.25;
-      const scoreB =
-        Math.abs(b.x + b.width / 2 - columnCenterX) + Math.abs(b.y - (code.y + 15)) * 0.25;
-      return scoreA - scoreB;
-    });
-  const imageBox = productImages[0] ?? null;
+  const hasCodeLabel = texts.some(
+    (item) =>
+      Math.abs(item.y - code.y) < 12 &&
+      item.x >= code.x - 45 &&
+      item.x <= code.x + 20 &&
+      /^(?:款号|货号|编号)[：:]?$/.test(item.text),
+  );
+  const filterSameColumnImages = (minOffsetY: number, maxOffsetY: number) =>
+    images
+      .filter((image) => {
+        const centerX = image.x + image.width / 2;
+        return (
+          image.width >= 44 &&
+          image.width < 175 &&
+          image.height >= 70 &&
+          image.height < 190 &&
+          image.y >= code.y + minOffsetY &&
+          image.y < code.y + maxOffsetY &&
+          image.y + image.height <= code.y + maxOffsetY + 150 &&
+          centerX >= columnLeft &&
+          centerX <= columnRight &&
+          Math.abs(centerX - columnCenterX) <= maxCenterOffset &&
+          image.x >= columnLeft - 8 &&
+          image.x + image.width <= columnRight + 8
+        );
+      })
+      .sort((a, b) => {
+        const scoreA =
+          Math.abs(a.x + a.width / 2 - columnCenterX) + Math.abs(a.y - (code.y + 15)) * 0.25;
+        const scoreB =
+          Math.abs(b.x + b.width / 2 - columnCenterX) + Math.abs(b.y - (code.y + 15)) * 0.25;
+        return scoreA - scoreB;
+      });
+
+  const primaryImages = filterSameColumnImages(-4, 72);
+  const labeledImages =
+    primaryImages.length === 0 && hasCodeLabel ? filterSameColumnImages(50, 165) : [];
+  const imageBox = (primaryImages[0] ?? labeledImages[0]) ?? null;
   const swatchBoxes = images
     .filter(
       (image) =>
@@ -191,4 +218,49 @@ export function extractProductFromCell(input: {
     imageBox,
     swatchBoxes,
   };
+}
+
+/**
+ * Snap a normalized [0..1] top-left AI bounding box onto the closest actual PDF image placement
+ * when their IoU meets the threshold, yielding crisp PDF-exact crop coordinates.
+ */
+export function snapNormalizedBoxToPlacement(
+  box: { x: number; y: number; width: number; height: number },
+  placements: ProductImageBox[],
+  pageWidth: number,
+  pageHeight: number,
+  minIoU = 0.45,
+): ProductImageBox | null {
+  if (placements.length === 0 || pageWidth <= 0 || pageHeight <= 0) return null;
+  const targetLeft = box.x * pageWidth;
+  const targetWidth = box.width * pageWidth;
+  const targetHeight = box.height * pageHeight;
+  const targetBottom = pageHeight - (box.y + box.height) * pageHeight;
+  const targetRight = targetLeft + targetWidth;
+  const targetTop = targetBottom + targetHeight;
+  const targetArea = Math.max(1, targetWidth * targetHeight);
+
+  let best: ProductImageBox | null = null;
+  let bestIoU = minIoU;
+
+  for (const placement of placements) {
+    const interW = Math.max(
+      0,
+      Math.min(targetRight, placement.x + placement.width) - Math.max(targetLeft, placement.x),
+    );
+    const interH = Math.max(
+      0,
+      Math.min(targetTop, placement.y + placement.height) - Math.max(targetBottom, placement.y),
+    );
+    const interArea = interW * interH;
+    if (interArea <= 0) continue;
+    const unionArea = targetArea + placement.width * placement.height - interArea;
+    const iou = interArea / Math.max(1, unionArea);
+    if (iou >= bestIoU) {
+      bestIoU = iou;
+      best = placement;
+    }
+  }
+
+  return best;
 }

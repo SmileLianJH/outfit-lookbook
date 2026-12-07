@@ -29,10 +29,11 @@ describe("管理员内容入口", () => {
     expect(screen.getByRole("button", { name: "查看商品" })).toHaveTextContent("169");
   });
 
-  it("目录使用 PDF 提取的品牌 Logo 并隐藏空占位说明", () => {
+  it("管理后台顶部不硬编码品牌 Logo，目录列表保留各自上传的品牌 Logo", () => {
     renderAdmin();
 
     expect(screen.queryByText("等待补充品牌说明与 PDF。")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("i-nlife")).not.toBeInTheDocument();
     expect(screen.getByRole("img", { name: "i-nufe 品牌 Logo" })).toBeInTheDocument();
     expect(screen.getAllByText("2026 秋季穿搭手册").length).toBeGreaterThan(0);
   });
@@ -310,7 +311,16 @@ describe("管理员内容入口", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     renderAdmin();
-    fireEvent.click(screen.getAllByRole("button", { name: "模型设置" })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: "设置" })[0]);
+    expect(screen.getByRole("heading", { name: "模型与密钥" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "修改密码" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /已登录会话/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "更新管理员密码" })).toBeInTheDocument();
+    // 已登录会话默认折叠，点击后展开
+    expect(screen.queryByText(/当前未连接 Worker 会话接口/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "展开会话" }));
+    expect(screen.getByText(/当前未连接 Worker 会话接口/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "收起会话" })).toBeInTheDocument();
     fireEvent.change(screen.getByPlaceholderText(/已保存/), {
       target: { value: "sk-development-key-1234" },
     });
@@ -333,5 +343,85 @@ describe("管理员内容入口", () => {
     expect(JSON.parse(String(saveCall?.[1]?.body))).toMatchObject({
       apiKey: "sk-development-key-1234",
     });
+  });
+
+  it("点击不同目录后顶部统计、分享站入口与复制链接跟随切换", async () => {
+    const writeText = vi.fn(async () => undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const path = String(input);
+      if (path === "/api/admin/directories") {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => [
+            {
+              id: "dir-1",
+              name: "i-nlife 秋季手册",
+              brand: "i-nlife",
+              season: "AUTUMN 2026",
+              status: "published",
+              shareSlug: "inlife-2026",
+              documentCount: 1,
+              lookCount: 8,
+              productCount: 19,
+              reviewIssueCount: 1,
+              updatedAt: new Date().toISOString(),
+            },
+            {
+              id: "dir-2",
+              name: "拉素 2026 秋季画册",
+              brand: "拉素",
+              season: "AUTUMN 2026",
+              status: "published",
+              shareSlug: "lasu-2026",
+              documentCount: 2,
+              lookCount: 25,
+              productCount: 64,
+              reviewIssueCount: 3,
+              updatedAt: new Date().toISOString(),
+            },
+          ],
+        } as Response;
+      }
+      return { ok: false, status: 404, json: async () => ({}) } as Response;
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    renderAdmin();
+
+    expect(
+      await screen.findByRole("heading", { level: 2, name: /i-nlife 秋季手册/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "查看穿搭" })).toHaveTextContent("8");
+    expect(screen.getByRole("link", { name: "进入分享站" })).toHaveAttribute(
+      "href",
+      "/s/inlife-2026",
+    );
+
+    const lasuRow = screen.getByRole("button", { name: /拉素 2026 秋季画册/ });
+    fireEvent.click(lasuRow);
+
+    expect(
+      screen.getByRole("heading", { level: 2, name: /拉素 2026 秋季画册/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "查看穿搭" })).toHaveTextContent("25");
+    expect(screen.getByRole("button", { name: "查看商品" })).toHaveTextContent("64");
+    expect(screen.getByRole("button", { name: "查看 PDF" })).toHaveTextContent("2");
+    expect(screen.getByRole("button", { name: "查看待校对" })).toHaveTextContent("3");
+    expect(screen.getByRole("link", { name: "进入分享站" })).toHaveAttribute(
+      "href",
+      "/s/lasu-2026",
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "复制链接" }));
+    await waitFor(() => {
+      expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/s/lasu-2026`);
+    });
+    expect(await screen.findByRole("button", { name: "已复制链接" })).toBeInTheDocument();
   });
 });

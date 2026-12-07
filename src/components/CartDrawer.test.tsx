@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { CartState } from "../domain/cart";
 import type { Product } from "../domain/types";
@@ -57,5 +57,24 @@ describe("购物清单商品信息", () => {
       "src",
       product.colors[0].swatchUrl,
     );
+  });
+
+  it("点击清空清单会触发 onClear 回调", () => {
+    const onClear = vi.fn();
+    render(
+      <CartDrawer
+        open
+        title="i-nlife 2026 秋"
+        cart={cart}
+        products={[product]}
+        onClose={vi.fn()}
+        onUpdate={vi.fn()}
+        onRemove={vi.fn()}
+        onClear={onClear}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "清空清单" }));
+    expect(onClear).toHaveBeenCalledTimes(1);
   });
 });

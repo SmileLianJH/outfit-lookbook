@@ -1,22 +1,44 @@
-import { Plus } from "lucide-react";
+import { Maximize2, Plus } from "lucide-react";
 import { formatCurrency } from "../domain/cart";
 import type { Product } from "../domain/types";
 
 export function ProductCard({
   product,
   onSelect,
+  onZoom,
 }: {
   product: Product;
   onSelect: () => void;
+  onZoom?: (product: Product) => void;
 }) {
   return (
     <article className="product-card">
-      <button className="product-card__image" onClick={onSelect} aria-label={`选择 ${product.name}`}>
-        <img src={product.imageUrl} alt={product.name ?? product.code} loading="lazy" />
-        <span className="product-card__arrow" aria-hidden="true">
-          <Plus size={17} data-action-icon="plus" />
-        </span>
-      </button>
+      <div className="product-card__media">
+        <button
+          type="button"
+          className="product-card__image"
+          onClick={onSelect}
+          aria-label={`选择 ${product.name}`}
+        >
+          <img src={product.imageUrl} alt={product.name ?? product.code} loading="lazy" />
+          <span className="product-card__arrow" aria-hidden="true">
+            <Plus size={17} data-action-icon="plus" />
+          </span>
+        </button>
+        {onZoom && (
+          <button
+            type="button"
+            className="product-card__zoom"
+            aria-label={`放大查看 ${product.name ?? product.code}`}
+            onClick={(event) => {
+              event.stopPropagation();
+              onZoom(product);
+            }}
+          >
+            <Maximize2 size={13} aria-hidden="true" />
+          </button>
+        )}
+      </div>
       <div className="product-card__details">
         <p className="product-card__code">{product.code}</p>
         <div className="product-card__heading">

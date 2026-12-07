@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { Product } from "../domain/types";
 import { ProductSheet } from "./ProductSheet";
@@ -29,5 +29,19 @@ describe("商品颜色选择", () => {
     );
 
     expect(screen.getByRole("button", { name: "本白" })).toHaveClass("is-selected");
+  });
+
+  it("在选款弹窗内点击商品图可放大查看全屏大图", async () => {
+    render(
+      <ProductSheet
+        product={product}
+        open
+        onClose={vi.fn()}
+        onAdd={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "放大查看 简洁圆领 T 恤" }));
+    expect(await screen.findByRole("dialog", { name: "大图预览" })).toBeInTheDocument();
   });
 });

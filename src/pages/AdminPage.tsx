@@ -1057,24 +1057,6 @@ export function AdminImport({
     };
   }, []);
 
-  useEffect(() => {
-    const activeDocument = documents.find((document) =>
-      ["queued", "processing"].includes(document.latestJob?.status ?? ""),
-    );
-    if (
-      activeDocument?.latestJob &&
-      pollingJobIdRef.current !== activeDocument.latestJob.id
-    ) {
-      startJobPolling(activeDocument.latestJob.id, {
-        status:
-          activeDocument.latestJob.status === "queued" ? "queued" : "processing",
-        processedPages: activeDocument.latestJob.processedPages,
-        totalPages: activeDocument.latestJob.totalPages,
-        checkpointLabel: activeDocument.latestJob.checkpointLabel,
-      });
-    }
-  }, [documents]);
-
   function selectPdfFile(nextFile: File | null) {
     setFile(nextFile);
     setPreflight(null);
@@ -1102,22 +1084,19 @@ export function AdminImport({
       setPreflight(result.preflight);
       setStatus("idle");
       setProgress(100);
+      setMessage(
+        `导入完成，共解析 ${result.preflight.totalPages} 页，可前往「内容查看」校对并发布。`,
+      );
       await Promise.all([refreshDocuments(), onDirectoriesChanged()]);
     } catch (error) {
-      try {
-        const fallback = await uploadPdfInChunks(file, directoryId, setProgress);
-        setProgress(92);
-        await refreshDocuments();
-        await onDirectoriesChanged();
-        startJobPolling(fallback.jobId);
-      } catch {
-        setStatus("error");
-        setMessage(
-          error instanceof Error
-            ? `${error.message}。本地演示模式不会上传文件。`
-            : "上传失败",
-        );
-      }
+      setStatus("error");
+      const detail = error instanceof Error ? error.message : "上传或解析中断";
+      setMessage(
+        DEMO_MODE && directoryId === "demo-directory"
+          ? `${detail}（当前为本地演示目录，不会上传真实文件）。`
+          : `解析或上传中断：${detail}。请保持页面在前台并检查网络后重试；若下方已生成中断记录，可先删除再重新上传。`,
+      );
+      await refreshDocuments().catch(() => undefined);
     }
   }
 
@@ -1248,7 +1227,7 @@ export function AdminImport({
         <section className="processing-card">
           <div className="processing-card__heading">
             <LoaderCircle size={18} className="spin" />
-            <strong>{status === "uploading" ? "正在分片上传" : "后台自动识别中"}</strong>
+            <strong>{status === "uploading" ? "正在分片上传 PDF" : "正在逐页解析与上传图片"}</strong>
             <span>{progress}%</span>
           </div>
           <div className="progress-track">
@@ -1256,8 +1235,8 @@ export function AdminImport({
           </div>
           <p>
             {status === "processing"
-              ? "正在拆分穿搭与商品，完成后会出现在校对页。"
-              : "每片约 4MB，可安全处理大文件。"}
+              ? "解析在浏览器当前标签页进行，请保持页面在前台直到 100% 完成。"
+              : "每片约 4MB，已开启断网自动重试，请保持页面开启。"}
           </p>
         </section>
       )}
@@ -1272,26 +1251,33 @@ export function AdminImport({
         <section className="document-review-panel">
           <div className="document-review-panel__heading">
             <p className="eyebrow">最近上传</p>
-            <h3>PDF 与后台任务</h3>
-            <p>任务在后台继续运行，切换页面不会中断。</p>
+            <h3>PDF 与导入记录</h3>
+            <p>解析在浏览器前台逐页执行；若曾因断网或切页中断，可直接删除旧记录后重新上传。</p>
           </div>
           <div className="document-review-list">
             {documents.map((document) => {
               const job = document.latestJob;
+              const isActivelyRunning = status === "uploading" || status === "processing";
+              const isStaleInterrupted =
+                !isActivelyRunning &&
+                (job?.status === "processing" || job?.status === "queued");
               const jobLabel =
                 job?.status === "review"
                   ? "处理完成"
                   : job?.status === "failed"
                     ? "处理失败"
-                    : job?.status === "processing"
-                      ? `处理中 ${job.processedPages}/${job.totalPages || "?"} 页`
-                      : job?.status === "queued"
-                        ? "等待后台处理"
-                        : "已上传";
+                    : isStaleInterrupted
+                      ? `解析中断 ${job?.processedPages ?? 0}/${job?.totalPages || "?"} 页（可删除重传）`
+                      : job?.status === "processing"
+                        ? `处理中 ${job.processedPages}/${job.totalPages || "?"} 页`
+                        : job?.status === "queued"
+                          ? "等待处理"
+                          : "已上传";
               const checkpointLabel =
                 job?.checkpointLabel &&
                 job.status !== "review" &&
-                job.status !== "failed"
+                job.status !== "failed" &&
+                !isStaleInterrupted
                   ? ` · ${job.checkpointLabel}`
                   : "";
               return (
@@ -1319,7 +1305,7 @@ export function AdminImport({
                       <button
                         className="text-button"
                         onClick={() => void reprocess(document)}
-                        disabled={status === "processing"}
+                        disabled={isActivelyRunning}
                       >
                         重新处理
                       </button>
@@ -1327,11 +1313,7 @@ export function AdminImport({
                     <button
                       className="text-button text-button--danger"
                       onClick={() => setDeleteConfirmId(document.id)}
-                      disabled={
-                        deletingId === document.id ||
-                        job?.status === "queued" ||
-                        job?.status === "processing"
-                      }
+                      disabled={deletingId === document.id || isActivelyRunning}
                     >
                       删除 PDF
                     </button>

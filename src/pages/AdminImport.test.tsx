@@ -133,4 +133,60 @@ describe("PDF 后台任务列表", () => {
       ),
     ).toBe(false);
   });
+
+  it("中断的 processing 记录不会锁死页面，允许直接删除 PDF 重传", async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const path = String(input);
+      if (path === "/api/admin/directories/directory-1/documents") {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => [
+            {
+              id: "document-stalled",
+              directoryId: "directory-1",
+              fileName: "i-nlife26秋穿搭手册.pdf",
+              byteSize: 11.9 * 1024 * 1024,
+              pageCount: 72,
+              createdAt: new Date().toISOString(),
+              latestJob: {
+                id: "job-stalled",
+                status: "processing",
+                processedPages: 46,
+                totalPages: 72,
+                message: null,
+                resumePage: 47,
+                resumeLookIndex: 0,
+                checkpointLabel: "第 46 页已完成",
+              },
+            },
+          ],
+        } as Response;
+      }
+      return { ok: true, status: 200, json: async () => [] } as Response;
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(
+      <AdminImport
+        directories={[
+          {
+            id: "directory-1",
+            name: "i-nlife26秋穿搭手册",
+            brand: "i-nlife",
+            season: "AUTUMN 2026",
+            status: "processing",
+            shareSlug: "share-1",
+            documentCount: 1,
+            updatedAt: new Date().toISOString(),
+          },
+        ]}
+        onDirectoriesChanged={async () => undefined}
+      />,
+    );
+
+    expect(await screen.findByText(/解析中断 46\/72 页/)).toBeInTheDocument();
+    const deleteBtn = screen.getByRole("button", { name: "删除 PDF" });
+    expect(deleteBtn).toBeEnabled();
+  });
 });

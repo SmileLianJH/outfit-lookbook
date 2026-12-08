@@ -359,14 +359,40 @@ export function replaceProductImage(id: string, file: Blob) {
   );
 }
 
+async function retryTransient<T>(
+  operation: () => Promise<T>,
+  maxAttempts = 3,
+  baseDelayMs = 800,
+): Promise<T> {
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    try {
+      return await operation();
+    } catch (error) {
+      lastError = error;
+      const msg = error instanceof Error ? error.message : String(error);
+      // Do not retry auth or validation errors (400/401/403/404)
+      if (/请求失败：40[0134]/.test(msg) || /未登录|无权限|不存在/.test(msg)) {
+        throw error;
+      }
+      if (attempt < maxAttempts) {
+        await new Promise((resolve) => setTimeout(resolve, baseDelayMs * attempt));
+      }
+    }
+  }
+  throw lastError;
+}
+
 export function uploadAsset(key: string, blob: Blob, contentType = "image/webp") {
-  return apiFetch<{ key: string; url: string }>(
-    `/api/admin/assets/${key.split("/").map(encodeURIComponent).join("/")}`,
-    {
-      method: "PUT",
-      headers: { "Content-Type": contentType },
-      body: blob,
-    },
+  return retryTransient(() =>
+    apiFetch<{ key: string; url: string }>(
+      `/api/admin/assets/${key.split("/").map(encodeURIComponent).join("/")}`,
+      {
+        method: "PUT",
+        headers: { "Content-Type": contentType },
+        body: blob,
+      },
+    ),
   );
 }
 
@@ -376,37 +402,43 @@ export function startImportJob(input: {
   totalPages: number;
   brandProfile?: Record<string, unknown>;
 }) {
-  return apiFetch<{ jobId: string; resumePage: number; totalPages: number }>(
-    "/api/admin/imports/start",
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(input),
-    },
+  return retryTransient(() =>
+    apiFetch<{ jobId: string; resumePage: number; totalPages: number }>(
+      "/api/admin/imports/start",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(input),
+      },
+    ),
   );
 }
 
 export function submitImportPage(jobId: string, pageNumber: number, payload: unknown) {
-  return apiFetch<{ ok: boolean; pageNumber: number; nextPage: number }>(
-    `/api/admin/imports/${encodeURIComponent(jobId)}/pages/${pageNumber}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    },
+  return retryTransient(() =>
+    apiFetch<{ ok: boolean; pageNumber: number; nextPage: number }>(
+      `/api/admin/imports/${encodeURIComponent(jobId)}/pages/${pageNumber}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      },
+    ),
   );
 }
 
 export function finalizeImportJob(jobId: string) {
-  return apiFetch<{
-    ok: boolean;
-    status: string;
-    looksCount: number;
-    productsCount: number;
-    missingCodes: string[];
-  }>(`/api/admin/imports/${encodeURIComponent(jobId)}/finalize`, {
-    method: "POST",
-  });
+  return retryTransient(() =>
+    apiFetch<{
+      ok: boolean;
+      status: string;
+      looksCount: number;
+      productsCount: number;
+      missingCodes: string[];
+    }>(`/api/admin/imports/${encodeURIComponent(jobId)}/finalize`, {
+      method: "POST",
+    }),
+  );
 }
 
 export function analyzePageWithAi(input: {
@@ -466,13 +498,15 @@ export async function uploadPdfInChunks(
 
   for (let index = 0; index < totalChunks; index += 1) {
     const chunk = file.slice(index * chunkSize, (index + 1) * chunkSize);
-    await apiFetch<{ received: number }>(
-      `/api/admin/uploads/${init.uploadId}/chunks/${index}`,
-      {
-        method: "PUT",
-        headers: { "Content-Type": "application/octet-stream" },
-        body: chunk,
-      },
+    await retryTransient(() =>
+      apiFetch<{ received: number }>(
+        `/api/admin/uploads/${init.uploadId}/chunks/${index}`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/octet-stream" },
+          body: chunk,
+        },
+      ),
     );
     onProgress(Math.round(((index + 1) / totalChunks) * 82));
   }

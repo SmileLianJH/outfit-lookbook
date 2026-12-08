@@ -59,6 +59,7 @@ import {
   type AdminSessionItem,
   type AdminUser,
   type AiProviderInput,
+  type AiProviderView,
   type DirectorySummary,
   type SourceDocumentSummary,
   type ReviewIssue,
@@ -892,6 +893,7 @@ export function AdminImport({
     selectedDirectoryId || directories[0]?.id || "",
   );
   const [documents, setDocuments] = useState<SourceDocumentSummary[]>([]);
+  const [activeProvider, setActiveProvider] = useState<AiProviderView | null>(null);
   const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState<"idle" | "uploading" | "processing" | "error">("idle");
   const [message, setMessage] = useState("");
@@ -1037,6 +1039,25 @@ export function AdminImport({
   }, [directoryId]);
 
   useEffect(() => {
+    let mounted = true;
+    void listAiProviders()
+      .then((list) => {
+        if (!mounted) return;
+        const configured =
+          list.find((item) => item.enabled && item.keyHint) ??
+          list.find((item) => item.keyHint) ??
+          null;
+        setActiveProvider(configured);
+      })
+      .catch(() => {
+        if (mounted) setActiveProvider(null);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
     const activeDocument = documents.find((document) =>
       ["queued", "processing"].includes(document.latestJob?.status ?? ""),
     );
@@ -1168,22 +1189,55 @@ export function AdminImport({
           </div>
           <div>
             <span>识别策略</span>
-            <strong>DeepSeek OCR 优先 · 视觉模型兜底</strong>
+            <strong>
+              {activeProvider?.ocrMode === "vision"
+                ? "视觉模型优先 · 异常页兜底"
+                : activeProvider?.ocrMode === "disabled"
+                  ? "仅本地矢量解析（已关闭视觉模型）"
+                  : "本地矢量解析优先 · 视觉模型兜底"}
+            </strong>
           </div>
           <div>
             <span>当前模型配置</span>
-            <strong>Cloudflare Workers AI 免费视觉兜底 · 可接外部模型</strong>
+            <strong>
+              {activeProvider?.keyHint
+                ? `${activeProvider.label} · ${activeProvider.model}${
+                    activeProvider.lastTestedAt ? "（已验证）" : "（已配置）"
+                  }`
+                : "Cloudflare Workers AI 免费视觉兜底（未配置外部模型）"}
+            </strong>
           </div>
           {preflight && (
             <div>
               <span>3秒本地预检</span>
               <strong>
-                共 {preflight.totalPages} 页 · 独立穿搭 {preflight.counts.separate_look} / 目录{" "}
-                {preflight.counts.separate_catalog} / 混排 {preflight.counts.hybrid_spread} / 需视觉{" "}
-                {preflight.estimatedAiPages} 页
-                {preflight.sampleCodes.length > 0
-                  ? ` · 样例货号: ${preflight.sampleCodes.slice(0, 4).join("、")}`
-                  : ""}
+                {(() => {
+                  const parts: string[] = [`共 ${preflight.totalPages} 页`];
+                  const layoutParts: string[] = [];
+                  if (preflight.counts.separate_look > 0) {
+                    layoutParts.push(`穿搭页 ${preflight.counts.separate_look}`);
+                  }
+                  if (preflight.counts.separate_catalog > 0) {
+                    layoutParts.push(`商品目录页 ${preflight.counts.separate_catalog}`);
+                  }
+                  if (preflight.counts.hybrid_spread > 0) {
+                    layoutParts.push(`混排页 ${preflight.counts.hybrid_spread}`);
+                  }
+                  const miscPages = preflight.counts.cover + preflight.counts.guide;
+                  if (miscPages > 0) {
+                    layoutParts.push(`封面/导览 ${miscPages}`);
+                  }
+                  if (layoutParts.length > 0) parts.push(layoutParts.join(" / "));
+                  parts.push(
+                    preflight.estimatedAiPages > 0
+                      ? `需视觉识别 ${preflight.estimatedAiPages} 页`
+                      : "矢量文字版 · 本地精确解析（无需消耗视觉额度）",
+                  );
+                  if (preflight.sampleCodes.length > 0) {
+                    parts.push(`样例货号：${preflight.sampleCodes.slice(0, 4).join("、")}`);
+                  }
+                  return parts.join(" · ");
+                })()}
               </strong>
             </div>
           )}

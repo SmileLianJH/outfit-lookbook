@@ -321,12 +321,56 @@ uploadRoutes.delete("/documents/:id", async (c) => {
   )
     .bind(doc.directory_id)
     .first<{ count: number }>();
+  const remainingDocuments = remaining?.count ?? 0;
+
+  if (remainingDocuments === 0) {
+    const { results: dirProducts } = await c.env.DB.prepare(
+      "SELECT image_key FROM products WHERE directory_id = ?",
+    )
+      .bind(doc.directory_id)
+      .all<{ image_key: string }>();
+    const { results: dirSwatches } = await c.env.DB.prepare(
+      `SELECT c.swatch_key
+       FROM product_colors c
+       JOIN products p ON p.id = c.product_id
+       WHERE p.directory_id = ?`,
+    )
+      .bind(doc.directory_id)
+      .all<{ swatch_key: string }>();
+
+    const orphanMediaKeys = Array.from(
+      new Set([
+        ...dirProducts.map((p) => p.image_key).filter(Boolean).map((k) => `media/${k}`),
+        ...dirSwatches.map((s) => s.swatch_key).filter(Boolean).map((k) => `media/${k}`),
+      ]),
+    );
+    if (orphanMediaKeys.length > 0) {
+      try {
+        for (let i = 0; i < orphanMediaKeys.length; i += 500) {
+          await c.env.MEDIA_BUCKET.delete(orphanMediaKeys.slice(i, i + 500));
+        }
+      } catch (cause) {
+        cleanupWarnings.push(
+          cause instanceof Error ? cause.message : "商品与色卡 R2 图片清理部分失败",
+        );
+      }
+    }
+
+    await c.env.DB.prepare("DELETE FROM products WHERE directory_id = ?")
+      .bind(doc.directory_id)
+      .run();
+    await c.env.DB.prepare(
+      "UPDATE directories SET status = 'draft', updated_at = datetime('now') WHERE id = ?",
+    )
+      .bind(doc.directory_id)
+      .run();
+  }
 
   return c.json({
     deleted: true,
     documentId: doc.id,
     fileName: doc.file_name,
-    remainingDocuments: remaining?.count ?? 0,
+    remainingDocuments,
     cleanupWarnings,
   });
 });

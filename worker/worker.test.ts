@@ -588,5 +588,37 @@ describe("Cloudflare Worker V2 API 集成测试", () => {
     expect(aiJson.provider).toBe("workers-ai");
     expect(aiJson.looks).toHaveLength(1);
     expect(aiRunMock).toHaveBeenCalledTimes(1);
+
+    // Deleting the last PDF in a directory should also clear products, colors, and R2 product/swatch media
+    const deleteDocRes = await app.fetch(
+      new Request(`https://lookbook.workers.dev/api/admin/documents/${sourceDocumentId}`, {
+        method: "DELETE",
+        headers: authHeaders,
+      }),
+      env,
+    );
+    expect(deleteDocRes.status).toBe(200);
+    const deleteDocJson = (await deleteDocRes.json()) as {
+      deleted: boolean;
+      remainingDocuments: number;
+    };
+    expect(deleteDocJson.deleted).toBe(true);
+    expect(deleteDocJson.remainingDocuments).toBe(0);
+    expect(r2Store.has(`media/${swatchUploaded.swatchKey}`)).toBe(false);
+
+    const reviewAfterDelete = await app.fetch(
+      new Request(
+        `https://lookbook.workers.dev/api/admin/directories/${directory.id}/review`,
+        { headers: { Cookie: cookie } },
+      ),
+      env,
+    );
+    expect(reviewAfterDelete.status).toBe(200);
+    const reviewAfterDeleteJson = (await reviewAfterDelete.json()) as {
+      looks: unknown[];
+      products: unknown[];
+    };
+    expect(reviewAfterDeleteJson.looks).toHaveLength(0);
+    expect(reviewAfterDeleteJson.products).toHaveLength(0);
   });
 });

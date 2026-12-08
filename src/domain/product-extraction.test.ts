@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { extractProductFromCell, snapNormalizedBoxToPlacement } from "./product-extraction";
+import {
+  extractCategoriesByCode,
+  extractProductFromCell,
+  snapNormalizedBoxToPlacement,
+} from "./product-extraction";
 
 describe("商品单元格解析", () => {
   it("从货号附近颜色、面料、价格与说明生成商品字段", () => {
@@ -168,5 +172,32 @@ describe("商品单元格解析", () => {
 
     expect(product.swatchBoxes).toHaveLength(2);
     expect(product.colorNames).toEqual(["牛仔蓝", "待确认颜色 2"]);
+  });
+
+  it("从穿搭页提取货号正上方或同行前缀的品类名称并忽略字段标签", () => {
+    const map = extractCategoriesByCode([
+      {
+        kind: "separate_look",
+        items: [
+          { text: "毛衣", x: 120, y: 210 },
+          { text: "A66BM8005", x: 120, y: 198 },
+          { text: "马甲", x: 120, y: 180 },
+          { text: "V66BB8358", x: 120, y: 168 },
+          { text: "外套：Q67AK8089", x: 300, y: 198 },
+        ],
+      },
+      {
+        kind: "separate_catalog",
+        items: [
+          { text: "款号", x: 100, y: 510 },
+          { text: "A66BM8010", x: 100, y: 498 },
+        ],
+      },
+    ]);
+
+    expect(map.get("A66BM8005")).toBe("毛衣");
+    expect(map.get("V66BB8358")).toBe("马甲");
+    expect(map.get("Q67AK8089")).toBe("外套");
+    expect(map.get("A66BM8010")).toBeUndefined();
   });
 });

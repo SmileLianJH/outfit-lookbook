@@ -3,6 +3,7 @@ import { buildLookPanels, extractProductCodes } from "../domain/catalog";
 import { extractHybridSpread } from "../domain/hybrid-extraction";
 import { extractImagePlacements } from "../domain/pdf-layout";
 import {
+  extractCategoriesByCode,
   extractProductFromCell,
   snapNormalizedBoxToPlacement,
   type ProductImageBox,
@@ -270,6 +271,7 @@ export async function ingestPdfInBrowser(input: {
   try {
     input.onProgress({ percent: 4, message: "正在扫描 PDF 版式与货号特征…" });
     const scan = await scanAllPages(documentHandle);
+    const categoryByCode = extractCategoriesByCode(scan.pages, scan.skuProfile);
     const preflight: PdfPreflightSummary = {
       fileName: input.file.name,
       totalPages: scan.totalPages,
@@ -387,6 +389,7 @@ export async function ingestPdfInBrowser(input: {
             codes: positions,
             texts: pageMeta.items,
             images: pageMeta.images,
+            category: categoryByCode.get(pos.code),
           });
           const imageKey = `products/${jobId}/${extracted.code}-${pageNumber}.webp`;
           const prodBlob = extracted.imageBox

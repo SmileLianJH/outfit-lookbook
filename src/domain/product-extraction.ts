@@ -1,3 +1,6 @@
+import type { DocumentSkuProfile } from "./sku";
+import { extractProductCodes } from "./catalog";
+
 export type PositionedText = {
   text: string;
   x: number;
@@ -279,4 +282,72 @@ export function snapNormalizedBoxToPlacement(
   }
 
   return best;
+}
+
+const IGNORED_CATEGORY_LABELS = /^(?:款号|货号|编号|颜色|面料|价格|说明|FAB|尺码|系列|目录)[：:]?$/i;
+
+function cleanCategoryCandidate(raw: string): string | null {
+  const cleaned = raw.replace(/[：:]\s*$/, "").trim();
+  if (!cleaned || cleaned.length > 16) return null;
+  if (IGNORED_CATEGORY_LABELS.test(cleaned)) return null;
+  if (/^[\d.,¥￥/%+\-\s]+$/.test(cleaned)) return null;
+  return cleaned;
+}
+
+/**
+ * Build a map from product code to garment category/name by scanning look/spread pages
+ * for inline prefixes (e.g. "外套：1LCJHH6087") or labels placed directly above the code
+ * (e.g. "毛衣" above "A66BM8005" on i-nlife look pages).
+ */
+export function extractCategoriesByCode(
+  pages: Array<{ items: PositionedText[]; kind?: string }>,
+  skuProfile?: DocumentSkuProfile,
+): Map<string, string> {
+  const categoryByCode = new Map<string, string>();
+  const prioritized = [
+    ...pages.filter((p) => p.kind === "separate_look" || p.kind === "hybrid_spread"),
+    ...pages.filter((p) => p.kind !== "separate_look" && p.kind !== "hybrid_spread"),
+  ];
+
+  for (const page of prioritized) {
+    const items = page.items.filter((item) => item.text.trim().length > 0);
+    for (const item of items) {
+      const codes = extractProductCodes(item.text, skuProfile);
+      for (const code of codes) {
+        if (categoryByCode.has(code)) continue;
+
+        const idx = item.text.toUpperCase().indexOf(code);
+        if (idx > 0) {
+          const prefix = item.text.slice(0, idx);
+          const inlineMatch = prefix.match(/([^\s：:]{1,12})\s*[：:]\s*$/);
+          const cleanedInline = inlineMatch ? cleanCategoryCandidate(inlineMatch[1]) : null;
+          if (cleanedInline) {
+            categoryByCode.set(code, cleanedInline);
+            continue;
+          }
+        }
+
+        const above = items
+          .filter((entry) => {
+            if (extractProductCodes(entry.text, skuProfile).length > 0) return false;
+            const dy = entry.y - item.y;
+            const dx = Math.abs(entry.x - item.x);
+            return dy > 3 && dy < 22 && dx < 45 && cleanCategoryCandidate(entry.text) !== null;
+          })
+          .sort(
+            (a, b) =>
+              Math.abs(a.x - item.x) +
+              (a.y - item.y) * 0.5 -
+              (Math.abs(b.x - item.x) + (b.y - item.y) * 0.5),
+          )[0];
+
+        const cleanedAbove = above ? cleanCategoryCandidate(above.text) : null;
+        if (cleanedAbove) {
+          categoryByCode.set(code, cleanedAbove);
+        }
+      }
+    }
+  }
+
+  return categoryByCode;
 }

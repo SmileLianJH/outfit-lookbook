@@ -3,7 +3,7 @@
   "name": "outfit-lookbook",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-06",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": ["nodejs_compat", "fetch_redirect_error"],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
@@ -14,7 +14,7 @@
     {
       "binding": "DB",
       "database_name": "outfit-lookbook-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "bb0b4d97-6848-49a6-b686-f026cdc58c3e",
       "migrations_dir": "migrations"
     }
   ],

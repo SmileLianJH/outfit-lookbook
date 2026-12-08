@@ -199,13 +199,31 @@ export function getDirectoryReview(id: string) {
 
 export function updateProduct(
   id: string,
-  input: Pick<Product, "name" | "priceCents" | "fabric" | "description">,
+  input: Pick<Product, "name" | "priceCents" | "fabric" | "description"> & {
+    colors?: Array<{
+      id?: string;
+      name: string;
+      swatchKey?: string;
+      swatchUrl?: string;
+    }>;
+  },
 ) {
   return apiFetch<Product>(`/api/admin/products/${id}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
   });
+}
+
+export function uploadProductSwatch(id: string, file: Blob) {
+  return apiFetch<{ swatchKey: string; swatchUrl: string }>(
+    `/api/admin/products/${encodeURIComponent(id)}/swatch`,
+    {
+      method: "POST",
+      headers: { "Content-Type": file.type || "image/png" },
+      body: file,
+    },
+  );
 }
 
 export function resolveReviewIssue(id: string) {

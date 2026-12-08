@@ -427,10 +427,69 @@ describe("Cloudflare Worker V2 API 集成测试", () => {
     );
     const reviewData = (await reviewRes.json()) as {
       looks: Array<{ id: string }>;
-      products: Array<{ id: string }>;
+      products: Array<{ id: string; colors: Array<{ id: string; name: string; swatchUrl: string }> }>;
     };
     const productId = reviewData.products[0].id;
     const lookId = reviewData.looks[0].id;
+
+    const swatchUploadRes = await app.fetch(
+      new Request(`https://lookbook.workers.dev/api/admin/products/${productId}/swatch`, {
+        method: "POST",
+        headers: { ...authHeaders, "Content-Type": "image/png" },
+        body: new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]),
+      }),
+      env,
+    );
+    expect(swatchUploadRes.status).toBe(200);
+    const swatchUploaded = (await swatchUploadRes.json()) as {
+      swatchKey: string;
+      swatchUrl: string;
+    };
+    expect(swatchUploaded.swatchKey).toMatch(/^swatches\/manual\/1LCJHH6087-/);
+    expect(r2Store.has(`media/${swatchUploaded.swatchKey}`)).toBe(true);
+
+    const existingColorId = reviewData.products[0].colors[0].id;
+    const patchColorsRes = await app.fetch(
+      new Request(`https://lookbook.workers.dev/api/admin/products/${productId}`, {
+        method: "PATCH",
+        headers: { ...authHeaders, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          colors: [
+            { id: existingColorId, name: "极夜黑" },
+            { name: "牛仔蓝", swatchKey: swatchUploaded.swatchKey },
+          ],
+        }),
+      }),
+      env,
+    );
+    expect(patchColorsRes.status).toBe(200);
+    const patchedProduct = (await patchColorsRes.json()) as {
+      colors: Array<{ id: string; name: string; swatchUrl: string }>;
+    };
+    expect(patchedProduct.colors.map((c) => c.name)).toEqual(["极夜黑", "牛仔蓝"]);
+
+    const reviewAfterColorPatch = await app.fetch(
+      new Request(
+        `https://lookbook.workers.dev/api/admin/directories/${directory.id}/review`,
+        { headers: { Cookie: cookie } },
+      ),
+      env,
+    );
+    const reviewAfterJson = (await reviewAfterColorPatch.json()) as {
+      products: Array<{ id: string; colors: Array<{ name: string; swatchUrl: string }> }>;
+    };
+    expect(reviewAfterJson.products[0].colors).toEqual([
+      {
+        id: expect.any(String),
+        name: "极夜黑",
+        swatchUrl: "/media/swatches/job1/1LCJHH6087-0.webp",
+      },
+      {
+        id: expect.any(String),
+        name: "牛仔蓝",
+        swatchUrl: swatchUploaded.swatchUrl,
+      },
+    ]);
 
     const replaceImgRes = await app.fetch(
       new Request(`https://lookbook.workers.dev/api/admin/products/${productId}/image`, {

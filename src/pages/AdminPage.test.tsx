@@ -424,4 +424,28 @@ describe("管理员内容入口", () => {
     });
     expect(await screen.findByRole("button", { name: "已复制链接" })).toBeInTheDocument();
   });
+
+  it("Q67AK8089 显示双色卡并支持在编辑单品弹窗中增删颜色", () => {
+    renderAdmin();
+    fireEvent.click(screen.getByRole("button", { name: "查看商品" }));
+    fireEvent.click(screen.getByRole("button", { name: /Q67AK8089/ }));
+
+    expect(screen.getByRole("img", { name: "米白色卡" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "牛仔蓝色卡" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /添加颜色/ }));
+    fireEvent.change(screen.getByPlaceholderText("输入颜色名称，如：牛仔蓝"), {
+      target: { value: "焦糖棕" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "添加" }));
+    expect(screen.getByText("焦糖棕")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "删除颜色 米白" }));
+    expect(screen.queryByText("米白")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "保存校对" }));
+    fireEvent.click(screen.getByRole("button", { name: /Q67AK8089/ }));
+    expect(screen.getByText("焦糖棕")).toBeInTheDocument();
+    expect(screen.queryByText("米白")).not.toBeInTheDocument();
+  });
 });

@@ -3,11 +3,19 @@ import { z } from "zod";
 import { requireAdmin } from "../lib/auth";
 import type { WorkerEnv } from "../lib/types";
 
+const productColorPatchSchema = z.object({
+  id: z.string().max(120).optional(),
+  name: z.string().trim().min(1).max(60),
+  swatchKey: z.string().max(300).optional(),
+  swatchUrl: z.string().max(400).optional(),
+});
+
 const productPatchSchema = z.object({
   name: z.string().max(160).optional(),
   priceCents: z.number().int().min(0).optional(),
   fabric: z.string().max(1000).optional(),
   description: z.string().max(4000).optional(),
+  colors: z.array(productColorPatchSchema).max(20).optional(),
 });
 
 const lookPatchSchema = z.object({
@@ -196,6 +204,47 @@ reviewRoutes.patch("/products/:id", async (c) => {
     )
     .run();
 
+  if (parsed.data.colors !== undefined) {
+    const { results: existingColors } = await c.env.DB.prepare(
+      "SELECT id, swatch_key FROM product_colors WHERE product_id = ?",
+    )
+      .bind(id)
+      .all<{ id: string; swatch_key: string }>();
+    const existingSwatchById = new Map(
+      existingColors.map((row) => [row.id, row.swatch_key]),
+    );
+
+    const normalizeSwatchKey = (raw?: string) => {
+      if (!raw) return undefined;
+      const trimmed = raw.trim().replace(/^\/media\//, "");
+      if (!trimmed || trimmed.includes("..") || trimmed.startsWith("/") || trimmed.startsWith("data:")) {
+        return undefined;
+      }
+      return trimmed;
+    };
+
+    await c.env.DB.prepare("DELETE FROM product_colors WHERE product_id = ?")
+      .bind(id)
+      .run();
+
+    for (let index = 0; index < parsed.data.colors.length; index += 1) {
+      const item = parsed.data.colors[index];
+      const swatchKey =
+        normalizeSwatchKey(item.swatchKey) ??
+        normalizeSwatchKey(item.swatchUrl) ??
+        (item.id ? existingSwatchById.get(item.id) : undefined) ??
+        String(current.image_key ?? "");
+      const colorId =
+        item.id && existingSwatchById.has(item.id) ? item.id : crypto.randomUUID();
+      await c.env.DB.prepare(
+        `INSERT INTO product_colors (id, product_id, name, swatch_key, sort_order)
+         VALUES (?, ?, ?, ?, ?)`,
+      )
+        .bind(colorId, id, item.name.trim(), swatchKey, index)
+        .run();
+    }
+  }
+
   await c.env.DB.prepare(
     `INSERT INTO admin_audit_log (id, actor_id, action, target_type, target_id, changed_fields_json)
      VALUES (?, ?, 'update', 'product', ?, ?)`,
@@ -206,8 +255,51 @@ reviewRoutes.patch("/products/:id", async (c) => {
   const updated = await c.env.DB.prepare("SELECT * FROM products WHERE id = ?")
     .bind(id)
     .first<Record<string, unknown>>();
+  const { results: updatedColors } = await c.env.DB.prepare(
+    `SELECT id, name, swatch_key FROM product_colors WHERE product_id = ? ORDER BY sort_order ASC`,
+  )
+    .bind(id)
+    .all<{ id: string; name: string; swatch_key: string }>();
 
-  return c.json(updated);
+  return c.json({
+    ...updated,
+    colors: updatedColors.map((color) => ({
+      id: color.id,
+      name: color.name,
+      swatchUrl: `/media/${color.swatch_key}`,
+    })),
+  });
+});
+
+reviewRoutes.post("/products/:id/swatch", async (c) => {
+  const admin = await requireAdmin(c);
+  if (admin instanceof Response) return admin;
+  const id = c.req.param("id");
+
+  const current = await c.env.DB.prepare(
+    "SELECT id, code FROM products WHERE id = ?",
+  )
+    .bind(id)
+    .first<{ id: string; code: string }>();
+  if (!current) return c.json({ error: "商品不存在" }, 404);
+
+  const contentType = c.req.header("Content-Type") || "image/webp";
+  const body = await c.req.arrayBuffer();
+  if (body.byteLength === 0 || body.byteLength > 2 * 1024 * 1024) {
+    return c.json({ error: "色卡图片文件大小无效" }, 400);
+  }
+
+  const ext = contentType.includes("png")
+    ? "png"
+    : contentType.includes("jpeg") || contentType.includes("jpg")
+      ? "jpg"
+      : "webp";
+  const swatchKey = `swatches/manual/${current.code}-${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
+  await c.env.MEDIA_BUCKET.put(`media/${swatchKey}`, body, {
+    httpMetadata: { contentType },
+  });
+
+  return c.json({ swatchKey, swatchUrl: `/media/${swatchKey}` });
 });
 
 reviewRoutes.post("/products/:id/image", async (c) => {

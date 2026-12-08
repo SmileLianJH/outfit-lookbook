@@ -132,4 +132,41 @@ describe("商品单元格解析", () => {
     );
     expect(snapped).toEqual({ x: 54, y: 611, width: 84, height: 121 });
   });
+
+  it("支持多分隔符与多行颜色文本解析", () => {
+    const product = extractProductFromCell({
+      code: { code: "Q67AK8089", x: 36.8, y: 582.8 },
+      category: "长裤",
+      texts: [
+        { text: "颜色", x: 36.9, y: 529.4 },
+        { text: "：米白、牛仔蓝", x: 61.6, y: 529.4 },
+        { text: "粉笔蓝／黑茶褐，深红棕", x: 61.6, y: 519.4 },
+        { text: "面料", x: 36.9, y: 500.4 },
+        { text: "100% 棉", x: 59.4, y: 500.4 },
+      ],
+      images: [],
+    });
+
+    expect(product.colorNames).toEqual(["米白", "牛仔蓝", "粉笔蓝", "黑茶褐", "深红棕"]);
+  });
+
+  it("检测到的色卡数量多于识别颜色名时保留全部色卡并补齐占位名称", () => {
+    const product = extractProductFromCell({
+      code: { code: "Q67AK8089", x: 36.8, y: 582.8 },
+      category: "长裤",
+      texts: [
+        { text: "颜色", x: 36.9, y: 529.4 },
+        { text: "牛仔蓝", x: 61.6, y: 529.4 },
+        { text: "面料", x: 36.9, y: 509.4 },
+        { text: "100% 棉", x: 59.4, y: 509.4 },
+      ],
+      images: [
+        { x: 38.8, y: 551.8, width: 24, height: 24 },
+        { x: 68.9, y: 551.8, width: 24, height: 24 },
+      ],
+    });
+
+    expect(product.swatchBoxes).toHaveLength(2);
+    expect(product.colorNames).toEqual(["牛仔蓝", "待确认颜色 2"]);
+  });
 });

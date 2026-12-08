@@ -11,7 +11,7 @@ const products: Product[] = [
       "定织金丝麻料，阔版大气马甲，不规则扣子细节，可帅气可通勤，百搭不挑人。",
     imageUrl: "/demo/product-linen.webp",
     colors: [
-      { id: "linen", name: "极地浅金", swatchUrl: "/demo/swatch-linen.webp" },
+      { id: "linen", name: "极地浅金", swatchUrl: "/demo/V66BB8358-swatch-1.webp" },
     ],
   },
   {
@@ -24,9 +24,9 @@ const products: Product[] = [
       "秀场款，内叠背心，可自由造型。极简标签，单穿或叠穿都有高级感，低调有品位。",
     imageUrl: "/demo/Q66BT8031.webp",
     colors: [
-      { id: "ivory", name: "本白", swatchUrl: "/demo/swatch-1.webp" },
-      { id: "kraft", name: "栗茶褐", swatchUrl: "/demo/swatch-2.webp" },
-      { id: "blue", name: "粉笔蓝", swatchUrl: "/demo/swatch-3.webp" },
+      { id: "ivory", name: "本白", swatchUrl: "/demo/Q66BT8031-swatch-1.webp" },
+      { id: "kraft", name: "黑茶褐", swatchUrl: "/demo/Q66BT8031-swatch-2.webp" },
+      { id: "blue", name: "粉笔蓝", swatchUrl: "/demo/Q66BT8031-swatch-3.webp" },
     ],
   },
   {
@@ -39,8 +39,8 @@ const products: Product[] = [
       "进口绣线工艺，大胆撞色。假两件结构设计，层次自然，松弛随性，男女同款。",
     imageUrl: "/demo/Q66BT8027.webp",
     colors: [
-      { id: "blue", name: "粉笔蓝", swatchUrl: "/demo/swatch-3.webp" },
-      { id: "navy", name: "航海深蓝", swatchUrl: "/demo/swatch-4.webp" },
+      { id: "blue", name: "粉笔蓝", swatchUrl: "/demo/Q66BT8027-swatch-1.webp" },
+      { id: "navy", name: "航海深蓝", swatchUrl: "/demo/Q66BT8027-swatch-2.webp" },
     ],
   },
   {
@@ -53,8 +53,8 @@ const products: Product[] = [
       "马年限定印花，复古俏皮。宽松直筒版型，高支棉手感细腻，单穿叠搭都轻松。",
     imageUrl: "/demo/Q66BT8217.webp",
     colors: [
-      { id: "taupe", name: "燕麦仁", swatchUrl: "/demo/swatch-4.webp" },
-      { id: "ivory", name: "本白", swatchUrl: "/demo/swatch-1.webp" },
+      { id: "taupe", name: "糖杏仁", swatchUrl: "/demo/Q66BT8217-swatch-1.webp" },
+      { id: "ivory", name: "本白", swatchUrl: "/demo/Q66BT8217-swatch-2.webp" },
     ],
   },
   {
@@ -67,7 +67,8 @@ const products: Product[] = [
       "基础耐看的 T 恤，手感细腻柔软。深灰印花工艺呈现旧日质感，松弛而有细节。",
     imageUrl: "/demo/Q66BT8260.webp",
     colors: [
-      { id: "charcoal", name: "黑茶褐", swatchUrl: "/demo/swatch-5.webp" },
+      { id: "charcoal", name: "黑茶褐", swatchUrl: "/demo/Q66BT8260-swatch-1.webp" },
+      { id: "grey", name: "大气灰", swatchUrl: "/demo/Q66BT8260-swatch-2.webp" },
     ],
   },
   {
@@ -80,8 +81,8 @@ const products: Product[] = [
       "宽松轮廓与刺绣线条结合，营造复古手工感。简单之上加入图形层次，日常易搭。",
     imageUrl: "/demo/Q66BT8375.webp",
     colors: [
-      { id: "navy", name: "航海深蓝", swatchUrl: "/demo/swatch-4.webp" },
-      { id: "ivory", name: "本白", swatchUrl: "/demo/swatch-1.webp" },
+      { id: "navy", name: "航海深蓝", swatchUrl: "/demo/Q66BT8375-swatch-1.webp" },
+      { id: "ivory", name: "本白", swatchUrl: "/demo/Q66BT8375-swatch-2.webp" },
     ],
   },
   {
@@ -94,7 +95,8 @@ const products: Product[] = [
       "再生纤维面料清爽透气，细节做旧处理。轻松穿出运动与复古叠合的城市感。",
     imageUrl: "/demo/Y66BS8067.webp",
     colors: [
-      { id: "grey", name: "大气灰", swatchUrl: "/demo/swatch-5.webp" },
+      { id: "grey", name: "大气灰", swatchUrl: "/demo/Y66BS8067-swatch-1.webp" },
+      { id: "ivory", name: "本白", swatchUrl: "/demo/Y66BS8067-swatch-2.webp" },
     ],
   },
   {
@@ -107,7 +109,8 @@ const products: Product[] = [
       "轻盈面料与不规则纹理组合，适合多层次搭配。薄透但不单薄，简洁耐看。",
     imageUrl: "/demo/Y66BS8072.webp",
     colors: [
-      { id: "ink", name: "黑茶褐", swatchUrl: "/demo/swatch-6.webp" },
+      { id: "ink", name: "黑茶褐", swatchUrl: "/demo/Y66BS8072-swatch-1.webp" },
+      { id: "white", name: "白色", swatchUrl: "/demo/Y66BS8072-swatch-2.webp" },
     ],
   },
   {
@@ -123,7 +126,17 @@ const products: Product[] = [
       {
         id: "olive",
         name: "野酸橙",
-        swatchUrl: "/demo/V66BM8098-swatch.webp",
+        swatchUrl: "/demo/V66BM8098-swatch-1.webp",
+      },
+      {
+        id: "rust",
+        name: "深红棕",
+        swatchUrl: "/demo/V66BM8098-swatch-2.webp",
+      },
+      {
+        id: "royal",
+        name: "耀眼蓝",
+        swatchUrl: "/demo/V66BM8098-swatch-3.webp",
       },
     ],
   },
@@ -150,7 +163,7 @@ const products: Product[] = [
       "简约衬衫领剪裁，结合无袖收腰版型。薄款原色牛仔配腰带，裙摆法式褶皱让行走更轻盈。",
     imageUrl: "/demo/V66BL8500.webp",
     colors: [
-      { id: "denim", name: "牛仔蓝", swatchUrl: "/demo/V66BL8500-swatch.webp" },
+      { id: "denim", name: "牛仔蓝", swatchUrl: "/demo/V66BL8500-swatch-1.webp" },
     ],
   },
   {
@@ -163,7 +176,8 @@ const products: Product[] = [
       "秀场款老钱风短袖 POLO 衫，面料挺括有型。合体微宽松，单穿与叠穿都能保持利落。",
     imageUrl: "/demo/Q67BT8028.webp",
     colors: [
-      { id: "navy", name: "航海深蓝", swatchUrl: "/demo/Q67BT8028-swatch.webp" },
+      { id: "almond", name: "糖杏仁", swatchUrl: "/demo/Q67BT8028-swatch-1.webp" },
+      { id: "navy", name: "航海深蓝", swatchUrl: "/demo/Q67BT8028-swatch-2.webp" },
     ],
   },
   {
@@ -176,7 +190,8 @@ const products: Product[] = [
       "高克重精纺 TR 羊毛面料，不规则设计感半裙。立体缝线利落而克制，配送时髦腰带。",
     imageUrl: "/demo/V66BQ8332.webp",
     colors: [
-      { id: "navy", name: "航海深蓝", swatchUrl: "/demo/V66BQ8332-swatch.webp" },
+      { id: "navy", name: "航海深蓝", swatchUrl: "/demo/V66BQ8332-swatch-1.webp" },
+      { id: "grey", name: "大气灰", swatchUrl: "/demo/V66BQ8332-swatch-2.webp" },
     ],
   },
   {
@@ -189,7 +204,8 @@ const products: Product[] = [
       "领巾设计打破基础 T 恤的单调感，修身短版可外穿也可内搭，轻松营造复古层次。",
     imageUrl: "/demo/Y66BT8038.webp",
     colors: [
-      { id: "brown", name: "黑茶褐", swatchUrl: "/demo/Y66BT8038-swatch.webp" },
+      { id: "brown", name: "黑茶褐", swatchUrl: "/demo/Y66BT8038-swatch-1.webp" },
+      { id: "navy", name: "航海深蓝", swatchUrl: "/demo/Y66BT8038-swatch-2.webp" },
     ],
   },
   {
@@ -202,7 +218,8 @@ const products: Product[] = [
       "高腰褶裥设计，棉质面料显瘦显腿长。简洁裤型适合日常通勤，也能与短上衣形成利落比例。",
     imageUrl: "/demo/Q67AK8089.webp",
     colors: [
-      { id: "denim", name: "牛仔蓝", swatchUrl: "/demo/Q67AK8089-swatch.webp" },
+      { id: "ivory", name: "米白", swatchUrl: "/demo/Q67AK8089-swatch-1.webp" },
+      { id: "denim", name: "牛仔蓝", swatchUrl: "/demo/Q67AK8089-swatch-2.webp" },
     ],
   },
   {
@@ -215,7 +232,8 @@ const products: Product[] = [
       "高支水洗棉锦面料，A 字伞裙结构。独特分割骨位与柔软层次让裙摆自然展开，清爽耐看。",
     imageUrl: "/demo/Z66BQ8090.webp",
     colors: [
-      { id: "ivory", name: "本白", swatchUrl: "/demo/Z66BQ8090-swatch.webp" },
+      { id: "ivory", name: "本白", swatchUrl: "/demo/Z66BQ8090-swatch-1.webp" },
+      { id: "grey", name: "大气灰", swatchUrl: "/demo/Z66BQ8090-swatch-2.webp" },
     ],
   },
   {
@@ -228,7 +246,10 @@ const products: Product[] = [
       "简约时尚的百搭针织背心，性感 U 领与高弹坑条纹理结合。领口和袖口有镂空钩花细节。",
     imageUrl: "/demo/Y66BM8395.webp",
     colors: [
-      { id: "white", name: "白色", swatchUrl: "/demo/Y66BM8395-swatch.webp" },
+      { id: "white", name: "白色", swatchUrl: "/demo/Y66BM8395-swatch-1.webp" },
+      { id: "brown", name: "黑茶褐", swatchUrl: "/demo/Y66BM8395-swatch-2.webp" },
+      { id: "blue", name: "粉笔蓝", swatchUrl: "/demo/Y66BM8395-swatch-3.webp" },
+      { id: "lava", name: "熔岩", swatchUrl: "/demo/Y66BM8395-swatch-4.webp" },
     ],
   },
   {
@@ -241,7 +262,8 @@ const products: Product[] = [
       "定制重工波点网纱，百搭叠穿背心裙。细腻刺绣与轻盈层次适合单穿，也适合作为内搭。",
     imageUrl: "/demo/V66BL8252.webp",
     colors: [
-      { id: "oat", name: "野酸橙", swatchUrl: "/demo/V66BL8252-swatch.webp" },
+      { id: "oat", name: "野酸橙", swatchUrl: "/demo/V66BL8252-swatch-1.webp" },
+      { id: "black", name: "黑色", swatchUrl: "/demo/V66BL8252-swatch-2.webp" },
     ],
   },
   {
@@ -254,7 +276,7 @@ const products: Product[] = [
       "废土风弯刀牛仔裤，脏脏水洗设计模拟自然磨损痕迹，宽松直筒版型轻松修饰腿部线条。",
     imageUrl: "/demo/Q66BK8138.webp",
     colors: [
-      { id: "denim", name: "牛仔蓝", swatchUrl: "/demo/Q66BK8138-swatch.webp" },
+      { id: "denim", name: "牛仔蓝", swatchUrl: "/demo/Q66BK8138-swatch-1.webp" },
     ],
   },
 ];

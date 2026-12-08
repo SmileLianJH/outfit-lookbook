@@ -45,6 +45,7 @@ import {
   deleteDirectoryLogo,
   getDirectoryReview,
   updateProduct,
+  uploadProductSwatch,
   updateLook,
   replaceProductImage,
   exportDirectoryUrl,
@@ -664,6 +665,8 @@ function AdminOverview({
             <label>
               分享页品牌图标
               <input
+                id="directory-logo-upload"
+                className="sr-only-file-input"
                 type="file"
                 accept="image/png,image/webp,image/jpeg,image/svg+xml"
                 onChange={(event) => {
@@ -671,6 +674,10 @@ function AdminOverview({
                   setRemoveLogo(false);
                 }}
               />
+              <label className="admin-file-trigger" htmlFor="directory-logo-upload">
+                <CloudUpload size={14} />
+                <span>{logoFile ? logoFile.name : "选择品牌图标文件"}</span>
+              </label>
             </label>
             {editingId && directories.find((item) => item.id === editingId)?.logoUrl && (
               <label style={{ flexDirection: "row", alignItems: "center", gap: "6px" }}>
@@ -1321,6 +1328,29 @@ export function AdminImport({
   );
 }
 
+function createSolidSwatchDataUrl(hex: string) {
+  return `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="${hex}"/></svg>`,
+  )}`;
+}
+
+async function createSolidSwatchBlob(hex: string): Promise<Blob | null> {
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = 64;
+    canvas.height = 64;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.fillStyle = hex;
+    ctx.fillRect(0, 0, 64, 64);
+    return await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob((blob) => resolve(blob), "image/png"),
+    );
+  } catch {
+    return null;
+  }
+}
+
 function AdminReview({
   directoryId,
   documentCount,
@@ -1359,6 +1389,15 @@ function AdminReview({
   const [draft, setDraft] = useState<Product | null>(
     DEMO_MODE ? demoSnapshot.products[0] : null,
   );
+  const [editingColorId, setEditingColorId] = useState<string | null>(null);
+  const [editingColorName, setEditingColorName] = useState("");
+  const [addingColor, setAddingColor] = useState(false);
+  const [newColorName, setNewColorName] = useState("");
+  const [newColorHex, setNewColorHex] = useState("#3b556e");
+  const [newColorFile, setNewColorFile] = useState<File | null>(null);
+  const [swatchBusy, setSwatchBusy] = useState(false);
+  const productImageInputRef = useRef<HTMLInputElement | null>(null);
+  const swatchFileInputRef = useRef<HTMLInputElement | null>(null);
   const unresolvedIssues = issues.filter((issue) => !issue.resolved);
   const currentLookIssues = unresolvedIssues.filter(
     (issue) => issue.pageNumber === selectedLook?.pageNumber,
@@ -1373,6 +1412,14 @@ function AdminReview({
   useEffect(() => {
     onIssueCountChange(unresolvedIssues.length);
   }, [onIssueCountChange, unresolvedIssues.length]);
+
+  useEffect(() => {
+    setEditingColorId(null);
+    setEditingColorName("");
+    setAddingColor(false);
+    setNewColorName("");
+    setNewColorFile(null);
+  }, [draft?.id, editorOpen]);
 
   useEffect(() => {
     if (!directoryId || directoryId === "demo-directory") return;
@@ -1457,6 +1504,64 @@ function AdminReview({
     onSectionChange("looks");
   }
 
+  async function handleAddColor() {
+    if (!draft) return;
+    const trimmed = newColorName.trim();
+    if (!trimmed) return;
+    let swatchUrl = createSolidSwatchDataUrl(newColorHex);
+    if (directoryId !== "demo-directory" && draft.id) {
+      setSwatchBusy(true);
+      try {
+        const blob = newColorFile ?? (await createSolidSwatchBlob(newColorHex));
+        if (blob) {
+          const uploaded = await uploadProductSwatch(draft.id, blob);
+          swatchUrl = uploaded.swatchUrl;
+        }
+      } catch {
+        // Fallback to inline solid swatch preview when offline
+      } finally {
+        setSwatchBusy(false);
+      }
+    }
+    const nextColor = {
+      id: `color-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      name: trimmed,
+      swatchUrl,
+    };
+    setDraft((current) =>
+      current ? { ...current, colors: [...current.colors, nextColor] } : current,
+    );
+    setNewColorName("");
+    setNewColorFile(null);
+    setAddingColor(false);
+  }
+
+  function handleRemoveColor(colorId: string) {
+    setDraft((current) =>
+      current
+        ? { ...current, colors: current.colors.filter((color) => color.id !== colorId) }
+        : current,
+    );
+  }
+
+  function commitRenameColor(colorId: string) {
+    const trimmed = editingColorName.trim();
+    if (trimmed) {
+      setDraft((current) =>
+        current
+          ? {
+              ...current,
+              colors: current.colors.map((color) =>
+                color.id === colorId ? { ...color, name: trimmed } : color,
+              ),
+            }
+          : current,
+      );
+    }
+    setEditingColorId(null);
+    setEditingColorName("");
+  }
+
   async function save() {
     if (!draft) return;
     setProducts((current) =>
@@ -1474,12 +1579,27 @@ function AdminReview({
     }
     if (directoryId !== "demo-directory") {
       try {
-        await updateProduct(draft.id, {
+        const updated = await updateProduct(draft.id, {
           name: draft.name,
           priceCents: draft.priceCents,
           fabric: draft.fabric,
           description: draft.description,
+          colors: draft.colors.map((color) => ({
+            id: color.id,
+            name: color.name,
+            swatchUrl: color.swatchUrl,
+          })),
         });
+        if (Array.isArray(updated?.colors)) {
+          setProducts((current) =>
+            current.map((product) =>
+              product.id === draft.id ? { ...product, colors: updated.colors } : product,
+            ),
+          );
+          setDraft((current) =>
+            current ? { ...current, colors: updated.colors } : current,
+          );
+        }
         setMessage("校对内容已保存。");
       } catch {
         setMessage("保存失败，请检查登录状态后重试。");
@@ -1552,6 +1672,7 @@ function AdminReview({
           <h3>{section === "products" ? "编辑单品信息" : "本套关联单品"}</h3>
         </div>
         <button
+          type="button"
           className="icon-button"
           aria-label="关闭校对"
           onClick={() => setEditorOpen(false)}
@@ -1560,133 +1681,283 @@ function AdminReview({
         </button>
       </div>
 
-      {section === "looks" && (
-        <div className="linked-code-list">
-          {selectedLook.productCodes.map((code, index) => (
-            <button
-              key={code}
-              className={draft.code === code ? "is-selected" : ""}
-              onClick={() => {
-                const product = products.find((item) => item.code === code);
-                if (product) {
-                  setDraft(product);
-                  setEditorOpen(true);
-                }
-              }}
-            >
-              <span>{index + 1}</span>
-              <strong>{code}</strong>
-              {products.some((product) => product.code === code) ? (
-                <Check size={14} />
-              ) : (
-                <CircleAlert size={14} />
-              )}
-            </button>
-          ))}
-        </div>
-      )}
+      <div className="review-editor__body">
+        {section === "looks" && (
+          <div className="linked-code-list">
+            {selectedLook.productCodes.map((code, index) => (
+              <button
+                type="button"
+                key={code}
+                className={draft.code === code ? "is-selected" : ""}
+                onClick={() => {
+                  const product = products.find((item) => item.code === code);
+                  if (product) {
+                    setDraft(product);
+                    setEditorOpen(true);
+                  }
+                }}
+              >
+                <span>{index + 1}</span>
+                <strong>{code}</strong>
+                {products.some((product) => product.code === code) ? (
+                  <Check size={14} />
+                ) : (
+                  <CircleAlert size={14} />
+                )}
+              </button>
+            ))}
+          </div>
+        )}
 
-      <div className="editor-fields">
-        <label>
-          名称
-          <input
-            value={draft.name ?? ""}
-            onChange={(event) => setDraft({ ...draft, name: event.target.value })}
-          />
-        </label>
-        <label>
-          货号
-          <input
-            value={draft.code}
-            onChange={(event) => setDraft({ ...draft, code: event.target.value })}
-          />
-        </label>
-        <label>
-          价格
-          <input
-            type="number"
-            value={draft.priceCents / 100}
-            onChange={(event) =>
-              setDraft({ ...draft, priceCents: Math.round(Number(event.target.value) * 100) })
-            }
-          />
-        </label>
-        <label>
-          面料
-          <textarea
-            rows={2}
-            value={draft.fabric}
-            onChange={(event) => setDraft({ ...draft, fabric: event.target.value })}
-          />
-        </label>
-        <div className="review-color-field">
-          <span className="review-color-field__label">颜色</span>
-          {draft.colors.length > 0 ? (
-            <div className="review-color-list">
-              {draft.colors.map((color) => (
-                <span className="review-color-item" key={color.id}>
-                  <img src={color.swatchUrl} alt={`${color.name}色卡`} />
-                  <span>{color.name}</span>
-                </span>
-              ))}
+        <div className="review-editor__hero">
+          <div className="review-editor__thumb">
+            <img src={draft.imageUrl} alt={draft.name || draft.code} />
+            <input
+              ref={productImageInputRef}
+              className="sr-only-file-input"
+              type="file"
+              accept="image/*"
+              aria-label="替换主图"
+              onChange={(event) => {
+                const nextImage = event.target.files?.[0];
+                if (!nextImage || !draft.id) return;
+                void replaceProductImage(draft.id, nextImage)
+                  .then((res) => {
+                    setProducts((current) =>
+                      current.map((item) =>
+                        item.id === draft.id ? { ...item, imageUrl: res.imageUrl } : item,
+                      ),
+                    );
+                    setDraft((current) =>
+                      current ? { ...current, imageUrl: res.imageUrl } : current,
+                    );
+                    setMessage("商品主图已替换。");
+                  })
+                  .catch(() => setMessage("主图替换仅在连接 Worker 后台时可用。"));
+              }}
+            />
+            <button
+              type="button"
+              className="review-editor__thumb-btn"
+              onClick={() => productImageInputRef.current?.click()}
+            >
+              替换主图
+            </button>
+          </div>
+          <div className="review-editor__hero-meta">
+            <div className="review-editor__hero-tags">
+              <span className="review-editor__code-pill">{draft.code}</span>
+              <span className="review-editor__price-preview">
+                {formatCurrency(draft.priceCents)}
+              </span>
             </div>
-          ) : (
-            <p>尚未识别颜色</p>
-          )}
+            <label>
+              名称
+              <input
+                value={draft.name ?? ""}
+                onChange={(event) => setDraft({ ...draft, name: event.target.value })}
+              />
+            </label>
+          </div>
         </div>
-        <label>
-          简介
-          <textarea
-            rows={4}
-            value={draft.description}
-            onChange={(event) => setDraft({ ...draft, description: event.target.value })}
-          />
-        </label>
-        <label>
-          替换主图
-          <input
-            type="file"
-            accept="image/*"
-            onChange={(event) => {
-              const nextImage = event.target.files?.[0];
-              if (!nextImage || !draft.id) return;
-              void replaceProductImage(draft.id, nextImage)
-                .then((res) => {
-                  setProducts((current) =>
-                    current.map((item) =>
-                      item.id === draft.id ? { ...item, imageUrl: res.imageUrl } : item,
-                    ),
-                  );
-                  setDraft((current) =>
-                    current ? { ...current, imageUrl: res.imageUrl } : current,
-                  );
-                  setMessage("商品主图已替换。");
-                })
-                .catch(() => setMessage("主图替换仅在连接 Worker 后台时可用。"));
-            }}
-          />
-        </label>
+
+        <div className="editor-fields">
+          <div className="editor-fields__row--pair">
+            <label>
+              货号
+              <input
+                value={draft.code}
+                onChange={(event) => setDraft({ ...draft, code: event.target.value })}
+              />
+            </label>
+            <label>
+              价格
+              <div className="input-prefix">
+                <span>¥</span>
+                <input
+                  type="number"
+                  value={draft.priceCents / 100}
+                  onChange={(event) =>
+                    setDraft({
+                      ...draft,
+                      priceCents: Math.round(Number(event.target.value) * 100),
+                    })
+                  }
+                />
+              </div>
+            </label>
+          </div>
+
+          <label className="editor-fields__full">
+            面料
+            <input
+              type="text"
+              value={draft.fabric}
+              onChange={(event) => setDraft({ ...draft, fabric: event.target.value })}
+            />
+          </label>
+
+          <div className="review-color-field">
+            <div className="review-color-field__head">
+              <span className="review-color-field__label">
+                颜色 <em>{draft.colors.length} 色</em>
+              </span>
+              <button
+                type="button"
+                className="review-color-add-btn"
+                onClick={() => setAddingColor((prev) => !prev)}
+              >
+                <Plus size={13} /> {addingColor ? "收起" : "添加颜色"}
+              </button>
+            </div>
+            {draft.colors.length > 0 ? (
+              <div className="review-color-list">
+                {draft.colors.map((color) => (
+                  <span className="review-color-item" key={color.id}>
+                    <img src={color.swatchUrl} alt={`${color.name}色卡`} />
+                    {editingColorId === color.id ? (
+                      <input
+                        className="review-color-item__input"
+                        autoFocus
+                        aria-label={`编辑颜色名称 ${color.name}`}
+                        value={editingColorName}
+                        onChange={(event) => setEditingColorName(event.target.value)}
+                        onBlur={() => commitRenameColor(color.id)}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter") {
+                            event.preventDefault();
+                            commitRenameColor(color.id);
+                          } else if (event.key === "Escape") {
+                            setEditingColorId(null);
+                            setEditingColorName("");
+                          }
+                        }}
+                      />
+                    ) : (
+                      <span
+                        role="button"
+                        tabIndex={0}
+                        title="点击修改颜色名称"
+                        onClick={() => {
+                          setEditingColorId(color.id);
+                          setEditingColorName(color.name);
+                        }}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            setEditingColorId(color.id);
+                            setEditingColorName(color.name);
+                          }
+                        }}
+                      >
+                        {color.name}
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      className="review-color-item__remove"
+                      aria-label={`删除颜色 ${color.name}`}
+                      onClick={() => handleRemoveColor(color.id)}
+                    >
+                      <X size={12} />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <p>尚未识别颜色，可点击右上角手动添加</p>
+            )}
+            {addingColor && (
+              <div className="review-color-adder">
+                <input
+                  type="color"
+                  className="review-color-adder__picker"
+                  aria-label="选择颜色色块"
+                  value={newColorHex}
+                  onChange={(event) => setNewColorHex(event.target.value)}
+                />
+                <input
+                  ref={swatchFileInputRef}
+                  className="sr-only-file-input"
+                  type="file"
+                  accept="image/*"
+                  aria-label="上传色卡图"
+                  onChange={(event) => {
+                    setNewColorFile(event.target.files?.[0] ?? null);
+                  }}
+                />
+                <button
+                  type="button"
+                  className="review-color-adder__upload"
+                  onClick={() => swatchFileInputRef.current?.click()}
+                >
+                  {newColorFile ? "已选色卡" : "上传色卡"}
+                </button>
+                <input
+                  type="text"
+                  className="review-color-adder__name"
+                  placeholder="输入颜色名称，如：牛仔蓝"
+                  value={newColorName}
+                  onChange={(event) => setNewColorName(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      void handleAddColor();
+                    }
+                  }}
+                />
+                <button
+                  type="button"
+                  className="review-color-adder__confirm"
+                  disabled={swatchBusy || !newColorName.trim()}
+                  onClick={() => void handleAddColor()}
+                >
+                  {swatchBusy ? "…" : "添加"}
+                </button>
+              </div>
+            )}
+          </div>
+
+          <label className="editor-fields__full">
+            简介
+            <textarea
+              rows={3}
+              value={draft.description}
+              onChange={(event) => setDraft({ ...draft, description: event.target.value })}
+            />
+          </label>
+        </div>
+
+        {section === "looks" && currentLookIssues.length > 0 && (
+          <div className="review-issues">
+            {currentLookIssues.slice(0, 5).map((issue) => (
+              <button type="button" key={issue.id} onClick={() => openIssue(issue)}>
+                <CircleAlert size={15} />
+                <span className="review-issue-copy">
+                  <small>
+                    第 {issue.pageNumber} 页 · {issue.productCode ?? "整页"}
+                  </small>
+                  <span>{issue.message}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+        {message && <p className="inline-message">{message}</p>}
       </div>
 
-      {section === "looks" && currentLookIssues.length > 0 && (
-        <div className="review-issues">
-          {currentLookIssues.slice(0, 5).map((issue) => (
-            <button key={issue.id} onClick={() => openIssue(issue)}>
-              <CircleAlert size={15} />
-              <span className="review-issue-copy">
-                <small>
-                  第 {issue.pageNumber} 页 · {issue.productCode ?? "整页"}
-                </small>
-                <span>{issue.message}</span>
-              </span>
-            </button>
-          ))}
-        </div>
-      )}
-      {message && <p className="inline-message">{message}</p>}
-      <button className="primary-button primary-button--wide" onClick={save}>
-        保存校对
-      </button>
+      <div className="review-editor__footer">
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={() => setEditorOpen(false)}
+        >
+          取消
+        </button>
+        <button type="button" className="primary-button" onClick={save}>
+          保存校对
+        </button>
+      </div>
     </section>
   );
 

@@ -103,10 +103,24 @@ export function extractProductFromCell(input: {
   const descLine = ordered.find((line) =>
     line.values.some((item) => /^说明[：:]?/.test(item.text)),
   );
-  const colorNames = (valueAfter(colorLine, "颜色") || "待确认颜色")
-    .split(/\s*\/\s*/)
-    .map((name) => name.trim())
-    .filter(Boolean);
+  const rawColorText = colorLine
+    ? ordered
+        .filter(
+          (line) =>
+            line.y <= colorLine.y &&
+            line.y > (fabricLine?.y ?? priceLine?.y ?? colorLine.y - 24),
+        )
+        .map((line) => valueAfter(line, "颜色").replace(/^[：:]\s*/, ""))
+        .join("\n")
+        .trim()
+    : "";
+  const parsedColorNames = rawColorText
+    ? rawColorText
+        .split(/\s*[/／、,，\n]+\s*/)
+        .map((name) => name.trim())
+        .filter(Boolean)
+    : [];
+  const colorNames = parsedColorNames.length > 0 ? [...parsedColorNames] : ["待确认颜色"];
   let fabric = "";
   if (fabricLine) {
     fabric = ordered
@@ -205,8 +219,10 @@ export function extractProductFromCell(input: {
         image.y < code.y &&
         image.y > code.y - 55,
     )
-    .sort((a, b) => a.x - b.x)
-    .slice(0, Math.max(1, colorNames.length));
+    .sort((a, b) => a.x - b.x);
+  for (let i = colorNames.length; i < swatchBoxes.length; i += 1) {
+    colorNames.push(`待确认颜色 ${i + 1}`);
+  }
 
   return {
     code: code.code,

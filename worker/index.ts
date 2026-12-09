@@ -69,6 +69,16 @@ export function createApp() {
 
 const app = createApp();
 
+function normalizeMethodOverride(request: Request): Request {
+  if (request.method !== "POST") return request;
+  const override = request.headers.get("X-HTTP-Method-Override")?.trim().toUpperCase();
+  if (override === "PATCH" || override === "DELETE" || override === "PUT") {
+    return new Request(request, { method: override });
+  }
+  return request;
+}
+
 export default {
-  fetch: app.fetch,
+  fetch: (request: Request, env: WorkerEnv, ctx: ExecutionContext) =>
+    app.fetch(normalizeMethodOverride(request), env, ctx),
 } satisfies ExportedHandler<WorkerEnv>;

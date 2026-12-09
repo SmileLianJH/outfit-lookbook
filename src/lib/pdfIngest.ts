@@ -281,7 +281,7 @@ export async function ingestPdfInBrowser(input: {
       estimatedAiPages: scan.counts.vision_required,
     };
 
-    input.onProgress({ percent: 8, message: "正在归档原始 PDF 到 Cloudflare R2…" });
+    input.onProgress({ percent: 8, message: "正在归档原始 PDF 到存储空间…" });
     const uploaded = await uploadPdfInChunks(input.file, input.directoryId, (pct) => {
       input.onProgress({
         percent: 8 + Math.round(pct * 0.22),

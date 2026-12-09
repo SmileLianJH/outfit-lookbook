@@ -332,8 +332,8 @@ export function AdminPage() {
         </nav>
         <div className="admin-sidebar__foot">
           <span className="status-dot" />
-          Cloudflare 免费版
-          <small>Workers · D1 · R2 · AI</small>
+          独立云部署版
+          <small>内容工作台 · 本地持久化存储</small>
         </div>
       </aside>
 
@@ -1853,8 +1853,9 @@ function AdminReview({
           );
         }
         setMessage("校对内容已保存。");
-      } catch {
-        setMessage("保存失败，请检查登录状态后重试。");
+      } catch (error) {
+        const detail = error instanceof Error ? error.message : "";
+        setMessage(detail ? `保存失败：${detail}` : "保存失败，请检查登录状态后重试。");
       }
     } else {
       setMessage("示例校对已保存在当前页面。");
@@ -2143,7 +2144,10 @@ function AdminReview({
                     );
                     setMessage("商品主图已替换。");
                   })
-                  .catch(() => setMessage("主图替换仅在连接 Worker 后台时可用。"));
+                  .catch((error) => {
+                    const detail = error instanceof Error ? error.message : "";
+                    setMessage(detail ? `主图替换失败：${detail}` : "主图替换失败，请重试。");
+                  });
               }}
             />
             <button
@@ -2728,7 +2732,10 @@ function AdminReview({
                             );
                             setMessage("已更新本套穿搭关联单品。");
                           })
-                          .catch(() => setMessage("关联更新仅在连接 Worker 后台时可用。"));
+                          .catch((error) => {
+                            const detail = error instanceof Error ? error.message : "";
+                            setMessage(detail ? `关联更新失败：${detail}` : "关联更新失败，请重试。");
+                          });
                       }}
                     >
                       调整关联

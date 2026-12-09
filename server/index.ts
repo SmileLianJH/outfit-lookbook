@@ -50,8 +50,16 @@ function buildWebRequest(req: IncomingMessage): Request {
     }
   }
 
-  const method = req.method ?? "GET";
-  const hasBody = method !== "GET" && method !== "HEAD";
+  const rawMethod = (req.method ?? "GET").toUpperCase();
+  const overrideHeader = req.headers["x-http-method-override"];
+  const override = (Array.isArray(overrideHeader) ? overrideHeader[0] : overrideHeader ?? "")
+    .trim()
+    .toUpperCase();
+  const method =
+    rawMethod === "POST" && (override === "PATCH" || override === "DELETE" || override === "PUT")
+      ? override
+      : rawMethod;
+  const hasBody = rawMethod !== "GET" && rawMethod !== "HEAD";
   return new Request(url, {
     method,
     headers,

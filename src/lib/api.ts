@@ -90,12 +90,17 @@ export type DirectoryReviewData = {
 };
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  const originalMethod = (init?.method ?? "GET").toUpperCase();
+  const shouldOverride =
+    originalMethod === "PATCH" || originalMethod === "DELETE" || originalMethod === "PUT";
   const response = await fetch(path, {
     credentials: "include",
     ...init,
+    method: shouldOverride ? "POST" : originalMethod,
     headers: {
       Accept: "application/json",
       ...(init?.headers ?? {}),
+      ...(shouldOverride ? { "X-HTTP-Method-Override": originalMethod } : {}),
     },
   });
   if (!response.ok) {

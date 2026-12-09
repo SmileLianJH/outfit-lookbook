@@ -1,0 +1,11 @@
+node_modules
+dist
+server-dist
+data
+.git
+.wrangler
+.npm-cache
+.dev.vars
+.env
+参考PDF
+*.log

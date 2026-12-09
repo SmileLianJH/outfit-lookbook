@@ -1,0 +1,38 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: outfit-lookbook
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      PORT: "8787"
+      HOST: "0.0.0.0"
+      DATA_DIR: "/data"
+    ports:
+      # 备案前：直接用 80 端口通过 http://服务器公网IP 访问
+      # 备案通过启用 Caddy HTTPS 后，可将 .env 中 APP_BIND 改为 127.0.0.1:8787
+      - "${APP_BIND:-0.0.0.0:80}:8787"
+    volumes:
+      - ./data:/data
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: outfit-lookbook-caddy
+    profiles:
+      - https
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: "${DOMAIN:-example.com}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./data/caddy_data:/data
+      - ./data/caddy_config:/config

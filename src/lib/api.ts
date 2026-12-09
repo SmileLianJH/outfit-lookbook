@@ -348,6 +348,47 @@ export function updateLook(
   );
 }
 
+export function replaceLookImage(id: string, file: Blob) {
+  return apiFetch<{ id: string; imageKey: string; imageUrl: string }>(
+    `/api/admin/looks/${encodeURIComponent(id)}/image`,
+    {
+      method: "POST",
+      headers: { "Content-Type": file.type || "image/webp" },
+      body: file,
+    },
+  );
+}
+
+export function createLook(
+  directoryId: string,
+  input: {
+    image: Blob;
+    collectionName?: string;
+    productCodes: string[];
+  },
+) {
+  const form = new FormData();
+  form.append("image", input.image, "look.webp");
+  if (input.collectionName) form.append("collectionName", input.collectionName);
+  form.append("productCodes", JSON.stringify(input.productCodes));
+  return apiFetch<Look>(
+    `/api/admin/directories/${encodeURIComponent(directoryId)}/looks`,
+    {
+      method: "POST",
+      body: form,
+    },
+  );
+}
+
+export function deleteLook(id: string) {
+  return apiFetch<{ ok: boolean; id: string }>(
+    `/api/admin/looks/${encodeURIComponent(id)}`,
+    {
+      method: "DELETE",
+    },
+  );
+}
+
 export function replaceProductImage(id: string, file: Blob) {
   return apiFetch<{ id: string; imageKey: string; imageUrl: string }>(
     `/api/admin/products/${encodeURIComponent(id)}/image`,

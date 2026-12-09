@@ -408,6 +408,230 @@ reviewRoutes.patch("/looks/:id", async (c) => {
   return c.json({ id, productCodes: nextCodes });
 });
 
+reviewRoutes.post("/looks/:id/image", async (c) => {
+  const admin = await requireAdmin(c);
+  if (admin instanceof Response) return admin;
+  const id = c.req.param("id");
+
+  const current = await c.env.DB.prepare(
+    "SELECT id, directory_id, image_key FROM looks WHERE id = ?",
+  )
+    .bind(id)
+    .first<{ id: string; directory_id: string; image_key: string }>();
+  if (!current) return c.json({ error: "穿搭不存在" }, 404);
+
+  const contentType = c.req.header("Content-Type") || "image/webp";
+  const body = await c.req.arrayBuffer();
+  if (body.byteLength === 0 || body.byteLength > 8 * 1024 * 1024) {
+    return c.json({ error: "穿搭图片文件大小无效" }, 400);
+  }
+
+  const ext = contentType.includes("png")
+    ? "png"
+    : contentType.includes("jpeg") || contentType.includes("jpg")
+      ? "jpg"
+      : "webp";
+  const nextKey = `looks/manual/${current.id}-${Date.now()}.${ext}`;
+  await c.env.MEDIA_BUCKET.put(`media/${nextKey}`, body, {
+    httpMetadata: { contentType },
+  });
+
+  if (current.image_key && current.image_key !== nextKey) {
+    const refCount = await c.env.DB.prepare(
+      "SELECT COUNT(*) AS cnt FROM looks WHERE image_key = ? AND id != ?",
+    )
+      .bind(current.image_key, id)
+      .first<{ cnt: number }>();
+    if ((refCount?.cnt ?? 0) === 0) {
+      await c.env.MEDIA_BUCKET.delete(`media/${current.image_key}`).catch(() => undefined);
+    }
+  }
+
+  await c.env.DB.prepare("UPDATE looks SET image_key = ? WHERE id = ?")
+    .bind(nextKey, id)
+    .run();
+
+  await c.env.DB.prepare(
+    `INSERT INTO admin_audit_log (id, actor_id, action, target_type, target_id, changed_fields_json)
+     VALUES (?, ?, 'update-image', 'look', ?, '["imageKey"]')`,
+  )
+    .bind(crypto.randomUUID(), admin.id, id)
+    .run();
+
+  return c.json({ id, imageKey: nextKey, imageUrl: `/media/${nextKey}` });
+});
+
+reviewRoutes.post("/directories/:id/looks", async (c) => {
+  const admin = await requireAdmin(c);
+  if (admin instanceof Response) return admin;
+  const directoryId = c.req.param("id");
+
+  const directory = await c.env.DB.prepare(
+    "SELECT id FROM directories WHERE id = ? AND archived_at IS NULL",
+  )
+    .bind(directoryId)
+    .first<{ id: string }>();
+  if (!directory) return c.json({ error: "目录不存在" }, 404);
+
+  const form = await c.req.formData().catch(() => null);
+  if (!form) return c.json({ error: "请使用表单上传穿搭图片" }, 400);
+
+  const imageEntry = form.get("image");
+  if (!(imageEntry instanceof File) || imageEntry.size === 0 || imageEntry.size > 8 * 1024 * 1024) {
+    return c.json({ error: "请上传有效的穿搭主图（8MB 以内）" }, 400);
+  }
+
+  const collectionName = String(form.get("collectionName") ?? "").trim().slice(0, 160);
+  let productCodes: string[] = [];
+  const rawCodes = form.get("productCodes");
+  if (typeof rawCodes === "string" && rawCodes.trim()) {
+    try {
+      const parsed = JSON.parse(rawCodes);
+      if (Array.isArray(parsed)) {
+        productCodes = [...new Set(parsed.map((item) => String(item).trim().toUpperCase()).filter(Boolean))].slice(0, 100);
+      }
+    } catch {
+      productCodes = [...new Set(rawCodes.split(/[\s,，/]+/).map((s) => s.trim().toUpperCase()).filter(Boolean))].slice(0, 100);
+    }
+  }
+
+  let doc = await c.env.DB.prepare(
+    "SELECT id FROM source_documents WHERE directory_id = ? ORDER BY created_at DESC LIMIT 1",
+  )
+    .bind(directoryId)
+    .first<{ id: string }>();
+  if (!doc) {
+    const manualDocId = crypto.randomUUID();
+    await c.env.DB.prepare(
+      `INSERT INTO source_documents (id, directory_id, file_name, byte_size, mime_type, r2_key, page_count)
+       VALUES (?, ?, '手动新增穿搭', 0, 'application/pdf', ?, 0)`,
+    )
+      .bind(manualDocId, directoryId, `manual/${directoryId}/looks`)
+      .run();
+    doc = { id: manualDocId };
+  }
+
+  const maxRow = await c.env.DB.prepare(
+    "SELECT COALESCE(MAX(page_number), 0) AS max_page, COALESCE(MAX(sort_order), 0) AS max_sort FROM looks WHERE directory_id = ?",
+  )
+    .bind(directoryId)
+    .first<{ max_page: number; max_sort: number }>();
+
+  const lookId = crypto.randomUUID();
+  const contentType = imageEntry.type || "image/webp";
+  const ext = contentType.includes("png")
+    ? "png"
+    : contentType.includes("jpeg") || contentType.includes("jpg")
+      ? "jpg"
+      : "webp";
+  const imageKey = `looks/manual/${lookId}-${Date.now()}.${ext}`;
+  await c.env.MEDIA_BUCKET.put(`media/${imageKey}`, await imageEntry.arrayBuffer(), {
+    httpMetadata: { contentType },
+  });
+
+  const pageNumber = Number(maxRow?.max_page ?? 0) + 1;
+  const sortOrder = Number(maxRow?.max_sort ?? 0) + 10;
+
+  await c.env.DB.prepare(
+    `INSERT INTO looks (id, directory_id, source_document_id, collection_name, image_key, page_number, product_codes_json, match_source, sort_order, excluded)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 'manual', ?, 0)`,
+  )
+    .bind(
+      lookId,
+      directoryId,
+      doc.id,
+      collectionName,
+      imageKey,
+      pageNumber,
+      JSON.stringify(productCodes),
+      sortOrder,
+    )
+    .run();
+
+  for (let index = 0; index < productCodes.length; index += 1) {
+    const product = await c.env.DB.prepare(
+      "SELECT id FROM products WHERE directory_id = ? AND code = ? LIMIT 1",
+    )
+      .bind(directoryId, productCodes[index])
+      .first<{ id: string }>();
+    if (!product) continue;
+    await c.env.DB.prepare(
+      "INSERT OR IGNORE INTO look_products (look_id, product_id, sort_order) VALUES (?, ?, ?)",
+    )
+      .bind(lookId, product.id, index)
+      .run();
+  }
+
+  await c.env.DB.prepare(
+    "UPDATE directories SET updated_at = datetime('now') WHERE id = ?",
+  )
+    .bind(directoryId)
+    .run();
+
+  await c.env.DB.prepare(
+    `INSERT INTO admin_audit_log (id, actor_id, action, target_type, target_id, changed_fields_json)
+     VALUES (?, ?, 'create', 'look', ?, '["imageKey","productCodes"]')`,
+  )
+    .bind(crypto.randomUUID(), admin.id, lookId)
+    .run();
+
+  return c.json(
+    {
+      id: lookId,
+      sourceDocumentId: doc.id,
+      collectionName,
+      imageUrl: `/media/${imageKey}`,
+      pageNumber,
+      productCodes,
+      matchSource: "manual",
+      sortOrder,
+      excluded: false,
+    },
+    201,
+  );
+});
+
+reviewRoutes.delete("/looks/:id", async (c) => {
+  const admin = await requireAdmin(c);
+  if (admin instanceof Response) return admin;
+  const id = c.req.param("id");
+
+  const current = await c.env.DB.prepare(
+    "SELECT id, directory_id, image_key FROM looks WHERE id = ?",
+  )
+    .bind(id)
+    .first<{ id: string; directory_id: string; image_key: string }>();
+  if (!current) return c.json({ error: "穿搭不存在" }, 404);
+
+  await c.env.DB.prepare("DELETE FROM looks WHERE id = ?").bind(id).run();
+
+  if (current.image_key) {
+    const refCount = await c.env.DB.prepare(
+      "SELECT COUNT(*) AS cnt FROM looks WHERE image_key = ?",
+    )
+      .bind(current.image_key)
+      .first<{ cnt: number }>();
+    if ((refCount?.cnt ?? 0) === 0) {
+      await c.env.MEDIA_BUCKET.delete(`media/${current.image_key}`).catch(() => undefined);
+    }
+  }
+
+  await c.env.DB.prepare(
+    "UPDATE directories SET updated_at = datetime('now') WHERE id = ?",
+  )
+    .bind(current.directory_id)
+    .run();
+
+  await c.env.DB.prepare(
+    `INSERT INTO admin_audit_log (id, actor_id, action, target_type, target_id, changed_fields_json)
+     VALUES (?, ?, 'delete', 'look', ?, '["id"]')`,
+  )
+    .bind(crypto.randomUUID(), admin.id, id)
+    .run();
+
+  return c.json({ ok: true, id });
+});
+
 reviewRoutes.patch("/review-issues/:id", async (c) => {
   const admin = await requireAdmin(c);
   if (admin instanceof Response) return admin;

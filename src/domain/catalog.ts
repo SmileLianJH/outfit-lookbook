@@ -113,31 +113,68 @@ export function buildLookPanels(input: {
   codes: Array<{ code: string; x: number; y: number }>;
   images: LayoutBox[];
 }): Array<{ productCodes: string[]; images: LayoutBox[] }> {
-  const groups: Array<{ codes: Array<{ code: string; x: number; y: number }>; x: number }> = [];
+  const groups: Array<{
+    codes: Array<{ code: string; x: number; y: number }>;
+    x: number;
+    minX: number;
+    maxX: number;
+  }> = [];
   for (const code of [...input.codes].sort((a, b) => a.x - b.x || b.y - a.y)) {
     const current = groups.at(-1);
     if (!current || Math.abs(current.x - code.x) > 28) {
-      groups.push({ codes: [code], x: code.x });
+      groups.push({ codes: [code], x: code.x, minX: code.x, maxX: code.x });
     } else {
       current.codes.push(code);
       current.x =
         current.codes.reduce((total, item) => total + item.x, 0) / current.codes.length;
+      current.minX = Math.min(current.minX, code.x);
+      current.maxX = Math.max(current.maxX, code.x);
     }
   }
+
+  const imageMetrics = (image: LayoutBox, group: (typeof groups)[number]) => {
+    const left = image.x;
+    const right = image.x + image.width;
+    const center = image.x + image.width / 2;
+    const horizEdgeDist =
+      group.x < left - 16
+        ? left - 16 - group.x
+        : group.x > right + 16
+          ? group.x - (right + 16)
+          : 0;
+    const centerDist = Math.abs(center - group.x);
+    return { horizEdgeDist, centerDist };
+  };
+
+  const compareImagesForGroup = (
+    a: LayoutBox,
+    b: LayoutBox,
+    group: (typeof groups)[number],
+  ) => {
+    const ma = imageMetrics(a, group);
+    const mb = imageMetrics(b, group);
+    if (ma.horizEdgeDist !== mb.horizEdgeDist) return ma.horizEdgeDist - mb.horizEdgeDist;
+    return ma.centerDist - mb.centerDist;
+  };
 
   return groups
     .map((group) => {
       const orderedCodes = [...group.codes].sort((a, b) => b.y - a.y);
-      const images =
+      const matchedImages =
         groups.length === 1
-          ? input.images
+          ? [...input.images]
           : input.images.filter((image) => {
-              const center = image.x + image.width / 2;
-              const nearest = groups.reduce((best, candidate) =>
-                Math.abs(candidate.x - center) < Math.abs(best.x - center) ? candidate : best,
-              );
+              const nearest = groups.reduce((best, candidate) => {
+                const mCandidate = imageMetrics(image, candidate);
+                const mBest = imageMetrics(image, best);
+                if (mCandidate.horizEdgeDist !== mBest.horizEdgeDist) {
+                  return mCandidate.horizEdgeDist < mBest.horizEdgeDist ? candidate : best;
+                }
+                return mCandidate.centerDist < mBest.centerDist ? candidate : best;
+              });
               return nearest === group;
             });
+      const images = matchedImages.sort((a, b) => compareImagesForGroup(a, b, group));
       return {
         productCodes: [...new Set(orderedCodes.map((item) => item.code))],
         images,

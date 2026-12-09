@@ -2,6 +2,7 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
+  Camera,
   Check,
   ChevronDown,
   ChevronUp,
@@ -20,11 +21,13 @@ import {
   Search,
   Settings2,
   Sparkles,
+  Trash2,
   X,
 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { ImageCaptureModal } from "../components/ImageCaptureModal";
 import { demoSnapshot, demoStats } from "../data/demo";
 import { formatCurrency } from "../domain/cart";
 import type { Product } from "../domain/types";
@@ -33,6 +36,8 @@ import {
   testAiProvider,
   uploadPdfInChunks,
   createDirectory,
+  createLook,
+  deleteLook,
   deleteSourceDocument,
   getImportStatus,
   listDirectories,
@@ -47,6 +52,7 @@ import {
   updateProduct,
   uploadProductSwatch,
   updateLook,
+  replaceLookImage,
   replaceProductImage,
   exportDirectoryUrl,
   publishDirectory,
@@ -240,7 +246,10 @@ export function AdminPage() {
       setDirectories((current) => [created, ...current]);
       setSelectedDirectoryId(created.id);
       return created;
-    } catch {
+    } catch (error) {
+      if (!DEMO_MODE) {
+        throw error instanceof Error ? error : new Error("创建目录失败，请重试");
+      }
       const created: DirectorySummary = {
         id: `local-${Date.now()}`,
         ...payload,
@@ -279,7 +288,10 @@ export function AdminPage() {
       }
       setDirectories((current) => current.map((item) => (item.id === id ? updated : item)));
       return updated;
-    } catch {
+    } catch (error) {
+      if (!DEMO_MODE) {
+        throw error instanceof Error ? error : new Error("更新目录失败，请重试");
+      }
       const updated = {
         ...directories.find((item) => item.id === id)!,
         ...payload,
@@ -473,24 +485,53 @@ function AdminOverview({
     }, 2000);
   }
 
+  const [directoryError, setDirectoryError] = useState("");
+  const [directorySaving, setDirectorySaving] = useState(false);
+
   async function submitDirectory(event: React.FormEvent) {
     event.preventDefault();
-    if (!newDirectory.name.trim()) return;
-    await onCreateDirectory({ ...newDirectory, logoFile });
-    setNewDirectory({ name: "", brand: "", season: "", description: "" });
-    setLogoFile(null);
-    setRemoveLogo(false);
-    setCreating(false);
+    if (!newDirectory.name.trim()) {
+      setDirectoryError("请填写目录名称");
+      return;
+    }
+    setDirectoryError("");
+    setDirectorySaving(true);
+    try {
+      await onCreateDirectory({ ...newDirectory, logoFile });
+      setNewDirectory({ name: "", brand: "", season: "", description: "" });
+      setLogoFile(null);
+      setRemoveLogo(false);
+      setCreating(false);
+    } catch (error) {
+      setDirectoryError(
+        error instanceof Error ? error.message : "创建目录失败，请检查登录状态或网络后重试",
+      );
+    } finally {
+      setDirectorySaving(false);
+    }
   }
 
   async function submitEdit(event: React.FormEvent) {
     event.preventDefault();
-    if (!editingId || !newDirectory.name.trim()) return;
-    await onUpdateDirectory(editingId, { ...newDirectory, logoFile, removeLogo });
-    setNewDirectory({ name: "", brand: "", season: "", description: "" });
-    setLogoFile(null);
-    setRemoveLogo(false);
-    setEditingId(null);
+    if (!editingId || !newDirectory.name.trim()) {
+      setDirectoryError("请填写目录名称");
+      return;
+    }
+    setDirectoryError("");
+    setDirectorySaving(true);
+    try {
+      await onUpdateDirectory(editingId, { ...newDirectory, logoFile, removeLogo });
+      setNewDirectory({ name: "", brand: "", season: "", description: "" });
+      setLogoFile(null);
+      setRemoveLogo(false);
+      setEditingId(null);
+    } catch (error) {
+      setDirectoryError(
+        error instanceof Error ? error.message : "保存目录失败，请检查登录状态或网络后重试",
+      );
+    } finally {
+      setDirectorySaving(false);
+    }
   }
 
   return (
@@ -693,8 +734,9 @@ function AdminOverview({
                 清除当前图标
               </label>
             )}
-            <button className="primary-button" type="submit">
-              {editingId ? "保存" : "创建"}
+            {directoryError && <div className="error-banner">{directoryError}</div>}
+            <button className="primary-button" type="submit" disabled={directorySaving}>
+              {directorySaving ? "保存中..." : editingId ? "保存" : "创建"}
             </button>
           </form>
         )}
@@ -1430,8 +1472,23 @@ function AdminReview({
   const [addingColor, setAddingColor] = useState(false);
   const [newColorName, setNewColorName] = useState("");
   const [newColorHex, setNewColorHex] = useState("#3b556e");
-  const [newColorFile, setNewColorFile] = useState<File | null>(null);
+  const [newColorFile, setNewColorFile] = useState<Blob | null>(null);
+  const [newColorPreviewUrl, setNewColorPreviewUrl] = useState<string | null>(null);
   const [swatchBusy, setSwatchBusy] = useState(false);
+  const [captureTarget, setCaptureTarget] = useState<
+    | null
+    | { kind: "product-image" }
+    | { kind: "swatch-edit"; colorId: string; colorName: string }
+    | { kind: "swatch-new" }
+    | { kind: "look-image"; lookId: string }
+    | { kind: "look-create" }
+  >(null);
+  const [addingLook, setAddingLook] = useState(false);
+  const [newLookBlob, setNewLookBlob] = useState<Blob | null>(null);
+  const [newLookPreviewUrl, setNewLookPreviewUrl] = useState<string | null>(null);
+  const [newLookCollection, setNewLookCollection] = useState("");
+  const [newLookCodesInput, setNewLookCodesInput] = useState("");
+  const [lookActionBusy, setLookActionBusy] = useState(false);
   const productImageInputRef = useRef<HTMLInputElement | null>(null);
   const swatchFileInputRef = useRef<HTMLInputElement | null>(null);
   const unresolvedIssues = issues.filter((issue) => !issue.resolved);
@@ -1569,7 +1626,166 @@ function AdminReview({
     );
     setNewColorName("");
     setNewColorFile(null);
+    setNewColorPreviewUrl((prev) => {
+      if (prev && prev.startsWith("blob:")) URL.revokeObjectURL(prev);
+      return null;
+    });
     setAddingColor(false);
+  }
+
+  async function handleCaptureConfirm(blob: Blob) {
+    if (!captureTarget) return;
+    if (captureTarget.kind === "product-image" && draft?.id) {
+      if (directoryId === "demo-directory") {
+        const localUrl = URL.createObjectURL(blob);
+        setProducts((current) =>
+          current.map((item) => (item.id === draft.id ? { ...item, imageUrl: localUrl } : item)),
+        );
+        setDraft((current) => (current ? { ...current, imageUrl: localUrl } : current));
+        setMessage("商品主图已替换（演示预览）。");
+      } else {
+        const res = await replaceProductImage(draft.id, blob);
+        setProducts((current) =>
+          current.map((item) => (item.id === draft.id ? { ...item, imageUrl: res.imageUrl } : item)),
+        );
+        setDraft((current) => (current ? { ...current, imageUrl: res.imageUrl } : current));
+        setMessage("商品主图已替换。");
+      }
+      setCaptureTarget(null);
+      return;
+    }
+
+    if (captureTarget.kind === "swatch-edit" && draft?.id) {
+      let nextUrl = URL.createObjectURL(blob);
+      if (directoryId !== "demo-directory") {
+        const uploaded = await uploadProductSwatch(draft.id, blob);
+        nextUrl = uploaded.swatchUrl;
+      }
+      setDraft((current) =>
+        current
+          ? {
+              ...current,
+              colors: current.colors.map((c) =>
+                c.id === captureTarget.colorId ? { ...c, swatchUrl: nextUrl } : c,
+              ),
+            }
+          : current,
+      );
+      setMessage(`已更新“${captureTarget.colorName}”色卡，请点击「保存校对」保存。`);
+      setCaptureTarget(null);
+      return;
+    }
+
+    if (captureTarget.kind === "swatch-new") {
+      setNewColorFile(blob);
+      setNewColorPreviewUrl((prev) => {
+        if (prev && prev.startsWith("blob:")) URL.revokeObjectURL(prev);
+        return URL.createObjectURL(blob);
+      });
+      setCaptureTarget(null);
+      return;
+    }
+
+    if (captureTarget.kind === "look-image") {
+      let nextUrl = URL.createObjectURL(blob);
+      if (directoryId !== "demo-directory") {
+        const res = await replaceLookImage(captureTarget.lookId, blob);
+        nextUrl = res.imageUrl;
+      }
+      setLooks((current) =>
+        current.map((item) =>
+          item.id === captureTarget.lookId ? { ...item, imageUrl: nextUrl } : item,
+        ),
+      );
+      setMessage("穿搭主图已替换。");
+      setCaptureTarget(null);
+      return;
+    }
+
+    if (captureTarget.kind === "look-create") {
+      setNewLookBlob(blob);
+      setNewLookPreviewUrl((prev) => {
+        if (prev && prev.startsWith("blob:")) URL.revokeObjectURL(prev);
+        return URL.createObjectURL(blob);
+      });
+      setCaptureTarget(null);
+    }
+  }
+
+  async function handleCreateLookSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    if (!newLookBlob) return;
+    const codes = [
+      ...new Set(
+        newLookCodesInput
+          .split(/[\s,，、]+/)
+          .map((c) => c.trim().toUpperCase())
+          .filter(Boolean),
+      ),
+    ];
+    setLookActionBusy(true);
+    try {
+      let created: (typeof looks)[number];
+      if (directoryId === "demo-directory") {
+        created = {
+          id: `demo-look-${Date.now()}`,
+          sourceDocumentId: "demo-doc",
+          collectionName: newLookCollection.trim(),
+          imageUrl: URL.createObjectURL(newLookBlob),
+          pageNumber: looks.length + 1,
+          productCodes: codes,
+        };
+      } else {
+        created = await createLook(directoryId, {
+          image: newLookBlob,
+          collectionName: newLookCollection.trim(),
+          productCodes: codes,
+        });
+      }
+      setLooks((current) => [...current, created]);
+      setSelectedId(created.id);
+      setAddingLook(false);
+      setNewLookBlob(null);
+      setNewLookPreviewUrl((prev) => {
+        if (prev && prev.startsWith("blob:")) URL.revokeObjectURL(prev);
+        return null;
+      });
+      setNewLookCollection("");
+      setNewLookCodesInput("");
+      setMessage("已新增一套穿搭。");
+      if (directoryId !== "demo-directory") {
+        await onDirectoriesChanged();
+      }
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "新增穿搭失败，请重试。");
+    } finally {
+      setLookActionBusy(false);
+    }
+  }
+
+  async function handleDeleteLook(lookId: string) {
+    if (!window.confirm("确定要彻底删除这套穿搭吗？删除后无法恢复。")) return;
+    setLookActionBusy(true);
+    try {
+      if (directoryId !== "demo-directory") {
+        await deleteLook(lookId);
+      }
+      setLooks((current) => {
+        const next = current.filter((item) => item.id !== lookId);
+        if (selectedId === lookId) {
+          setSelectedId(next[0]?.id ?? "");
+        }
+        return next;
+      });
+      setMessage("已删除该穿搭。");
+      if (directoryId !== "demo-directory") {
+        await onDirectoriesChanged();
+      }
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "删除穿搭失败，请重试。");
+    } finally {
+      setLookActionBusy(false);
+    }
   }
 
   function handleRemoveColor(colorId: string) {
@@ -1683,17 +1899,175 @@ function AdminReview({
     if (!id.startsWith("demo-")) await resolveReviewIssue(id).catch(() => undefined);
   }
 
-  if (!selectedLook || !selected || !draft) {
+  const captureModal = (
+    <ImageCaptureModal
+      open={captureTarget !== null}
+      title={
+        captureTarget?.kind === "swatch-edit"
+          ? `截取“${captureTarget.colorName}”色卡`
+          : captureTarget?.kind === "swatch-new"
+            ? "截取新颜色色卡"
+            : captureTarget?.kind === "look-image"
+              ? "替换穿搭主图"
+              : captureTarget?.kind === "look-create"
+                ? "截取或上传新增穿搭主图"
+                : "替换商品主图"
+      }
+      subtitle={
+        captureTarget?.kind === "swatch-edit" || captureTarget?.kind === "swatch-new"
+          ? "建议框选纯色/面料色卡小方块，支持截屏选取、Ctrl+V 粘贴或上传图片"
+          : "支持截屏选取、Ctrl+V 粘贴截图或上传本地图片，可拖拽拉框精准裁剪"
+      }
+      maxEdge={
+        captureTarget?.kind === "swatch-edit" || captureTarget?.kind === "swatch-new" ? 240 : 1400
+      }
+      onCancel={() => setCaptureTarget(null)}
+      onConfirm={handleCaptureConfirm}
+    />
+  );
+
+  const addLookModal = addingLook && (
+    <div
+      className="modal-backdrop"
+      role="presentation"
+      onClick={() => !lookActionBusy && setAddingLook(false)}
+    >
+      <form
+        className="modal-card add-look-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label="新增穿搭"
+        onClick={(event) => event.stopPropagation()}
+        onSubmit={(event) => void handleCreateLookSubmit(event)}
+      >
+        <div className="capture-modal__header">
+          <div>
+            <h3>新增穿搭</h3>
+            <p className="capture-modal__sub">截取或上传穿搭主图，并勾选关联单品货号</p>
+          </div>
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="关闭新增穿搭"
+            disabled={lookActionBusy}
+            onClick={() => setAddingLook(false)}
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        <div className="add-look-modal__body">
+          <div className="add-look-modal__image-row">
+            {newLookPreviewUrl ? (
+              <img
+                className="add-look-modal__preview"
+                src={newLookPreviewUrl}
+                alt="新增穿搭主图预览"
+              />
+            ) : (
+              <div className="add-look-modal__placeholder">尚未选择主图</div>
+            )}
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => setCaptureTarget({ kind: "look-create" })}
+            >
+              <Camera size={15} /> {newLookBlob ? "重新截屏 / 选图" : "截屏 / 粘贴 / 选图"}
+            </button>
+          </div>
+
+          <label>
+            系列 / 备注名（选填）
+            <input
+              type="text"
+              placeholder="例如：冬季主推 Look"
+              value={newLookCollection}
+              onChange={(event) => setNewLookCollection(event.target.value)}
+            />
+          </label>
+
+          <label>
+            关联货号（逗号或空格分隔）
+            <input
+              type="text"
+              placeholder="例如：Y59AN7037, Y59BM7191"
+              value={newLookCodesInput}
+              onChange={(event) => setNewLookCodesInput(event.target.value)}
+            />
+          </label>
+
+          {products.length > 0 && (
+            <div className="add-look-modal__chips">
+              <span>快速点选已有商品：</span>
+              <div>
+                {products.slice(0, 24).map((prod) => {
+                  const selectedCodes = newLookCodesInput
+                    .split(/[\s,，、]+/)
+                    .map((s) => s.trim().toUpperCase())
+                    .filter(Boolean);
+                  const active = selectedCodes.includes(prod.code);
+                  return (
+                    <button
+                      type="button"
+                      key={prod.id}
+                      className={active ? "is-selected" : ""}
+                      onClick={() => {
+                        const next = active
+                          ? selectedCodes.filter((c) => c !== prod.code)
+                          : [...selectedCodes, prod.code];
+                        setNewLookCodesInput(next.join(", "));
+                      }}
+                    >
+                      {prod.code}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="capture-modal__footer">
+          <button
+            type="button"
+            className="secondary-button"
+            disabled={lookActionBusy}
+            onClick={() => setAddingLook(false)}
+          >
+            取消
+          </button>
+          <button
+            type="submit"
+            className="primary-button"
+            disabled={!newLookBlob || lookActionBusy}
+          >
+            <Check size={15} /> {lookActionBusy ? "正在创建..." : "确认新增"}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+
+  if (!selectedLook && products.length === 0) {
     return (
       <div className="admin-content">
         <div className="admin-empty-row">
-          <p>这个目录还没有可校对的内容。上传 PDF 后会自动出现在这里。</p>
+          <p>这个目录还没有可校对的内容。上传 PDF 或手动新增穿搭后会出现在这里。</p>
+          <button
+            type="button"
+            className="primary-button"
+            onClick={() => setAddingLook(true)}
+          >
+            <Plus size={15} /> 新增穿搭
+          </button>
         </div>
+        {addLookModal}
+        {captureModal}
       </div>
     );
   }
 
-  const reviewEditor = (
+  const reviewEditor = draft ? (
     <section
       className="review-editor review-editor--floating"
       role="dialog"
@@ -1703,7 +2077,7 @@ function AdminReview({
       <div className="review-editor__heading">
         <div>
           <p className="eyebrow">
-            {section === "products" ? draft.code : selectedLook.collectionName}
+            {section === "products" ? draft.code : (selectedLook?.collectionName ?? "")}
           </p>
           <h3>{section === "products" ? "编辑单品信息" : "本套关联单品"}</h3>
         </div>
@@ -1718,7 +2092,7 @@ function AdminReview({
       </div>
 
       <div className="review-editor__body">
-        {section === "looks" && (
+        {section === "looks" && selectedLook && (
           <div className="linked-code-list">
             {selectedLook.productCodes.map((code, index) => (
               <button
@@ -1775,7 +2149,7 @@ function AdminReview({
             <button
               type="button"
               className="review-editor__thumb-btn"
-              onClick={() => productImageInputRef.current?.click()}
+              onClick={() => setCaptureTarget({ kind: "product-image" })}
             >
               替换主图
             </button>
@@ -1891,6 +2265,21 @@ function AdminReview({
                     )}
                     <button
                       type="button"
+                      className="review-color-item__capture"
+                      aria-label={`截取色卡 ${color.name}`}
+                      title="截屏 / 粘贴图片替换色卡"
+                      onClick={() =>
+                        setCaptureTarget({
+                          kind: "swatch-edit",
+                          colorId: color.id,
+                          colorName: color.name,
+                        })
+                      }
+                    >
+                      <Camera size={12} />
+                    </button>
+                    <button
+                      type="button"
                       className="review-color-item__remove"
                       aria-label={`删除颜色 ${color.name}`}
                       onClick={() => handleRemoveColor(color.id)}
@@ -1922,12 +2311,19 @@ function AdminReview({
                     setNewColorFile(event.target.files?.[0] ?? null);
                   }}
                 />
+                {newColorPreviewUrl && (
+                  <img
+                    className="review-color-adder__preview"
+                    src={newColorPreviewUrl}
+                    alt="已截取色卡预览"
+                  />
+                )}
                 <button
                   type="button"
                   className="review-color-adder__upload"
-                  onClick={() => swatchFileInputRef.current?.click()}
+                  onClick={() => setCaptureTarget({ kind: "swatch-new" })}
                 >
-                  {newColorFile ? "已选色卡" : "上传色卡"}
+                  <Camera size={12} /> {newColorFile ? "已截色卡" : "截屏取卡"}
                 </button>
                 <input
                   type="text"
@@ -1995,7 +2391,7 @@ function AdminReview({
         </button>
       </div>
     </section>
-  );
+  ) : null;
 
   return (
     <div className="admin-content">
@@ -2174,7 +2570,7 @@ function AdminReview({
                 <button
                   key={product.id}
                   className={
-                    draft.id === product.id
+                    draft?.id === product.id
                       ? "product-review-card is-selected"
                       : "product-review-card"
                   }
@@ -2215,6 +2611,15 @@ function AdminReview({
               }
             }}
           >
+            <button
+              type="button"
+              className="look-thumbnails__add"
+              aria-label="新增穿搭"
+              onClick={() => setAddingLook(true)}
+            >
+              <Plus size={18} />
+              <span>新增</span>
+            </button>
             {looks.map((look, index) => (
               <button
                 key={look.id}
@@ -2227,119 +2632,142 @@ function AdminReview({
             ))}
           </aside>
 
-          <motion.section
-            className="review-image review-image--swipe"
-            tabIndex={0}
-            role="group"
-            aria-label="校对穿搭大图，可左右滑动切换"
-            data-testid="admin-review-swipe"
-            data-look-id={selectedLook.id}
-            drag="x"
-            dragConstraints={{ left: 0, right: 0 }}
-            dragElastic={0.08}
-            onDragEnd={(_, info) => {
-              if (info.offset.x < -55 || info.velocity.x < -350) changeLook(1);
-              if (info.offset.x > 55 || info.velocity.x > 350) changeLook(-1);
-            }}
-            onKeyDown={(event) => {
-              if (event.key === "ArrowLeft") {
-                event.preventDefault();
-                changeLook(-1);
-              }
-              if (event.key === "ArrowRight") {
-                event.preventDefault();
-                changeLook(1);
-              }
-            }}
-            initial={reduceMotion ? false : { opacity: 0.72 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.22 }}
-          >
-            <motion.img
-              key={selectedLook.id}
-              src={selectedLook.imageUrl}
-              alt={`${selectedLook.collectionName} 第 ${selectedLook.pageNumber} 页穿搭`}
-              draggable={false}
-              initial={reduceMotion ? false : { opacity: 0, scale: 1.006 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.2 }}
-            />
-            <div className="review-image__badge">
-              <Sparkles size={14} />
-              OCR 置信度 96%
-            </div>
-            <span className="review-image__counter">
-              {selectedLookIndex + 1} / {looks.length}
-            </span>
-            <button
-              className="review-image__nav review-image__nav--prev"
-              aria-label="上一套穿搭"
-              onClick={() => changeLook(-1)}
-            >
-              <ArrowLeft size={17} />
-            </button>
-            <button
-              className="review-image__nav review-image__nav--next"
-              aria-label="下一套穿搭"
-              onClick={() => changeLook(1)}
-            >
-              <ArrowRight size={17} />
-            </button>
-          </motion.section>
-
-          <section className="look-product-strip">
-            <div className="look-product-strip__heading">
-              <p className="eyebrow">本套关联商品</p>
-              <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
-                <span>{linked.length} 件</span>
+          {selectedLook ? (
+            <>
+              <motion.section
+                className="review-image review-image--swipe"
+                tabIndex={0}
+                role="group"
+                aria-label="校对穿搭大图，可左右滑动切换"
+                data-testid="admin-review-swipe"
+                data-look-id={selectedLook.id}
+                drag="x"
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={0.08}
+                onDragEnd={(_, info) => {
+                  if (info.offset.x < -55 || info.velocity.x < -350) changeLook(1);
+                  if (info.offset.x > 55 || info.velocity.x > 350) changeLook(-1);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "ArrowLeft") {
+                    event.preventDefault();
+                    changeLook(-1);
+                  }
+                  if (event.key === "ArrowRight") {
+                    event.preventDefault();
+                    changeLook(1);
+                  }
+                }}
+                initial={reduceMotion ? false : { opacity: 0.72 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.22 }}
+              >
+                <motion.img
+                  key={selectedLook.id}
+                  src={selectedLook.imageUrl}
+                  alt={`${selectedLook.collectionName} 第 ${selectedLook.pageNumber} 页穿搭`}
+                  draggable={false}
+                  initial={reduceMotion ? false : { opacity: 0, scale: 1.006 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.2 }}
+                />
+                <div className="review-image__badge">
+                  <Sparkles size={14} />
+                  OCR 置信度 96%
+                </div>
+                <span className="review-image__counter">
+                  {selectedLookIndex + 1} / {looks.length}
+                </span>
                 <button
-                  type="button"
-                  className="text-button"
-                  onClick={() => {
-                    const input = window.prompt(
-                      "输入本套关联的货号列表（用逗号或空格分隔）",
-                      selectedLook.productCodes.join(", "),
-                    );
-                    if (input === null) return;
-                    const codes = input
-                      .split(/[\s,，、]+/)
-                      .map((c) => c.trim().toUpperCase())
-                      .filter(Boolean);
-                    void updateLook(selectedLook.id, { productCodes: codes })
-                      .then(() => {
-                        setLooks((current) =>
-                          current.map((item) =>
-                            item.id === selectedLook.id ? { ...item, productCodes: codes } : item,
-                          ),
-                        );
-                        setMessage("已更新本套穿搭关联单品。");
-                      })
-                      .catch(() => setMessage("关联更新仅在连接 Worker 后台时可用。"));
-                  }}
+                  className="review-image__nav review-image__nav--prev"
+                  aria-label="上一套穿搭"
+                  onClick={() => changeLook(-1)}
                 >
-                  调整关联
+                  <ArrowLeft size={17} />
                 </button>
-              </div>
-            </div>
-            <div className="look-product-strip__items">
-              {linked.map((product) => (
-                <button key={product.id} onClick={() => {
-                  setDraft(product);
-                  setEditorOpen(true);
-                }}>
-                  <img src={product.imageUrl} alt="" loading="lazy" />
-                  <span>
-                    <strong>{product.code}</strong>
-                    <em>{product.name ?? "未命名单品"}</em>
-                  </span>
+                <button
+                  className="review-image__nav review-image__nav--next"
+                  aria-label="下一套穿搭"
+                  onClick={() => changeLook(1)}
+                >
+                  <ArrowRight size={17} />
                 </button>
-              ))}
+              </motion.section>
+
+              <section className="look-product-strip">
+                <div className="look-product-strip__heading">
+                  <p className="eyebrow">本套关联商品</p>
+                  <div className="look-product-strip__actions">
+                    <span>{linked.length} 件</span>
+                    <button
+                      type="button"
+                      className="text-button"
+                      onClick={() => setCaptureTarget({ kind: "look-image", lookId: selectedLook.id })}
+                    >
+                      <Camera size={14} /> 替换主图
+                    </button>
+                    <button
+                      type="button"
+                      className="text-button"
+                      onClick={() => {
+                        const input = window.prompt(
+                          "输入本套关联的货号列表（用逗号或空格分隔）",
+                          selectedLook.productCodes.join(", "),
+                        );
+                        if (input === null) return;
+                        const codes = input
+                          .split(/[\s,，、]+/)
+                          .map((c) => c.trim().toUpperCase())
+                          .filter(Boolean);
+                        void updateLook(selectedLook.id, { productCodes: codes })
+                          .then(() => {
+                            setLooks((current) =>
+                              current.map((item) =>
+                                item.id === selectedLook.id ? { ...item, productCodes: codes } : item,
+                              ),
+                            );
+                            setMessage("已更新本套穿搭关联单品。");
+                          })
+                          .catch(() => setMessage("关联更新仅在连接 Worker 后台时可用。"));
+                      }}
+                    >
+                      调整关联
+                    </button>
+                    <button
+                      type="button"
+                      className="text-button text-button--danger"
+                      disabled={lookActionBusy}
+                      onClick={() => void handleDeleteLook(selectedLook.id)}
+                    >
+                      <Trash2 size={14} /> 删除穿搭
+                    </button>
+                  </div>
+                </div>
+                <div className="look-product-strip__items">
+                  {linked.map((product) => (
+                    <button key={product.id} onClick={() => {
+                      setDraft(product);
+                      setEditorOpen(true);
+                    }}>
+                      <img src={product.imageUrl} alt="" loading="lazy" />
+                      <span>
+                        <strong>{product.code}</strong>
+                        <em>{product.name ?? "未命名单品"}</em>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            </>
+          ) : (
+            <div className="admin-empty-row">
+              <p>当前目录还没有穿搭，点击左侧「+ 新增」即可手动添加。</p>
             </div>
-          </section>
+          )}
         </div>
       )}
 
-      {editorOpen && (
+      {editorOpen && reviewEditor && (
         <>
           <button
             className="review-editor-backdrop"
@@ -2349,6 +2777,8 @@ function AdminReview({
           {reviewEditor}
         </>
       )}
+      {addLookModal}
+      {captureModal}
     </div>
   );
 }

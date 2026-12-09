@@ -200,4 +200,38 @@ describe("商品单元格解析", () => {
     expect(map.get("Q67AK8089")).toBe("外套");
     expect(map.get("A66BM8010")).toBeUndefined();
   });
+
+  it("FAB 在上方或标签带冒号合并时，颜色/面料/价格各自正确拆分而不被吞进 FAB", () => {
+    const product = extractProductFromCell({
+      code: { code: "Y59AN7037", x: 100, y: 400 },
+      texts: [
+        { text: "FAB：经典宽松廓形，挺括有型", x: 96, y: 380 },
+        { text: "颜色：驼色/米白", x: 96, y: 360 },
+        { text: "面料：100%绵羊毛", x: 96, y: 342 },
+        { text: "价格：¥1999", x: 96, y: 324 },
+      ],
+      images: [],
+    });
+
+    expect(product.description).toBe("经典宽松廓形，挺括有型");
+    expect(product.colorNames).toEqual(["驼色", "米白"]);
+    expect(product.fabric).toBe("100%绵羊毛");
+    expect(product.priceCents).toBe(199900);
+  });
+
+  it("颜色/面料/价格内嵌在同一段 FAB 文本里时，自动剥离并回填对应字段", () => {
+    const product = extractProductFromCell({
+      code: { code: "Y59BM7191", x: 100, y: 400 },
+      texts: [
+        { text: "FAB", x: 96, y: 380 },
+        { text: "柔软亲肤针织 颜色：焦糖色/米色 面料：羊毛混纺 价格：899", x: 118, y: 380 },
+      ],
+      images: [],
+    });
+
+    expect(product.description).toBe("柔软亲肤针织");
+    expect(product.colorNames).toEqual(["焦糖色", "米色"]);
+    expect(product.fabric).toBe("羊毛混纺");
+    expect(product.priceCents).toBe(89900);
+  });
 });

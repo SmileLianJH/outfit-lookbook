@@ -127,5 +127,24 @@ describe("PDF 货号与页面识别", () => {
 
     expect(panels).toHaveLength(1);
     expect(panels[0].images).toHaveLength(2);
+    expect(panels[0].images[0]).toEqual({ x: 20, y: 100, width: 520, height: 700 });
+  });
+
+  it("左侧大图无货号、右侧穿搭图下方有货号时，右侧穿搭图优先成为主图而不被左侧大图抢占", () => {
+    const panels = buildLookPanels({
+      codes: [
+        { code: "Y59AN7037", x: 760, y: 120 },
+        { code: "Y59BM7191", x: 760, y: 95 },
+        { code: "Y59BK7267", x: 760, y: 70 },
+      ],
+      images: [
+        { x: 0, y: 0, width: 680, height: 900 },
+        { x: 740, y: 200, width: 320, height: 560 },
+      ],
+    });
+
+    expect(panels).toHaveLength(1);
+    expect(panels[0].productCodes).toEqual(["Y59AN7037", "Y59BM7191", "Y59BK7267"]);
+    expect(panels[0].images[0]).toEqual({ x: 740, y: 200, width: 320, height: 560 });
   });
 });

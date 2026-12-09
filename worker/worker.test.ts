@@ -620,5 +620,75 @@ describe("Cloudflare Worker V2 API 集成测试", () => {
     };
     expect(reviewAfterDeleteJson.looks).toHaveLength(0);
     expect(reviewAfterDeleteJson.products).toHaveLength(0);
+
+    // Directory can be created with only a name (brand & season optional)
+    const minimalDirResponse = await app.fetch(
+      new Request("https://lookbook.workers.dev/api/admin/directories", {
+        method: "POST",
+        headers: {
+          Cookie: cookie,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ name: "第三个仅填名称的目录" }),
+      }),
+      env,
+    );
+    expect(minimalDirResponse.status).toBe(201);
+    const minimalDir = (await minimalDirResponse.json()) as { id: string; name: string };
+    expect(minimalDir.name).toBe("第三个仅填名称的目录");
+
+    // Create a manual look on the directory, replace its image, then delete it
+    const lookForm = new FormData();
+    lookForm.append("image", new File([new Uint8Array([1, 2, 3, 4])], "look.webp", { type: "image/webp" }));
+    lookForm.append("collectionName", "手动冬季主推");
+    lookForm.append("productCodes", JSON.stringify(["Y59AN7037", "Y59BM7191"]));
+    const createLookResponse = await app.fetch(
+      new Request(`https://lookbook.workers.dev/api/admin/directories/${minimalDir.id}/looks`, {
+        method: "POST",
+        headers: { Cookie: cookie },
+        body: lookForm,
+      }),
+      env,
+    );
+    expect(createLookResponse.status).toBe(201);
+    const createdLook = (await createLookResponse.json()) as {
+      id: string;
+      imageUrl: string;
+      productCodes: string[];
+    };
+    expect(createdLook.productCodes).toEqual(["Y59AN7037", "Y59BM7191"]);
+
+    const replaceLookImgResponse = await app.fetch(
+      new Request(`https://lookbook.workers.dev/api/admin/looks/${createdLook.id}/image`, {
+        method: "POST",
+        headers: {
+          Cookie: cookie,
+          "Content-Type": "image/webp",
+        },
+        body: new Uint8Array([9, 8, 7, 6]),
+      }),
+      env,
+    );
+    expect(replaceLookImgResponse.status).toBe(200);
+    const replacedLookImg = (await replaceLookImgResponse.json()) as { imageUrl: string };
+    expect(replacedLookImg.imageUrl).not.toBe(createdLook.imageUrl);
+
+    const deleteLookResponse = await app.fetch(
+      new Request(`https://lookbook.workers.dev/api/admin/looks/${createdLook.id}`, {
+        method: "DELETE",
+        headers: { Cookie: cookie },
+      }),
+      env,
+    );
+    expect(deleteLookResponse.status).toBe(200);
+
+    const minimalReview = await app.fetch(
+      new Request(`https://lookbook.workers.dev/api/admin/directories/${minimalDir.id}/review`, {
+        headers: { Cookie: cookie },
+      }),
+      env,
+    );
+    const minimalReviewJson = (await minimalReview.json()) as { looks: unknown[] };
+    expect(minimalReviewJson.looks).toHaveLength(0);
   });
 });

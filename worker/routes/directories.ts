@@ -7,15 +7,15 @@ import type { WorkerEnv } from "../lib/types";
 
 const createDirectorySchema = z.object({
   name: z.string().trim().min(1).max(120),
-  brand: z.string().trim().min(1).max(80),
-  season: z.string().trim().min(1).max(80),
+  brand: z.string().trim().max(80).default(""),
+  season: z.string().trim().max(80).default(""),
   description: z.string().trim().max(400).default(""),
 });
 
 const patchDirectorySchema = z.object({
   name: z.string().trim().min(1).max(120).optional(),
-  brand: z.string().trim().min(1).max(80).optional(),
-  season: z.string().trim().min(1).max(80).optional(),
+  brand: z.string().trim().max(80).optional(),
+  season: z.string().trim().max(80).optional(),
   description: z.string().trim().max(400).optional(),
   status: z.enum(["draft", "processing", "review", "published", "failed"]).optional(),
 });

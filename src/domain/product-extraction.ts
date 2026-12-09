@@ -89,34 +89,178 @@ export function extractProductFromCell(input: {
     lines.set(key, existing);
   }
   const ordered = [...lines.entries()]
-    .map(([y, values]) => ({ y, values: values.sort((a, b) => a.x - b.x) }))
+    .map(([y, values]) => {
+      const sorted = values.sort((a, b) => a.x - b.x);
+      return { y, values: sorted, text: sorted.map((item) => item.text).join("").trim() };
+    })
     .sort((a, b) => b.y - a.y);
-  const findLine = (label: string) =>
-    ordered.find((line) => line.values.some((item) => item.text === label));
-  const valueAfter = (line: { values: PositionedText[] } | undefined, label: string) =>
-    line?.values
-      .filter((item) => item.text !== label)
-      .map((item) => item.text)
-      .join("") ?? "";
 
-  const colorLine = findLine("颜色");
-  const fabricLine = findLine("面料");
-  const priceLine = findLine("价格");
-  const fabLine = findLine("FAB");
-  const descLine = ordered.find((line) =>
-    line.values.some((item) => /^说明[：:]?/.test(item.text)),
-  );
-  const rawColorText = colorLine
+  type FieldKind = "color" | "fabric" | "price" | "fab" | "desc";
+  const FIELD_PATTERNS: Record<FieldKind, RegExp> = {
+    color: /^颜色(?:\s*[：:]\s*|\s+|$)/,
+    fabric: /^(?:面料|成分)(?:\s*[：:]\s*|\s+|$)/,
+    price: /^(?:价格|吊牌价|售价|零售价)(?:\s*[：:]\s*|\s+|$)/,
+    fab: /^(?:FAB|卖点|特点)(?:\s*[：:]\s*|\s+|$)/i,
+    desc: /^说明(?:\s*[：:]\s*|\s+|$)/,
+  };
+  const detectFieldKind = (line: { values: PositionedText[]; text: string }): FieldKind | null => {
+    for (const kind of ["color", "fabric", "price", "fab", "desc"] as const) {
+      if (
+        FIELD_PATTERNS[kind].test(line.text) ||
+        line.values.some((item) => FIELD_PATTERNS[kind].test(item.text.trim()))
+      ) {
+        return kind;
+      }
+    }
+    return null;
+  };
+  const stripFieldLabel = (text: string, kind: FieldKind) =>
+    text.replace(FIELD_PATTERNS[kind], "").replace(/^[：:]\s*/, "").trim();
+  const valueForLine = (line: { values: PositionedText[]; text: string }, kind: FieldKind) => {
+    if (FIELD_PATTERNS[kind].test(line.text)) {
+      return stripFieldLabel(line.text, kind);
+    }
+    return line.values
+      .map((item) => {
+        const trimmed = item.text.trim();
+        return FIELD_PATTERNS[kind].test(trimmed) ? stripFieldLabel(trimmed, kind) : item.text;
+      })
+      .join("")
+      .replace(/^[：:]\s*/, "")
+      .trim();
+  };
+
+  const labeledLines = ordered
+    .map((line) => ({ line, kind: detectFieldKind(line) }))
+    .filter((entry): entry is { line: (typeof ordered)[number]; kind: FieldKind } => entry.kind !== null);
+  const findSectionLine = (kind: FieldKind) =>
+    labeledLines.find((entry) => entry.kind === kind)?.line;
+  const nextSectionYBelow = (y: number, fallbackMinY: number) => {
+    const below = labeledLines
+      .map((entry) => entry.line.y)
+      .filter((candidateY) => candidateY < y - 0.5);
+    return below.length > 0 ? Math.max(...below) : fallbackMinY;
+  };
+
+  const colorLine = findSectionLine("color");
+  const fabricLine = findSectionLine("fabric");
+  const priceLine = findSectionLine("price");
+  const fabLine = findSectionLine("fab");
+  const descLine = findSectionLine("desc");
+
+  let rawColorText = colorLine
     ? ordered
         .filter(
           (line) =>
             line.y <= colorLine.y &&
-            line.y > (fabricLine?.y ?? priceLine?.y ?? colorLine.y - 24),
+            line.y > nextSectionYBelow(colorLine.y, colorLine.y - 28),
         )
-        .map((line) => valueAfter(line, "颜色").replace(/^[：:]\s*/, ""))
+        .map((line) => (line === colorLine ? valueForLine(line, "color") : line.text))
+        .filter(Boolean)
         .join("\n")
         .trim()
     : "";
+
+  let fabric = fabricLine
+    ? ordered
+        .filter(
+          (line) =>
+            line.y <= fabricLine.y &&
+            line.y > nextSectionYBelow(fabricLine.y, fabricLine.y - 36),
+        )
+        .map((line) => (line === fabricLine ? valueForLine(line, "fabric") : line.text))
+        .filter(Boolean)
+        .join("")
+        .trim()
+    : "";
+
+  let description = fabLine
+    ? ordered
+        .filter(
+          (line) =>
+            line.y <= fabLine.y &&
+            line.y > Math.max(code.y - 175, nextSectionYBelow(fabLine.y, code.y - 175)),
+        )
+        .map((line) => (line === fabLine ? valueForLine(line, "fab") : line.text))
+        .filter(Boolean)
+        .join("")
+        .trim()
+    : descLine
+      ? ordered
+          .filter(
+            (line) =>
+              line.y <= descLine.y &&
+              line.y > Math.max(code.y - 140, nextSectionYBelow(descLine.y, code.y - 140)),
+          )
+          .map((line) => (line === descLine ? valueForLine(line, "desc") : line.text))
+          .filter(Boolean)
+          .join("")
+          .trim()
+      : "";
+
+  let priceText = priceLine
+    ? ordered
+        .filter(
+          (line) =>
+            line.y <= priceLine.y &&
+            line.y > nextSectionYBelow(priceLine.y, priceLine.y - 20),
+        )
+        .map((line) => (line === priceLine ? valueForLine(line, "price") : line.text))
+        .join("")
+    : "";
+  let priceMatch = priceText.match(/\d+(?:\.\d+)?/);
+  if (!priceMatch) {
+    const labels = labeledLines
+      .filter((entry) => entry.kind === "price")
+      .map((entry) => entry.line);
+    for (const line of labels) {
+      const candidate = valueForLine(line, "price");
+      const match = candidate.match(/\d+(?:\.\d+)?/);
+      if (match) {
+        priceText = candidate;
+        priceMatch = match;
+        break;
+      }
+    }
+  }
+
+  // Secondary cleanup: if color/fabric/price were embedded inside FAB/description text,
+  // extract them into their respective fields and strip them from FAB.
+  const embeddedFieldRegex =
+    /(颜色|面料|成分|价格|吊牌价|售价|零售价|FAB|卖点|特点|说明)\s*[：:]\s*/gi;
+  if (description && embeddedFieldRegex.test(description)) {
+    embeddedFieldRegex.lastIndex = 0;
+    const matches = [...description.matchAll(embeddedFieldRegex)];
+    if (matches.length > 0) {
+      const prefix = description.slice(0, matches[0].index).trim();
+      const keptFabParts: string[] = prefix ? [prefix] : [];
+      for (let i = 0; i < matches.length; i += 1) {
+        const current = matches[i];
+        const label = current[1];
+        const valueStart = (current.index ?? 0) + current[0].length;
+        const valueEnd = i + 1 < matches.length ? (matches[i + 1].index ?? description.length) : description.length;
+        const val = description.slice(valueStart, valueEnd).trim();
+        if (!val) continue;
+        if (/^颜色$/.test(label)) {
+          if (!rawColorText) rawColorText = val;
+        } else if (/^(?:面料|成分)$/.test(label)) {
+          if (!fabric) fabric = val;
+        } else if (/^(?:价格|吊牌价|售价|零售价)$/.test(label)) {
+          if (!priceMatch) {
+            const m = val.match(/\d+(?:\.\d+)?/);
+            if (m) {
+              priceText = val;
+              priceMatch = m;
+            }
+          }
+        } else {
+          keptFabParts.push(val);
+        }
+      }
+      description = keptFabParts.join(" ").trim();
+    }
+  }
+
   const parsedColorNames = rawColorText
     ? rawColorText
         .split(/\s*[/／、,，\n]+\s*/)
@@ -124,53 +268,6 @@ export function extractProductFromCell(input: {
         .filter(Boolean)
     : [];
   const colorNames = parsedColorNames.length > 0 ? [...parsedColorNames] : ["待确认颜色"];
-  let fabric = "";
-  if (fabricLine) {
-    fabric = ordered
-      .filter(
-        (line) =>
-          line.y <= fabricLine.y && line.y > (priceLine?.y ?? fabricLine.y - 30),
-      )
-      .map((line) => valueAfter(line, "面料"))
-      .join("")
-      .trim();
-  }
-  const description = fabLine
-    ? ordered
-        .filter((line) => line.y <= fabLine.y && line.y > code.y - 175)
-        .map((line) => valueAfter(line, "FAB"))
-        .join("")
-        .trim()
-    : descLine
-      ? ordered
-          .filter((line) => line.y <= descLine.y && line.y > code.y - 140)
-          .map((line) =>
-            line.values
-              .map((item) => item.text.replace(/^说明[：:]\s*/, ""))
-              .join(""),
-          )
-          .join("")
-          .trim()
-      : "";
-
-  let priceText = valueAfter(priceLine, "价格");
-  let priceMatch = priceText.match(/\d+(?:\.\d+)?/);
-  if (!priceMatch) {
-    const labels = ordered.filter((line) =>
-      line.values.some((item) => item.text === "价格"),
-    );
-    for (const line of labels) {
-      const values = line.values.filter(
-        (item) => item.text !== "价格" && /\d/.test(item.text),
-      );
-      const match = values.map((item) => item.text).join("").match(/\d+(?:\.\d+)?/);
-      if (match) {
-        priceText = values.map((item) => item.text).join("");
-        priceMatch = match;
-        break;
-      }
-    }
-  }
 
   const hasCodeLabel = texts.some(
     (item) =>
